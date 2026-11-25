@@ -63,9 +63,10 @@ static const uint32_t kBytesPerSector[] = { 512, 1024, 2048, 4096 };
 static void set_header(
              libewf_handle_t *handle,
              const char *identifier,
-             const std::string &value )
+             const uint8_t *value,
+             size_t value_size )
 {
-	if( value.empty() )
+	if( value_size == 0 )
 	{
 		return;
 	}
@@ -73,10 +74,47 @@ static void set_header(
 	 handle,
 	 (uint8_t *) identifier,
 	 strlen( identifier ),
-	 (uint8_t *) value.data(),
-	 value.size(),
+	 value,
+	 value_size,
 	 NULL );
 }
+
+#if defined( MEMORY_SANITIZER )
+/* FuzzedDataProvider::ConsumeRandomLengthString builds its value with
+ * std::string append operations that run in the uninstrumented system
+ * libstdc++, leaving poisoned MSan shadow behind; reading the value is
+ * then reported as uninitialized, even though it is well defined.
+ * Under MSan only build the equivalent string into a plain buffer,
+ * where each byte is stored by instrumented code. The escape handling
+ * matches ConsumeRandomLengthString: "\\" becomes "\"", any other
+ * escape ends the string.
+ */
+static std::vector<uint8_t> consume_random_length_string(
+             FuzzedDataProvider &provider,
+             size_t max_length )
+{
+	std::vector<uint8_t> value;
+	size_t i = 0;
+
+	while( ( i < max_length ) && ( provider.remaining_bytes() != 0 ) )
+	{
+		uint8_t next = provider.ConsumeIntegral<uint8_t>();
+
+		if( ( next == '\\' ) && ( provider.remaining_bytes() != 0 ) )
+		{
+			next = provider.ConsumeIntegral<uint8_t>();
+
+			if( next != '\\' )
+			{
+				break;
+			}
+		}
+		value.push_back( next );
+		i += 1;
+	}
+	return( value );
+}
+#endif
 
 int LLVMFuzzerTestOneInput(
      const uint8_t *data,
@@ -105,10 +143,17 @@ int LLVMFuzzerTestOneInput(
 	uint32_t error_granularity = provider.ConsumeIntegralInRange<uint32_t>( 1, 64 );
 	int write_rounds = provider.ConsumeIntegralInRange<int>( 1, 4 );
 
-	std::string case_number = provider.ConsumeRandomLengthString( 32 );
-	std::string description = provider.ConsumeRandomLengthString( 48 );
+#if defined( MEMORY_SANITIZER )
+	std::vector<uint8_t> case_number     = consume_random_length_string( provider, 32 );
+	std::vector<uint8_t> description     = consume_random_length_string( provider, 48 );
+	std::vector<uint8_t> examiner_name   = consume_random_length_string( provider, 32 );
+	std::vector<uint8_t> notes           = consume_random_length_string( provider, 48 );
+#else
+	std::string case_number   = provider.ConsumeRandomLengthString( 32 );
+	std::string description   = provider.ConsumeRandomLengthString( 48 );
 	std::string examiner_name = provider.ConsumeRandomLengthString( 32 );
-	std::string notes = provider.ConsumeRandomLengthString( 48 );
+	std::string notes         = provider.ConsumeRandomLengthString( 48 );
+#endif
 
 	/* libewf_handle_open(WRITE) treats the name as a basename and appends
 	 * the segment extension itself. Passing ".E01" makes it look for a
@@ -153,11 +198,14 @@ int LLVMFuzzerTestOneInput(
 	libewf_handle_set_header_values_date_format(
 	 handle, LIBEWF_DATE_FORMAT_ISO8601, NULL );
 
-	set_header( handle, "case_number", case_number );
-	set_header( handle, "description", description );
-	set_header( handle, "examiner_name", examiner_name );
-	set_header( handle, "notes", notes );
-	set_header( handle, "acquiry_date", std::string( "2026-01-01 00:00:00" ) );
+	set_header( handle, "case_number", ( const uint8_t * ) case_number.data(), case_number.size() );
+	set_header( handle, "description", ( const uint8_t * ) description.data(), description.size() );
+	set_header( handle, "examiner_name", ( const uint8_t * ) examiner_name.data(), examiner_name.size() );
+	set_header( handle, "notes", ( const uint8_t * ) notes.data(), notes.size() );
+	set_header(
+	 handle, "acquiry_date",
+	 ( const uint8_t * ) "2026-01-01 00:00:00",
+	 strlen( "2026-01-01 00:00:00" ) );
 
 	/* Only set the hash when the input actually supplies 16 bytes.
 	 * ConsumeData zero-fills a short read, which MSan then reports as

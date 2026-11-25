@@ -2139,6 +2139,25 @@ int libewf_internal_handle_open_read_segment_file_section_data(
 						}
 					}
 #endif
+					/* A file can contain more than a single files data section
+					 * Free the previously read section before replacing it
+					 */
+					if( single_files_data_stream != NULL )
+					{
+						if( libfdata_stream_free(
+						     &( single_files_data_stream ),
+						     error ) != 1 )
+						{
+							libcerror_error_set(
+							 error,
+							 LIBCERROR_ERROR_DOMAIN_RUNTIME,
+							 LIBCERROR_RUNTIME_ERROR_FINALIZE_FAILED,
+							 "%s: unable to free single files data stream.",
+							 function );
+
+							goto on_error;
+						}
+					}
 					read_count = libewf_ltree_section_read_file_io_pool(
 						      section_descriptor,
 						      internal_handle->io_handle,

@@ -1,6 +1,6 @@
 dnl Functions for testing
 dnl
-dnl Version: 20260703
+dnl Version: 20261125
 
 dnl Function to check if pthread_rwlock_unlock can be hooked for testing
 AC_DEFUN([AX_TESTS_CHECK_CAN_HOOK_PTHREAD_RWLOCK_UNLOCK],
@@ -193,7 +193,8 @@ AC_DEFUN([AX_TESTS_CHECK_ENABLE_ASAN],
 
     CFLAGS="$CFLAGS $ASAN_CFLAGS"
     LDFLAGS="$LDFLAGS $ASAN_LDFLAGS"
-    ])
+
+    enable_shared=no])
   ])
 
 dnl Function to detect whether ubsan support should be enabled
@@ -315,5 +316,17 @@ AC_DEFUN([AX_TESTS_CHECK_OSSFUZZ],
   AC_SUBST(
     [LIB_FUZZING_ENGINE],
     ["${LIB_FUZZING_ENGINE}"])
+  dnl The OSS-Fuzz memory sanitizer (MSan) bot builds with -fsanitize=memory,
+  dnl while system libraries (e.g. zlib) are not MSan-instrumented. Memory
+  dnl allocated in libewf and then written to by such a library is reported
+  dnl as an uninitialized value (i.e. a false positive).
+  dnl Define MEMORY_SANITIZER so fuzzers using these libraries can avoid them.
+  AS_IF(
+    [test "x${SANITIZER}" = "xmemory" || case " ${CFLAGS} ${CXXFLAGS} " in *-fsanitize=memory*) true ;; *) false ;; esac],
+    [AC_DEFINE(
+      [MEMORY_SANITIZER],
+      [1],
+      [Define to 1 when building with the memory sanitizer.])
+   ])
   ])
 

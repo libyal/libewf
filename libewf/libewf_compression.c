@@ -40,6 +40,10 @@
 #include "libewf_libcerror.h"
 #include "libewf_libcnotify.h"
 
+#if defined( MEMORY_SANITIZER )
+void __msan_unpoison( const void *mem, size_t size );
+#endif
+
 /* Compresses data using the compression method
  * Returns 1 on success, 0 if buffer is too small or -1 on error
  */
@@ -181,6 +185,15 @@ int libewf_compress_data(
 		{
 			*compressed_data_size = (size_t) zlib_compressed_data_size;
 
+#if defined( MEMORY_SANITIZER )
+			/* zlib is not MSan-instrumented in the MSan image,
+			 * therefore the compressed data it produced appears
+			 * uninitialized when consumed by instrumented code.
+			 */
+			__msan_unpoison(
+			     compressed_data,
+			     (size_t) zlib_compressed_data_size );
+#endif
 			result = 1;
 		}
 		else if( result == Z_BUF_ERROR )
@@ -303,6 +316,15 @@ int libewf_compress_data(
 		{
 			*compressed_data_size = (size_t) bzip2_compressed_data_size;
 
+#if defined( MEMORY_SANITIZER )
+			/* libbz2 is not MSan-instrumented in the MSan image,
+			 * therefore the compressed data it produced appears
+			 * uninitialized when consumed by instrumented code.
+			 */
+			__msan_unpoison(
+			     compressed_data,
+			     (size_t) bzip2_compressed_data_size );
+#endif
 			result = 1;
 		}
 		else if( result == BZ_OUTBUFF_FULL )
@@ -483,6 +505,15 @@ int libewf_decompress_data(
 		{
 			*uncompressed_data_size = (size_t) zlib_uncompressed_data_size;
 
+#if defined( MEMORY_SANITIZER )
+			/* zlib is not MSan-instrumented in the MSan image,
+			 * therefore the uncompressed data it produced appears
+			 * uninitialized when consumed by instrumented code.
+			 */
+			__msan_unpoison(
+			     uncompressed_data,
+			     (size_t) zlib_uncompressed_data_size );
+#endif
 			result = 1;
 		}
 		else if( result == Z_DATA_ERROR )
@@ -602,6 +633,15 @@ int libewf_decompress_data(
 		{
 			*uncompressed_data_size = (size_t) bzip2_uncompressed_data_size;
 
+#if defined( MEMORY_SANITIZER )
+			/* libbz2 is not MSan-instrumented in the MSan image,
+			 * therefore the uncompressed data it produced appears
+			 * uninitialized when consumed by instrumented code.
+			 */
+			__msan_unpoison(
+			     uncompressed_data,
+			     (size_t) bzip2_uncompressed_data_size );
+#endif
 			result = 1;
 		}
 		else if( ( result == BZ_DATA_ERROR )
