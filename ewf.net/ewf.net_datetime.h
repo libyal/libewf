@@ -43,7 +43,7 @@ public ref class DateTime sealed
 		static System::DateTime^ FromPOSIXTime( System::Int64 posix_time );
 };
 
-} // namespace EWF
+} /* namespace EWF */
 
 #if defined( __cplusplus )
 }

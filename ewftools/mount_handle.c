@@ -91,7 +91,12 @@ int mount_handle_initialize(
 		 "%s: unable to clear mount handle.",
 		 function );
 
-		goto on_error;
+		memory_free(
+		 *mount_handle );
+
+		*mount_handle = NULL;
+
+		return( -1 );
 	}
 	if( mount_file_system_initialize(
 	     &( ( *mount_handle )->file_system ),
@@ -711,11 +716,11 @@ int mount_handle_get_file_entry_by_path(
 	else
 	{
 		result = mount_file_system_get_handle_by_path(
-			  mount_handle->file_system,
-			  path,
-			  path_length,
-			  &ewf_handle,
-			  error );
+		          mount_handle->file_system,
+		          path,
+		          path_length,
+		          &ewf_handle,
+		          error );
 
 		if( result == -1 )
 		{

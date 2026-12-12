@@ -89,7 +89,12 @@ int libewf_section_data_handle_initialize(
 		 "%s: unable to clear data handle.",
 		 function );
 
-		goto on_error;
+		memory_free(
+		 *data_handle );
+
+		*data_handle = NULL;
+
+		return( -1 );
 	}
 	( *data_handle )->data_offset = data_offset;
 	( *data_handle )->data_size   = data_size;

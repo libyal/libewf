@@ -19,8 +19,8 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-#if !defined( _LIBEWF_COMPRESS_H )
-#define _LIBEWF_COMPRESS_H
+#if !defined( _LIBEWF_COMPRESSION_H )
+#define _LIBEWF_COMPRESSION_H
 
 #include <common.h>
 #include <types.h>
@@ -52,5 +52,5 @@ int libewf_decompress_data(
 }
 #endif
 
-#endif /* !defined( _LIBEWF_COMPRESS_H ) */
+#endif /* !defined( _LIBEWF_COMPRESSION_H ) */
 

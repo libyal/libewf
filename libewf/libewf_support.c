@@ -26,8 +26,8 @@
 #include <wide_string.h>
 
 #include "libewf_definitions.h"
-#include "libewf_filename.h"
 #include "libewf_error.h"
+#include "libewf_filename.h"
 #include "libewf_libbfio.h"
 #include "libewf_libcerror.h"
 #include "libewf_libclocale.h"
@@ -544,7 +544,7 @@ int libewf_glob_determine_format(
 				 error,
 				 LIBCERROR_ERROR_DOMAIN_ARGUMENTS,
 				 LIBCERROR_ARGUMENT_ERROR_UNSUPPORTED_VALUE,
-				 "%s: invalid filename - unsupported extension: %s",
+				 "%s: invalid filename - unsupported extension: %s.",
 				 function,
 				 &( filename[ filename_length - 4 ] ) );
 
@@ -569,7 +569,7 @@ int libewf_glob_determine_format(
 				 error,
 				 LIBCERROR_ERROR_DOMAIN_ARGUMENTS,
 				 LIBCERROR_ARGUMENT_ERROR_UNSUPPORTED_VALUE,
-				 "%s: invalid filename - unsupported extension: %s",
+				 "%s: invalid filename - unsupported extension: %s.",
 				 function,
 				 &( filename[ filename_length - 5 ] ) );
 
@@ -581,7 +581,7 @@ int libewf_glob_determine_format(
 			 error,
 			 LIBCERROR_ERROR_DOMAIN_ARGUMENTS,
 			 LIBCERROR_ARGUMENT_ERROR_UNSUPPORTED_VALUE,
-			 "%s: invalid filename - unsupported extension: %s",
+			 "%s: invalid filename - unsupported extension: %s.",
 			 function,
 			 &( filename[ filename_length - 5 ] ) );
 
@@ -1150,9 +1150,8 @@ int libewf_glob_wide_determine_format(
 				 error,
 				 LIBCERROR_ERROR_DOMAIN_ARGUMENTS,
 				 LIBCERROR_ARGUMENT_ERROR_UNSUPPORTED_VALUE,
-				 "%s: invalid filename - unsupported extension: %ls",
-				 function,
-				 &( filename[ filename_length - 4 ] ) );
+				 "%s: invalid filename - unsupported extension.",
+				 function );
 
 				return( -1 );
 		}
@@ -1175,9 +1174,8 @@ int libewf_glob_wide_determine_format(
 				 error,
 				 LIBCERROR_ERROR_DOMAIN_ARGUMENTS,
 				 LIBCERROR_ARGUMENT_ERROR_UNSUPPORTED_VALUE,
-				 "%s: invalid filename - unsupported extension: %ls",
-				 function,
-				 &( filename[ filename_length - 5 ] ) );
+				 "%s: invalid filename - unsupported extension.",
+				 function );
 
 				return( -1 );
 		}
@@ -1187,9 +1185,8 @@ int libewf_glob_wide_determine_format(
 			 error,
 			 LIBCERROR_ERROR_DOMAIN_ARGUMENTS,
 			 LIBCERROR_ARGUMENT_ERROR_UNSUPPORTED_VALUE,
-			 "%s: invalid filename - unsupported extension: %ls",
-			 function,
-			 &( filename[ filename_length - 5 ] ) );
+			 "%s: invalid filename - unsupported extension.",
+			 function );
 
 			return( -1 );
 		}

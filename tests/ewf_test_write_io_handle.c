@@ -1876,7 +1876,8 @@ int ewf_test_write_io_handle_generate_table_entries_data(
 
 	/* Test regular cases
 	 */
-/* TODO implement */
+/* TODO implement
+ */
 
 	/* Test error cases
 	 */
@@ -2668,7 +2669,8 @@ int main(
 	 "libewf_write_io_handle_initialize_values",
 	 ewf_test_write_io_handle_initialize_values );
 
-	/* TODO: add tests for libewf_write_io_handle_initialize_resume */
+	/* TODO: add tests for libewf_write_io_handle_initialize_resume
+	 */
 
 	EWF_TEST_RUN(
 	 "libewf_write_io_handle_resize_table_entries",
@@ -2690,7 +2692,8 @@ int main(
 	 "libewf_write_io_handle_test_chunks_section_full",
 	 ewf_test_write_io_handle_test_chunks_section_full );
 
-	/* TODO: add tests for libewf_write_io_handle_create_segment_file */
+	/* TODO: add tests for libewf_write_io_handle_create_segment_file
+	 */
 
 	EWF_TEST_RUN(
 	 "libewf_write_io_handle_generate_table_entries_data",
@@ -2704,9 +2707,11 @@ int main(
 	 "libewf_write_io_handle_write_chunks_section_end",
 	 ewf_test_write_io_handle_write_chunks_section_end );
 
-	/* TODO: add tests for libewf_write_io_handle_write_new_chunk */
+	/* TODO: add tests for libewf_write_io_handle_write_new_chunk
+	 */
 
-	/* TODO: add tests for libewf_write_io_handle_finalize_write_sections_corrections */
+	/* TODO: add tests for libewf_write_io_handle_finalize_write_sections_corrections
+	 */
 
 #endif /* defined( __GNUC__ ) && !defined( LIBEWF_DLL_IMPORT ) */
 
@@ -2717,6 +2722,6 @@ int main(
 on_error:
 	return( EXIT_FAILURE );
 
-#endif /* defined( __GNUC__ ) && !defined( LIBEWF_DLL_IMPORT ) */
+#endif
 }
 

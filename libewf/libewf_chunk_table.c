@@ -649,7 +649,8 @@ int libewf_chunk_table_get_segment_file_chunk_group_by_offset(
 		}
 		else if( result == 0 )
 		{
-/* TODO handle missing segment file */
+/* TODO handle missing segment file
+ */
 			libcerror_error_set(
 			 error,
 			 LIBCERROR_ERROR_DOMAIN_RUNTIME,
@@ -664,13 +665,13 @@ int libewf_chunk_table_get_segment_file_chunk_group_by_offset(
 		else
 		{
 			result = libewf_segment_file_get_chunk_group_by_offset(
-				  segment_file,
-				  file_io_pool,
-				  segment_file_data_offset,
-				  &( chunk_table->current_chunk_group_index ),
-				  &safe_chunk_group_data_offset,
-				  &( chunk_table->current_chunk_group ),
-				  error );
+			          segment_file,
+			          file_io_pool,
+			          segment_file_data_offset,
+			          &( chunk_table->current_chunk_group_index ),
+			          &safe_chunk_group_data_offset,
+			          &( chunk_table->current_chunk_group ),
+			          error );
 
 			if( result == -1 )
 			{
@@ -804,15 +805,15 @@ int libewf_chunk_table_get_segment_file_chunk_data_by_offset(
 	if( result == 0 )
 	{
 		result = libewf_chunk_table_get_segment_file_chunk_group_by_offset(
-			  chunk_table,
-			  file_io_pool,
-			  segment_table,
-			  offset,
-			  &segment_number,
-			  &chunk_groups_list_index,
-			  &chunk_group_data_offset,
-			  &chunk_group,
-			  error );
+		          chunk_table,
+		          file_io_pool,
+		          segment_table,
+		          offset,
+		          &segment_number,
+		          &chunk_groups_list_index,
+		          &chunk_group_data_offset,
+		          &chunk_group,
+		          error );
 
 		if( result == -1 )
 		{
@@ -1008,17 +1009,17 @@ int libewf_chunk_table_get_chunk_data_by_offset(
 		return( -1 );
 	}
 	result = libewf_chunk_table_get_segment_file_chunk_data_by_offset(
-		  chunk_table,
-		  io_handle,
-		  file_io_pool,
+	          chunk_table,
+	          io_handle,
+	          file_io_pool,
 	          chunk_table->chunk_data_cache,
-		  media_values,
-		  segment_table,
-		  offset,
-		  &safe_chunk_data_offset,
-		  &safe_chunk_data,
-		  0,
-		  error );
+	          media_values,
+	          segment_table,
+	          offset,
+	          &safe_chunk_data_offset,
+	          &safe_chunk_data,
+	          0,
+	          error );
 
 	if( result == -1 )
 	{
@@ -1118,17 +1119,17 @@ int libewf_chunk_table_get_chunk_data_by_offset_no_cache(
 		return( -1 );
 	}
 	result = libewf_chunk_table_get_segment_file_chunk_data_by_offset(
-		  chunk_table,
-		  io_handle,
-		  file_io_pool,
+	          chunk_table,
+	          io_handle,
+	          file_io_pool,
 	          chunk_table->single_chunk_data_cache,
-		  media_values,
-		  segment_table,
-		  offset,
-		  chunk_data_offset,
-		  chunk_data,
-		  LIBFDATA_READ_FLAG_IGNORE_CACHE,
-		  error );
+	          media_values,
+	          segment_table,
+	          offset,
+	          chunk_data_offset,
+	          chunk_data,
+	          LIBFDATA_READ_FLAG_IGNORE_CACHE,
+	          error );
 
 	if( result == -1 )
 	{

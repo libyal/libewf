@@ -3046,5 +3046,5 @@ FileEntry^ Handle::GetRootFileEntry( void )
 	return( file_entry );
 }
 
-} // namespace EWF
+} /* namespace EWF */
 

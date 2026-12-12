@@ -51,8 +51,8 @@
 #include "ewftools_libcpath.h"
 #include "ewftools_libcsplit.h"
 #include "ewftools_libewf.h"
-#include "ewftools_libsmraw.h"
 #include "ewftools_libhmac.h"
+#include "ewftools_libsmraw.h"
 #include "ewftools_system_string.h"
 #include "export_handle.h"
 #include "guid.h"
@@ -147,7 +147,7 @@ int export_handle_initialize(
 		goto on_error;
 	}
 	( *export_handle )->input_buffer = system_string_allocate(
-					    EXPORT_HANDLE_INPUT_BUFFER_SIZE );
+	                                    EXPORT_HANDLE_INPUT_BUFFER_SIZE );
 
 	if( ( *export_handle )->input_buffer == NULL )
 	{
@@ -177,7 +177,7 @@ int export_handle_initialize(
 	if( calculate_md5 != 0 )
 	{
 		( *export_handle )->calculated_md5_hash_string = narrow_string_allocate(
-								  33 );
+		                                                  33 );
 
 		if( ( *export_handle )->calculated_md5_hash_string == NULL )
 		{
@@ -739,16 +739,16 @@ int export_handle_check_write_access(
 	}
 #if defined( HAVE_WIDE_SYSTEM_CHARACTER )
 	result = libcfile_file_open_wide(
-		  target_file,
-		  filename,
-		  LIBCFILE_OPEN_WRITE,
-		  error );
+	          target_file,
+	          filename,
+	          LIBCFILE_OPEN_WRITE,
+	          error );
 #else
 	result = libcfile_file_open(
-		  target_file,
-		  filename,
-		  LIBCFILE_OPEN_WRITE,
-		  error );
+	          target_file,
+	          filename,
+	          LIBCFILE_OPEN_WRITE,
+	          error );
 #endif
 	if( result != 1 )
 	{
@@ -789,12 +789,12 @@ int export_handle_check_write_access(
 	}
 #if defined( HAVE_WIDE_SYSTEM_CHARACTER )
 	result = libcfile_file_remove_wide(
-		  filename,
-		  error );
+	          filename,
+	          error );
 #else
 	result = libcfile_file_remove(
-		  filename,
-		  error );
+	          filename,
+	          error );
 #endif
 	if( result != 1 )
 	{
@@ -1156,10 +1156,10 @@ ssize_t export_handle_write_storage_media_buffer(
 	if( export_handle->output_format == EXPORT_HANDLE_OUTPUT_FORMAT_EWF )
 	{
 		write_count = storage_media_buffer_write_to_handle(
-			       storage_media_buffer,
-			       export_handle->ewf_output_handle,
-			       write_size,
-			       error );
+		               storage_media_buffer,
+		               export_handle->ewf_output_handle,
+		               write_size,
+		               error );
 	}
 	else if( export_handle->output_format == EXPORT_HANDLE_OUTPUT_FORMAT_RAW )
 	{
@@ -1179,22 +1179,22 @@ ssize_t export_handle_write_storage_media_buffer(
 #if defined( WINAPI ) && !defined( __CYGWIN__ )
 			write_count = _write(
 			               1,
-				       storage_media_buffer->raw_buffer,
-				       (unsigned int) write_size );
+			               storage_media_buffer->raw_buffer,
+			               (unsigned int) write_size );
 #else
 			write_count = write(
 			               1,
-				       storage_media_buffer->raw_buffer,
-				       write_size );
+			               storage_media_buffer->raw_buffer,
+			               write_size );
 #endif
 		}
 		else
 		{
 			write_count = libsmraw_handle_write_buffer(
-				       export_handle->raw_output_handle,
-				       storage_media_buffer->raw_buffer,
-				       write_size,
-				       error );
+			               export_handle->raw_output_handle,
+			               storage_media_buffer->raw_buffer,
+			               write_size,
+			               error );
 		}
 	}
 	if( write_count < 0 )
@@ -1921,9 +1921,9 @@ int export_handle_prompt_for_compression_method(
 	else if( result != 0 )
 	{
 		result = ewfinput_determine_compression_method(
-			  fixed_string_variable,
-			  &( export_handle->compression_method ),
-			  error );
+		          fixed_string_variable,
+		          &( export_handle->compression_method ),
+		          error );
 
 		if( result == -1 )
 		{
@@ -1988,10 +1988,10 @@ int export_handle_prompt_for_compression_level(
 	else if( result != 0 )
 	{
 		result = ewfinput_determine_compression_values(
-			  fixed_string_variable,
-			  &( export_handle->compression_level ),
-			  &( export_handle->compression_flags ),
-			  error );
+		          fixed_string_variable,
+		          &( export_handle->compression_level ),
+		          &( export_handle->compression_flags ),
+		          error );
 
 		if( result == -1 )
 		{
@@ -2105,9 +2105,9 @@ int export_handle_prompt_for_output_format(
 		if( result == 0 )
 		{
 			result = ewfinput_determine_ewf_format(
-				  fixed_string_variable,
-				  &( export_handle->ewf_format ),
-				  error );
+			          fixed_string_variable,
+			          &( export_handle->ewf_format ),
+			          error );
 
 			if( result != 1 )
 			{
@@ -2174,9 +2174,9 @@ int export_handle_prompt_for_sectors_per_chunk(
 	else if( result != 0 )
 	{
 		result = ewfinput_determine_sectors_per_chunk(
-			  fixed_string_variable,
-			  &( export_handle->output_sectors_per_chunk ),
-			  error );
+		          fixed_string_variable,
+		          &( export_handle->output_sectors_per_chunk ),
+		          error );
 
 		if( result == -1 )
 		{
@@ -2229,10 +2229,10 @@ int export_handle_prompt_for_maximum_segment_size(
 		}
 		minimum_input_size = EWFCOMMON_MINIMUM_SEGMENT_FILE_SIZE;
 
-	       	if( default_input_size == 0 )
-       		{
+		if( default_input_size == 0 )
+		{
 			default_input_size = EWFCOMMON_DEFAULT_SEGMENT_FILE_SIZE;
-       		}
+		}
 	}
 	result = ewfinput_get_byte_size_variable(
 	          export_handle->notify_stream,
@@ -2627,9 +2627,9 @@ int export_handle_set_compression_values(
 			goto on_error;
 		}
 		result = ewfinput_determine_compression_method(
-			  string_segment,
-			  &( export_handle->compression_method ),
-			  error );
+		          string_segment,
+		          &( export_handle->compression_method ),
+		          error );
 
 		if( result == -1 )
 		{
@@ -2795,9 +2795,9 @@ int export_handle_set_output_format(
 	if( result == 0 )
 	{
 		result = ewfinput_determine_ewf_format(
-			  string,
-			  &( export_handle->ewf_format ),
-			  error );
+		          string,
+		          &( export_handle->ewf_format ),
+		          error );
 
 		if( result == -1 )
 		{
@@ -2968,7 +2968,7 @@ int export_handle_set_export_offset(
 	if( string[ 0 ] != (system_character_t) '-' )
 	{
 		string_length = system_string_length(
-				 string );
+		                 string );
 
 		if( ewftools_system_string_decimal_copy_to_64_bit(
 		     string,
@@ -3027,7 +3027,7 @@ int export_handle_set_export_size(
 	if( string[ 0 ] != (system_character_t) '-' )
 	{
 		string_length = system_string_length(
-				 string );
+		                 string );
 
 		if( ewftools_system_string_decimal_copy_to_64_bit(
 		     string,
@@ -3073,7 +3073,7 @@ int export_handle_set_header_codepage(
 	}
 	result = ewfinput_determine_header_codepage(
 	          string,
-	          &export_handle->header_codepage,
+	          &( export_handle->header_codepage ),
 	          error );
 
 	if( result == -1 )
@@ -3177,7 +3177,7 @@ int export_handle_set_number_of_threads(
 	if( string[ 0 ] != (system_character_t) '-' )
 	{
 		string_length = system_string_length(
-				 string );
+		                 string );
 
 		if( ewftools_system_string_decimal_copy_to_64_bit(
 		     string,
@@ -3630,24 +3630,24 @@ int export_handle_set_output_values(
 			}
 		}
 		value_string_length = system_string_length(
-				       acquiry_software );
+		                       acquiry_software );
 
 #if defined( HAVE_WIDE_SYSTEM_CHARACTER )
 		result = libewf_handle_set_utf16_header_value(
-			  export_handle->ewf_output_handle,
-			  (uint8_t *) "acquiry_software",
-			  16,
-			  (uint16_t *) acquiry_software,
-			  value_string_length,
-			  error );
+		          export_handle->ewf_output_handle,
+		          (uint8_t *) "acquiry_software",
+		          16,
+		          (uint16_t *) acquiry_software,
+		          value_string_length,
+		          error );
 #else
 		result = libewf_handle_set_utf8_header_value(
-			  export_handle->ewf_output_handle,
-			  (uint8_t *) "acquiry_software",
-			  16,
-			  (uint8_t *) acquiry_software,
-			  value_string_length,
-			  error );
+		          export_handle->ewf_output_handle,
+		          (uint8_t *) "acquiry_software",
+		          16,
+		          (uint8_t *) acquiry_software,
+		          value_string_length,
+		          error );
 #endif
 		if( result != 1 )
 		{
@@ -3661,24 +3661,24 @@ int export_handle_set_output_values(
 			return( -1 );
 		}
 		value_string_length = system_string_length(
-				       acquiry_software_version );
+		                       acquiry_software_version );
 
 #if defined( HAVE_WIDE_SYSTEM_CHARACTER )
 		result = libewf_handle_set_utf16_header_value(
-			  export_handle->ewf_output_handle,
-			  (uint8_t *) "acquiry_software_version",
-			  24,
-			  (uint16_t *) acquiry_software_version,
-			  value_string_length,
-			  error );
+		          export_handle->ewf_output_handle,
+		          (uint8_t *) "acquiry_software_version",
+		          24,
+		          (uint16_t *) acquiry_software_version,
+		          value_string_length,
+		          error );
 #else
 		result = libewf_handle_set_utf8_header_value(
-			  export_handle->ewf_output_handle,
-			  (uint8_t *) "acquiry_software_version",
-			  24,
-			  (uint8_t *) acquiry_software_version,
-			  value_string_length,
-			  error );
+		          export_handle->ewf_output_handle,
+		          (uint8_t *) "acquiry_software_version",
+		          24,
+		          (uint8_t *) acquiry_software_version,
+		          value_string_length,
+		          error );
 #endif
 		if( result != 1 )
 		{
@@ -4230,16 +4230,16 @@ ssize_t export_handle_write(
 				return( -1 );
 			}
 			process_count = export_handle_prepare_write_storage_media_buffer(
-					 export_handle,
-					 output_storage_media_buffer,
-					 error );
+			                 export_handle,
+			                 output_storage_media_buffer,
+			                 error );
 		}
 		else
 		{
 			process_count = export_handle_prepare_write_storage_media_buffer(
-					 export_handle,
-					 input_storage_media_buffer,
-					 error );
+			                 export_handle,
+			                 input_storage_media_buffer,
+			                 error );
 		}
 		if( process_count < 0 )
 		{
@@ -4255,18 +4255,18 @@ ssize_t export_handle_write(
 		if( input_storage_media_buffer->mode == STORAGE_MEDIA_BUFFER_MODE_CHUNK_DATA )
 		{
 			write_count = export_handle_write_storage_media_buffer(
-				       export_handle,
-				       output_storage_media_buffer,
-				       process_count,
-				       error );
+			               export_handle,
+			               output_storage_media_buffer,
+			               process_count,
+			               error );
 		}
 		else
 		{
 			write_count = export_handle_write_storage_media_buffer(
-				       export_handle,
-				       input_storage_media_buffer,
-				       process_count,
-				       error );
+			               export_handle,
+			               input_storage_media_buffer,
+			               process_count,
+			               error );
 		}
 		if( write_count < 0 )
 		{
@@ -4387,7 +4387,7 @@ ssize_t export_handle_finalize(
 	{
 		write_count = libewf_handle_write_finalize(
 		               export_handle->ewf_output_handle,
-	        	       error );
+		               error );
 
 		if( write_count < 0 )
 		{
@@ -4434,8 +4434,8 @@ int export_handle_process_storage_media_buffer_callback(
 		return( 1 );
 	}
 	process_count = storage_media_buffer_read_process(
-			 storage_media_buffer,
-			 &error );
+	                 storage_media_buffer,
+	                 &error );
 
 	if( process_count < 0 )
 	{
@@ -4745,11 +4745,11 @@ int export_handle_output_storage_media_buffer_callback(
 			}
 		}
 		write_count = export_handle_write(
-			       export_handle,
-			       storage_media_buffer,
-			       output_storage_media_buffer,
-			       storage_media_buffer->processed_size,
-			       &error );
+		               export_handle,
+		               storage_media_buffer,
+		               output_storage_media_buffer,
+		               storage_media_buffer->processed_size,
+		               &error );
 
 		if( write_count < 0 )
 		{
@@ -4812,7 +4812,8 @@ int export_handle_output_storage_media_buffer_callback(
 
 			goto on_error;
 		}
-/* TODO: if storage media buffer can be passed on do not release it */
+/* TODO: if storage media buffer can be passed on do not release it
+ */
 		if( storage_media_buffer_queue_release_buffer(
 		     export_handle->storage_media_buffer_queue,
 		     storage_media_buffer,
@@ -4829,7 +4830,8 @@ int export_handle_output_storage_media_buffer_callback(
 		}
 		storage_media_buffer = NULL;
 
-/* TODO: if storage media buffer can be passed on do not free it */
+/* TODO: if storage media buffer can be passed on do not free it
+ */
 		if( output_storage_media_buffer != NULL )
 		{
 			if( storage_media_buffer_free(
@@ -4889,7 +4891,8 @@ on_error:
 			 NULL );
 		}
 	}
-/* TODO move to queue */
+/* TODO move to queue
+ */
 	if( output_storage_media_buffer != NULL )
 	{
 		storage_media_buffer_free(
@@ -5455,6 +5458,7 @@ int export_handle_export_input(
 		}
 		else
 #endif /* defined( HAVE_MULTI_THREAD_SUPPORT ) */
+
 		{
 			process_count = storage_media_buffer_read_process(
 			                 input_storage_media_buffer,
@@ -5618,7 +5622,7 @@ int export_handle_export_input(
 				goto on_error;
 			}
 		}
-  	}
+	}
 	if( output_storage_media_buffer != NULL )
 	{
 		if( storage_media_buffer_free(
@@ -6044,7 +6048,7 @@ int export_handle_export_single_files(
 		 error,
 		 LIBCERROR_ERROR_DOMAIN_IO,
 		 LIBCERROR_IO_ERROR_WRITE_FAILED,
-		 "%s: unable to create directory: %" PRIs_SYSTEM "",
+		 "%s: unable to create directory: %" PRIs_SYSTEM ".",
 		 function,
 		 sanitized_name );
 
@@ -6351,12 +6355,12 @@ int export_handle_export_file_entry(
 		}
 #if defined( HAVE_WIDE_SYSTEM_CHARACTER )
 		result = libcfile_file_exists_wide(
-			  target_path,
-			  error );
+		          target_path,
+		          error );
 #else
 		result = libcfile_file_exists(
-			  target_path,
-			  error );
+		          target_path,
+		          error );
 #endif
 		if( result == -1 )
 		{
@@ -6397,7 +6401,7 @@ int export_handle_export_file_entry(
 			 &( target_path[ file_entry_path_index ] ) );
 
 			return_value = export_handle_export_file_entry_data(
-				        export_handle,
+			                export_handle,
 			                file_entry,
 			                target_path,
 			                error );
@@ -6443,7 +6447,7 @@ int export_handle_export_file_entry(
 				 error,
 				 LIBCERROR_ERROR_DOMAIN_IO,
 				 LIBCERROR_IO_ERROR_WRITE_FAILED,
-				 "%s: unable to create directory: %" PRIs_SYSTEM "",
+				 "%s: unable to create directory: %" PRIs_SYSTEM ".",
 				 function,
 				 target_path );
 
@@ -7195,9 +7199,9 @@ int export_handle_checksum_errors_fprint(
 					}
 					else if( ( last_filename_size != filename_size )
 					      || ( memory_compare(
-						    last_filename,
-						    filename,
-						    filename_size ) != 0 ) )
+					            last_filename,
+					            filename,
+					            filename_size ) != 0 ) )
 					{
 						fprintf(
 						 stream,

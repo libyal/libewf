@@ -76,9 +76,9 @@ DISTCLEANFILES = \
 	config.log \
 	libewf.pc \
 	libewf.spec \
+	po/Makevars \
 	Makefile \
-	Makefile.in \
-	po/Makevars
+	Makefile.in
 
 pkgconfigdir = $(libdir)/pkgconfig
 

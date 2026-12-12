@@ -860,7 +860,8 @@ int ewf_test_chunk_group_fill_v1(
 
 	/* Test regular cases
 	 */
-/* TODO implement */
+/* TODO implement
+ */
 
 	/* Test error cases
 	 */
@@ -1141,7 +1142,8 @@ int ewf_test_chunk_group_fill_v2(
 
 	/* Test regular cases
 	 */
-/* TODO implement */
+/* TODO implement
+ */
 
 	/* Test error cases
 	 */
@@ -1393,7 +1395,8 @@ int ewf_test_chunk_group_correct_v1(
 
 	/* Test regular cases
 	 */
-/* TODO implement */
+/* TODO implement
+ */
 
 	/* Test error cases
 	 */
@@ -1660,6 +1663,6 @@ int main(
 on_error:
 	return( EXIT_FAILURE );
 
-#endif /* defined( __GNUC__ ) && !defined( LIBEWF_DLL_IMPORT ) */
+#endif
 }
 

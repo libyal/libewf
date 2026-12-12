@@ -92,7 +92,12 @@ int libewf_table_section_initialize(
 		 "%s: unable to clear table section.",
 		 function );
 
-		goto on_error;
+		memory_free(
+		 *table_section );
+
+		*table_section = NULL;
+
+		return( -1 );
 	}
 	return( 1 );
 
@@ -364,7 +369,8 @@ int libewf_table_section_read_header_data(
 
 		return( -1 );
 	}
-/* TODO flag that header is corrupted and continue */
+/* TODO flag that header is corrupted and continue
+ */
 	if( stored_checksum != calculated_checksum )
 	{
 		libcerror_error_set(
@@ -381,7 +387,8 @@ int libewf_table_section_read_header_data(
 #if defined( HAVE_VERBOSE_OUTPUT )
 	if( libcnotify_verbose != 0 )
 	{
-/* TODO what about linen7 */
+/* TODO what about linen7
+ */
 		if( format_version == 1 )
 		{
 			if( ( io_handle->format == LIBEWF_FORMAT_ENCASE6 )
@@ -646,7 +653,8 @@ ssize_t libewf_table_section_read_file_io_pool(
 	if( ( segment_file_type == LIBEWF_SEGMENT_FILE_TYPE_EWF1_SMART )
 	 || ( io_handle->format == LIBEWF_FORMAT_ENCASE1 ) )
 	{
-/* TODO consider reading max number of chunks for table with chunk data */
+/* TODO consider reading max number of chunks for table with chunk data
+ */
 		table_section->section_data_size = (size_t) table_header_data_size;
 	}
 	else
@@ -711,7 +719,8 @@ ssize_t libewf_table_section_read_file_io_pool(
 			 0 );
 		}
 #endif
-/* TODO decrypt */
+/* TODO decrypt
+ */
 		memory_free(
 		 table_section->section_data );
 
@@ -773,7 +782,8 @@ ssize_t libewf_table_section_read_file_io_pool(
 			memory_free(
 			 table_section->section_data );
 
-/* TODO consider using memory_reallocate */
+/* TODO consider using memory_reallocate
+ */
 			table_section->section_data = (uint8_t *) memory_allocate(
 			                                           sizeof( uint8_t ) * table_section->section_data_size );
 
@@ -789,11 +799,11 @@ ssize_t libewf_table_section_read_file_io_pool(
 				goto on_error;
 			}
 			read_count = libbfio_pool_read_buffer(
-				      file_io_pool,
-				      file_io_pool_entry,
-				      table_section->section_data,
-				      table_section->section_data_size,
-				      error );
+			              file_io_pool,
+			              file_io_pool_entry,
+			              table_section->section_data,
+			              table_section->section_data_size,
+			              error );
 
 			if( read_count != (ssize_t) table_section->section_data_size )
 			{
@@ -808,7 +818,8 @@ ssize_t libewf_table_section_read_file_io_pool(
 			}
 			data_offset = 0;
 		}
-/* TODO flag that number of entries is corrupted and continue */
+/* TODO flag that number of entries is corrupted and continue
+ */
 		if( table_section->entries_size > ( table_section->section_data_size - data_offset ) )
 		{
 			libcerror_error_set(
@@ -924,7 +935,8 @@ ssize_t libewf_table_section_read_file_io_pool(
 #endif
 		}
 	}
-#endif
+#endif /* defined( HAVE_VERBOSE_OUTPUT ) || defined( HAVE_DEBUG_OUTPUT ) */
+
 	return( read_count );
 
 on_error:
@@ -1325,7 +1337,8 @@ ssize_t libewf_table_section_write_file_io_pool(
 
 		return( -1 );
 	}
-/* TODO improve bounds check */
+/* TODO improve bounds check
+ */
 	if( ( table_entries_data_size == 0 )
 	 || ( table_entries_data_size > (size_t) SSIZE_MAX ) )
 	{
@@ -1405,11 +1418,11 @@ ssize_t libewf_table_section_write_file_io_pool(
 	if( format_version == 1 )
 	{
 		write_count = libewf_section_descriptor_write_file_io_pool(
-			       section_descriptor,
-			       file_io_pool,
-			       file_io_pool_entry,
-			       format_version,
-			       error );
+		               section_descriptor,
+		               file_io_pool,
+		               file_io_pool_entry,
+		               format_version,
+		               error );
 
 		if( write_count != (ssize_t) section_descriptor_data_size )
 		{
@@ -1528,11 +1541,11 @@ ssize_t libewf_table_section_write_file_io_pool(
 	if( format_version == 2 )
 	{
 		write_count = libewf_section_descriptor_write_file_io_pool(
-			       section_descriptor,
-			       file_io_pool,
-			       file_io_pool_entry,
-			       format_version,
-			       error );
+		               section_descriptor,
+		               file_io_pool,
+		               file_io_pool_entry,
+		               format_version,
+		               error );
 
 		if( write_count != (ssize_t) section_descriptor_data_size )
 		{

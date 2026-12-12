@@ -349,5 +349,5 @@ System::DateTime^ DateTime::FromPOSIXTime( System::Int64 posix_time )
 	return( date_time_object );
 }
 
-} // namespace EWF
+} /* namespace EWF */
 

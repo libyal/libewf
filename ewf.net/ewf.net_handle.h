@@ -60,7 +60,8 @@ public ref class Handle sealed
 
 		void Close( void );
 
-		/* TODO add read write chunk functions ? */
+		/* TODO add read write chunk functions ?
+		 */
 
 		int ReadBuffer( array<System::Byte>^ buffer,
 		                int size );
@@ -81,7 +82,8 @@ public ref class Handle sealed
 
 		System::Int64 GetOffset( void );
 
-		/* TODO add segment file functions ? */
+		/* TODO add segment file functions ?
+		 */
 
 		System::UInt32 GetSectorsPerChunk( void );
 
@@ -99,7 +101,8 @@ public ref class Handle sealed
 
 		void SetErrorGranularity( System::UInt32 error_granularity );
 
-		/* TODO add compression values functions ? */
+		/* TODO add compression values functions ?
+		 */
 
 		System::UInt64 GetMediaSize( void );
 
@@ -117,13 +120,17 @@ public ref class Handle sealed
 
 		void SetFormat( System::Byte format );
 
-		/* TODO add GUID functions ? */
+		/* TODO add GUID functions ?
+		 */
 
-		/* TODO add MD5 hash functions ? why bother when Get/SetHashValue are available ? */
+		/* TODO add MD5 hash functions ? why bother when Get/SetHashValue are available ?
+		 */
 
-		/* TODO add SHA1 hash functions ? why bother when Get/SetHashValue are available ? */
+		/* TODO add SHA1 hash functions ? why bother when Get/SetHashValue are available ?
+		 */
 
-		/* TODO add other functions ? */
+		/* TODO add other functions ?
+		 */
 
 		int GetNumberOfAcquiryErrors( void );
 
@@ -190,7 +197,7 @@ public ref class Handle sealed
 		FileEntry^ GetRootFileEntry( void );
 };
 
-} // namespace EWF
+} /* namespace EWF */
 
-#endif
+#endif /* !defined( _EWF_NET_HANDLE_H ) */
 

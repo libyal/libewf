@@ -898,18 +898,18 @@ int mount_file_system_get_file_entry_by_path(
 
 #if defined( HAVE_WIDE_SYSTEM_CHARACTER )
 	result = libewf_handle_get_file_entry_by_utf16_path(
-		  file_system->ewf_handle,
-		  (uint16_t *) file_entry_path,
-		  file_entry_path_length,
-		  ewf_file_entry,
-		  error );
+	          file_system->ewf_handle,
+	          (uint16_t *) file_entry_path,
+	          file_entry_path_length,
+	          ewf_file_entry,
+	          error );
 #else
 	result = libewf_handle_get_file_entry_by_utf8_path(
-		  file_system->ewf_handle,
-		  (uint8_t *) file_entry_path,
-		  file_entry_path_length,
-		  ewf_file_entry,
-		  error );
+	          file_system->ewf_handle,
+	          (uint8_t *) file_entry_path,
+	          file_entry_path_length,
+	          ewf_file_entry,
+	          error );
 #endif
 	if( result == -1 )
 	{

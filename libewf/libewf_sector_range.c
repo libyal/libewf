@@ -84,7 +84,12 @@ int libewf_sector_range_initialize(
 		 "%s: unable to clear sector range.",
 		 function );
 
-		goto on_error;
+		memory_free(
+		 *sector_range );
+
+		*sector_range = NULL;
+
+		return( -1 );
 	}
 	return( 1 );
 

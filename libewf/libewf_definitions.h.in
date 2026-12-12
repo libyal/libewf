@@ -107,7 +107,7 @@ enum LIBEWF_COMPRESSION_METHODS
 {
 	LIBEWF_COMPRESSION_METHOD_NONE				= 0,
 	LIBEWF_COMPRESSION_METHOD_DEFLATE			= 1,
-	LIBEWF_COMPRESSION_METHOD_BZIP2				= 2,
+	LIBEWF_COMPRESSION_METHOD_BZIP2				= 2
 };
 
 /* The compression level definitions
@@ -117,7 +117,7 @@ enum LIBEWF_COMPRESSION_LEVELS
 	LIBEWF_COMPRESSION_LEVEL_DEFAULT			= -1,
 	LIBEWF_COMPRESSION_LEVEL_NONE				= 0,
 	LIBEWF_COMPRESSION_LEVEL_FAST				= 1,
-	LIBEWF_COMPRESSION_LEVEL_BEST				= 2,
+	LIBEWF_COMPRESSION_LEVEL_BEST				= 2
 };
 
 #define LIBEWF_COMPRESSION_DEFAULT				LIBEWF_COMPRESSION_LEVEL_DEFAULT
@@ -137,7 +137,7 @@ enum LIBEWF_COMPRESSION_LEVELS
 enum LIBEWF_COMPRESSION_FLAGS
 {
 	LIBEWF_COMPRESS_FLAG_USE_EMPTY_BLOCK_COMPRESSION	= (uint8_t) 0x01,
-	LIBEWF_COMPRESS_FLAG_USE_PATTERN_FILL_COMPRESSION	= (uint8_t) 0x10,
+	LIBEWF_COMPRESS_FLAG_USE_PATTERN_FILL_COMPRESSION	= (uint8_t) 0x10
 };
 
 /* The media type definitions
@@ -202,18 +202,18 @@ enum LIBEWF_CHUNK_IO_FLAGS
 
 	/* Indicates the chunk is packed
 	 */
-	LIBEWF_CHUNK_IO_FLAG_IS_PACKED				= 0x04,
+	LIBEWF_CHUNK_IO_FLAG_IS_PACKED				= 0x04
 };
 
 /* The chunk data item flags definitions
  */
 enum LIBEWF_CHUNK_DATA_ITEM_FLAGS
 {
-        /* The data is not managed by the chunk data item
+	/* The data is not managed by the chunk data item
 	 */
 	LIBEWF_CHUNK_DATA_ITEM_FLAG_NON_MANAGED_DATA		= 0x00,
 
-        /* The data is managed by the chunk data item
+	/* The data is managed by the chunk data item
 	 */
 	LIBEWF_CHUNK_DATA_ITEM_FLAG_MANAGED_DATA		= 0x01
 };
@@ -234,7 +234,7 @@ enum LIBEWF_FILE_ENTRY_FLAGS
 {
 	LIBEWF_FILE_ENTRY_FLAG_ARCHIVE				= 0x00000008UL,
 
-	LIBEWF_FILE_ENTRY_FLAG_SPARSE_DATA			= 0x04000000UL,
+	LIBEWF_FILE_ENTRY_FLAG_SPARSE_DATA			= 0x04000000UL
 };
 
 /* The (single) file entry name separator
@@ -272,25 +272,25 @@ enum LIBEWF_SECTION_TYPES
 enum LIBEWF_SECTION_DATA_FLAGS
 {
 	LIBEWF_SECTION_DATA_FLAGS_HAS_INTEGRITY_HASH		= 0x00000001UL,
-	LIBEWF_SECTION_DATA_FLAGS_IS_ENCRYPTED			= 0x00000002UL,
+	LIBEWF_SECTION_DATA_FLAGS_IS_ENCRYPTED			= 0x00000002UL
 };
 
 /* The session (table) entry flags definitions
  */
 enum LIBEWF_SESSION_ENTRY_FLAGS
 {
-	LIBEWF_SESSION_ENTRY_FLAGS_IS_AUDIO_TRACK		= 0x00000001UL,
+	LIBEWF_SESSION_ENTRY_FLAGS_IS_AUDIO_TRACK		= 0x00000001UL
 };
 
 /* The item flags definitions
  */
 enum LIBEWF_ITEM_FLAGS
 {
-        /* The file entry tree node is not managed by the item
+	/* The file entry tree node is not managed by the item
 	 */
 	LIBEWF_ITEM_FLAG_NON_MANAGED_FILE_ENTRY_TREE_NODE	= 0x00,
 
-        /* The file entry tree node is managed by the item
+	/* The file entry tree node is managed by the item
 	 */
 	LIBEWF_ITEM_FLAG_MANAGED_FILE_ENTRY_TREE_NODE		= 0x01
 };
@@ -437,7 +437,8 @@ enum LIBEWF_HASH_VALUES_INDEXES
 	LIBEWF_HASH_VALUES_DEFAULT_NUMBER
 };
 
-/* TODO remove after refactor */
+/* TODO remove after refactor
+ */
 enum LIBEWF_VALUE_DATA_TYPES
 {
 	LIBEWF_VALUE_DATA_TYPE_UTF8,

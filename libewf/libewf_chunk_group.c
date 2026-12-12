@@ -154,7 +154,7 @@ int libewf_chunk_group_free(
      libewf_chunk_group_t **chunk_group,
      libcerror_error_t **error )
 {
-        static char *function = "libewf_chunk_group_free";
+	static char *function = "libewf_chunk_group_free";
 	int result            = 1;
 
 	if( chunk_group == NULL )
@@ -264,7 +264,8 @@ int libewf_chunk_group_clone(
 	}
 	( *destination_chunk_group )->chunks_list = NULL;
 
-/* TODO clone chunks_list */
+/* TODO clone chunks_list
+ */
 
 	return( 1 );
 
@@ -1432,7 +1433,8 @@ int libewf_chunk_group_correct_v1(
 
 		return( -1 );
 	}
-/* TODO fix for table2 */
+/* TODO fix for table2
+ */
 	if( last_chunk_data_offset < table_section->start_offset )
 	{
 		last_chunk_data_size = table_section->start_offset - last_chunk_data_offset;

@@ -37,8 +37,8 @@
 #include "ewf_test_memory.h"
 #include "ewf_test_unused.h"
 
-#include "../libewf/libewf_device_information_section.h"
 #include "../libewf/libewf_definitions.h"
+#include "../libewf/libewf_device_information_section.h"
 #include "../libewf/libewf_header_values.h"
 #include "../libewf/libewf_io_handle.h"
 #include "../libewf/libewf_media_values.h"
@@ -493,6 +493,6 @@ int main(
 on_error:
 	return( EXIT_FAILURE );
 
-#endif /* defined( __GNUC__ ) && !defined( LIBEWF_DLL_IMPORT ) */
+#endif
 }
 

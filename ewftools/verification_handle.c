@@ -130,7 +130,7 @@ int verification_handle_initialize(
 		goto on_error;
 	}
 	( *verification_handle )->stored_md5_hash_string = narrow_string_allocate(
-							    33 );
+	                                                    33 );
 
 	if( ( *verification_handle )->stored_md5_hash_string == NULL )
 	{
@@ -144,7 +144,7 @@ int verification_handle_initialize(
 		goto on_error;
 	}
 	( *verification_handle )->stored_sha1_hash_string = narrow_string_allocate(
-							     41 );
+	                                                     41 );
 
 	if( ( *verification_handle )->stored_sha1_hash_string == NULL )
 	{
@@ -158,7 +158,7 @@ int verification_handle_initialize(
 		goto on_error;
 	}
 	( *verification_handle )->stored_sha256_hash_string = narrow_string_allocate(
-							       65 );
+	                                                       65 );
 
 	if( ( *verification_handle )->stored_sha256_hash_string == NULL )
 	{
@@ -1139,8 +1139,8 @@ int verification_handle_process_storage_media_buffer_callback(
 		return( 1 );
 	}
 	process_count = storage_media_buffer_read_process(
-			 storage_media_buffer,
-			 &error );
+	                 storage_media_buffer,
+	                 &error );
 
 	if( process_count < 0 )
 	{
@@ -2041,10 +2041,11 @@ int verification_handle_verify_input(
 		}
 		else
 #endif /* defined( HAVE_MULTI_THREAD_SUPPORT ) */
+
 		{
 			process_count = storage_media_buffer_read_process(
 			                 storage_media_buffer,
-		        	         error );
+			                 error );
 
 			if( process_count < 0 )
 			{
@@ -2146,7 +2147,7 @@ int verification_handle_verify_input(
 				goto on_error;
 			}
 		}
-  	}
+	}
 	if( verification_handle->number_of_threads == 0 )
 	{
 		if( storage_media_buffer_free(
@@ -2753,14 +2754,14 @@ int verification_handle_verify_file_entry(
 	}
 #if defined( HAVE_WIDE_SYSTEM_CHARACTER )
 	result = libewf_file_entry_get_utf16_name_size(
-		  file_entry,
-		  &name_size,
-		  error );
+	          file_entry,
+	          &name_size,
+	          error );
 #else
 	result = libewf_file_entry_get_utf8_name_size(
-		  file_entry,
-		  &name_size,
-		  error );
+	          file_entry,
+	          &name_size,
+	          error );
 #endif
 	if( result != 1 )
 	{
@@ -2776,7 +2777,7 @@ int verification_handle_verify_file_entry(
 	if( name_size > 0 )
 	{
 		name = system_string_allocate(
-			name_size );
+		        name_size );
 
 		if( name == NULL )
 		{
@@ -2791,16 +2792,16 @@ int verification_handle_verify_file_entry(
 		}
 #if defined( HAVE_WIDE_SYSTEM_CHARACTER )
 		result = libewf_file_entry_get_utf16_name(
-			  file_entry,
-			  (uint16_t *) name,
-			  name_size,
-			  error );
+		          file_entry,
+		          (uint16_t *) name,
+		          name_size,
+		          error );
 #else
 		result = libewf_file_entry_get_utf8_name(
-			  file_entry,
-			  (uint8_t *) name,
-			  name_size,
-			  error );
+		          file_entry,
+		          (uint8_t *) name,
+		          name_size,
+		          error );
 #endif
 		if( result != 1 )
 		{
@@ -2900,7 +2901,8 @@ int verification_handle_verify_file_entry(
 
 			goto on_error;
 		}
-/* TODO determine digest (hash) types */
+/* TODO determine digest (hash) types
+ */
 		if( verification_handle_initialize_integrity_hash(
 		     verification_handle,
 		     error ) != 1 )
@@ -3078,25 +3080,25 @@ int verification_handle_verify_file_entry(
 			 && ( verification_handle->stored_md5_hash_available != 0 ) )
 			{
 				md5_hash_compare = narrow_string_compare(
-						    verification_handle->stored_md5_hash_string,
-						    verification_handle->calculated_md5_hash_string,
-						    33 );
+				                    verification_handle->stored_md5_hash_string,
+				                    verification_handle->calculated_md5_hash_string,
+				                    33 );
 			}
 			if( ( verification_handle->calculate_sha1 != 0 )
 			 && ( verification_handle->stored_sha1_hash_available != 0 ) )
 			{
 				sha1_hash_compare = narrow_string_compare(
-						     verification_handle->stored_sha1_hash_string,
-						     verification_handle->calculated_sha1_hash_string,
-						     41 );
+				                     verification_handle->stored_sha1_hash_string,
+				                     verification_handle->calculated_sha1_hash_string,
+				                     41 );
 			}
 			if( ( verification_handle->calculate_sha256 != 0 )
 			 && ( verification_handle->stored_sha256_hash_available != 0 ) )
 			{
 				sha256_hash_compare = narrow_string_compare(
-						       verification_handle->stored_sha256_hash_string,
-						       verification_handle->calculated_sha256_hash_string,
-						       65 );
+				                       verification_handle->stored_sha256_hash_string,
+				                       verification_handle->calculated_sha256_hash_string,
+				                       65 );
 			}
 		}
 		if( ( result != 0 )
@@ -3342,10 +3344,10 @@ int verification_handle_get_integrity_hash_from_input(
 	}
 #if defined( USE_LIBEWF_GET_MD5_HASH )
 	result = libewf_handle_get_md5_hash(
-		  verification_handle->input_handle,
-		  md5_hash,
-		  DIGEST_HASH_SIZE_MD5,
-		  error );
+	          verification_handle->input_handle,
+	          md5_hash,
+	          DIGEST_HASH_SIZE_MD5,
+	          error );
 
 	if( result == -1 )
 	{
@@ -3698,7 +3700,7 @@ int verification_handle_set_number_of_threads(
 	if( string[ 0 ] != (system_character_t) '-' )
 	{
 		string_length = system_string_length(
-				 string );
+		                 string );
 
 		if( ewftools_system_string_decimal_copy_to_64_bit(
 		     string,
@@ -4477,7 +4479,7 @@ int verification_handle_checksum_errors_fprint(
 	if( number_of_errors > 0 )
 	{
 		fprintf(
-		stream,
+		 stream,
 		 "Sector validation errors:\n" );
 		fprintf(
 		 stream,
@@ -4617,9 +4619,9 @@ int verification_handle_checksum_errors_fprint(
 					}
 					else if( ( last_filename_size != filename_size )
 					      || ( memory_compare(
-						    last_filename,
-						    filename,
-						    filename_size ) != 0 ) )
+					            last_filename,
+					            filename,
+					            filename_size ) != 0 ) )
 					{
 						fprintf(
 						 stream,

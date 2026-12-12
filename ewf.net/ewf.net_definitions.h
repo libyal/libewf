@@ -24,5 +24,5 @@
 
 #define EWF_NET_ERROR_STRING_SIZE	512
 
-#endif
+#endif /* !defined( _EWF_NET_DEFINITIONS_H ) */
 

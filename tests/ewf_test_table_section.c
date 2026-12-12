@@ -1833,7 +1833,8 @@ int main(
 	 "libewf_table_section_write_footer_data",
 	 ewf_test_table_section_write_footer_data );
 
-	/* TODO add tests for libewf_table_section_write_file_io_pool */
+	/* TODO add tests for libewf_table_section_write_file_io_pool
+	 */
 
 #endif /* defined( __GNUC__ ) && !defined( LIBEWF_DLL_IMPORT ) */
 
@@ -1844,6 +1845,6 @@ int main(
 on_error:
 	return( EXIT_FAILURE );
 
-#endif /* defined( __GNUC__ ) && !defined( LIBEWF_DLL_IMPORT ) */
+#endif
 }
 

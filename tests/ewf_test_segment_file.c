@@ -1238,63 +1238,88 @@ int main(
 	 "libewf_segment_file_get_number_of_sections",
 	 ewf_test_segment_file_get_number_of_sections );
 
-	/* TODO: add tests for libewf_segment_file_get_section_by_index */
+	/* TODO: add tests for libewf_segment_file_get_section_by_index
+	 */
 
 	EWF_TEST_RUN(
 	 "libewf_segment_file_read_file_header_data",
 	 ewf_test_segment_file_read_file_header_data );
 
-	/* TODO: add tests for libewf_segment_file_read_file_header_file_io_pool */
+	/* TODO: add tests for libewf_segment_file_read_file_header_file_io_pool
+	 */
 
-	/* TODO: add tests for libewf_segment_file_write_file_header_file_io_pool */
+	/* TODO: add tests for libewf_segment_file_write_file_header_file_io_pool
+	 */
 
 	EWF_TEST_RUN(
 	 "libewf_segment_file_seek_offset",
 	 ewf_test_segment_file_seek_offset );
 
-	/* TODO: add tests for libewf_segment_file_read_table_section */
+	/* TODO: add tests for libewf_segment_file_read_table_section
+	 */
 
-	/* TODO: add tests for libewf_segment_file_read_table2_section */
+	/* TODO: add tests for libewf_segment_file_read_table2_section
+	 */
 
-	/* TODO: add tests for libewf_segment_file_read_volume_section */
+	/* TODO: add tests for libewf_segment_file_read_volume_section
+	 */
 
-	/* TODO: add tests for libewf_segment_file_write_device_information_section */
+	/* TODO: add tests for libewf_segment_file_write_device_information_section
+	 */
 
-	/* TODO: add tests for libewf_segment_file_write_case_data_section */
+	/* TODO: add tests for libewf_segment_file_write_case_data_section
+	 */
 
-	/* TODO: add tests for libewf_segment_file_write_header_section */
+	/* TODO: add tests for libewf_segment_file_write_header_section
+	 */
 
-	/* TODO: add tests for libewf_segment_file_write_header2_section */
+	/* TODO: add tests for libewf_segment_file_write_header2_section
+	 */
 
-	/* TODO: add tests for libewf_segment_file_write_xheader_section */
+	/* TODO: add tests for libewf_segment_file_write_xheader_section
+	 */
 
-	/* TODO: add tests for libewf_segment_file_write_header_sections */
+	/* TODO: add tests for libewf_segment_file_write_header_sections
+	 */
 
-	/* TODO: add tests for libewf_segment_file_write_last_section */
+	/* TODO: add tests for libewf_segment_file_write_last_section
+	 */
 
-	/* TODO: add tests for libewf_segment_file_write_start */
+	/* TODO: add tests for libewf_segment_file_write_start
+	 */
 
-	/* TODO: add tests for libewf_segment_file_write_chunks_section_start */
+	/* TODO: add tests for libewf_segment_file_write_chunks_section_start
+	 */
 
-	/* TODO: add tests for libewf_segment_file_write_chunks_section_end */
+	/* TODO: add tests for libewf_segment_file_write_chunks_section_end
+	 */
 
-	/* TODO: add tests for libewf_segment_file_write_chunk_data */
+	/* TODO: add tests for libewf_segment_file_write_chunk_data
+	 */
 
-	/* TODO: add tests for libewf_segment_file_write_hash_sections */
+	/* TODO: add tests for libewf_segment_file_write_hash_sections
+	 */
 
-	/* TODO: add tests for libewf_segment_file_write_close */
+	/* TODO: add tests for libewf_segment_file_write_close
+	 */
 
-	/* TODO: add tests for libewf_segment_file_reopen */
+	/* TODO: add tests for libewf_segment_file_reopen
+	 */
 
-	/* TODO: add tests for libewf_segment_file_write_sections_correction */
+	/* TODO: add tests for libewf_segment_file_write_sections_correction
+	 */
 
-	/* TODO: add tests for libewf_segment_file_read_element_data */
+	/* TODO: add tests for libewf_segment_file_read_element_data
+	 */
 
-	/* TODO: add tests for libewf_segment_file_read_section_element_data */
+	/* TODO: add tests for libewf_segment_file_read_section_element_data
+	 */
 
-	/* TODO: add tests for libewf_segment_file_read_chunk_group_element_data */
+	/* TODO: add tests for libewf_segment_file_read_chunk_group_element_data
+	 */
 
-	/* TODO: add tests for libewf_segment_file_get_chunk_group_by_offset */
+	/* TODO: add tests for libewf_segment_file_get_chunk_group_by_offset
+	 */
 
 #endif /* defined( __GNUC__ ) && !defined( LIBEWF_DLL_IMPORT ) */
 
@@ -1305,6 +1330,6 @@ int main(
 on_error:
 	return( EXIT_FAILURE );
 
-#endif /* defined( __GNUC__ ) && !defined( LIBEWF_DLL_IMPORT ) */
+#endif
 }
 

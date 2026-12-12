@@ -457,7 +457,8 @@ int main(
 	 "libewf_section_data_handle_free",
 	 ewf_test_section_data_handle_free );
 
-	/* TODO add tests for libewf_section_data_handle_read_segment_data */
+	/* TODO add tests for libewf_section_data_handle_read_segment_data
+	 */
 
 	EWF_TEST_RUN(
 	 "libewf_section_data_handle_seek_segment_offset",
@@ -472,6 +473,6 @@ int main(
 on_error:
 	return( EXIT_FAILURE );
 
-#endif /* defined( __GNUC__ ) && !defined( LIBEWF_DLL_IMPORT ) */
+#endif
 }
 

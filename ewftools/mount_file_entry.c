@@ -275,7 +275,8 @@ int mount_file_entry_get_parent_file_entry(
 
 		return( -1 );
 	}
-/* TODO implement get_parent function */
+/* TODO implement get_parent function
+ */
 
 	return( 1 );
 }
@@ -619,7 +620,8 @@ int mount_file_entry_get_file_mode(
 	}
 	if( file_entry->type == MOUNT_FILE_ENTRY_TYPE_FILE_ENTRY )
 	{
-/* TODO improve this check */
+/* TODO improve this check
+ */
 		if( libewf_file_entry_get_number_of_sub_file_entries(
 		     file_entry->ewf_file_entry,
 		     &number_of_sub_file_entries,
@@ -920,7 +922,8 @@ int mount_file_entry_get_sub_file_entry_by_index(
 	}
 	if( file_entry->type == MOUNT_FILE_ENTRY_TYPE_FILE_ENTRY )
 	{
-/* TODO replace by libewf_file_entry_get_sub_file_entry_by_index */
+/* TODO replace by libewf_file_entry_get_sub_file_entry_by_index
+ */
 		if( libewf_file_entry_get_sub_file_entry(
 		     file_entry->ewf_file_entry,
 		     sub_file_entry_index,
@@ -1117,10 +1120,10 @@ ssize_t mount_file_entry_read_buffer_at_offset(
 	{
 		read_count = libewf_file_entry_read_buffer_at_offset(
 		              file_entry->ewf_file_entry,
-			      buffer,
-			      buffer_size,
-			      offset,
-			      error );
+		              buffer,
+		              buffer_size,
+		              offset,
+		              error );
 
 		if( read_count < 0 )
 		{

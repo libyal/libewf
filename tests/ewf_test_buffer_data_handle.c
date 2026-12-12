@@ -364,11 +364,11 @@ int ewf_test_buffer_data_handle_read_segment_data(
 {
 	uint8_t segment_data[ 16 ];
 
-	libcerror_error_t *error                           = NULL;
+	libcerror_error_t *error                        = NULL;
 	libewf_buffer_data_handle_t *buffer_data_handle = NULL;
-	ssize_t read_count                                 = 0;
-	off64_t offset                                     = 0;
-	int result                                         = 0;
+	ssize_t read_count                              = 0;
+	off64_t offset                                  = 0;
+	int result                                      = 0;
 
 	/* Initialize test
 	 */
@@ -696,10 +696,10 @@ on_error:
 int ewf_test_buffer_data_handle_seek_segment_offset(
      void )
 {
-	libcerror_error_t *error                           = NULL;
+	libcerror_error_t *error                        = NULL;
 	libewf_buffer_data_handle_t *buffer_data_handle = NULL;
-	off64_t offset                                     = 0;
-	int result                                         = 0;
+	off64_t offset                                  = 0;
+	int result                                      = 0;
 
 	/* Initialize test
 	 */
@@ -883,6 +883,6 @@ int main(
 on_error:
 	return( EXIT_FAILURE );
 
-#endif /* defined( __GNUC__ ) && !defined( LIBEWF_DLL_IMPORT ) */
+#endif
 }
 

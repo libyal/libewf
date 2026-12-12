@@ -718,7 +718,8 @@ int ewf_test_compress_data(
 	 "error",
 	 error );
 
-/* TODO add bzip2 compression method data test */
+/* TODO add bzip2 compression method data test
+ */
 
 	/* Test error cases
 	 */
@@ -1030,7 +1031,8 @@ int ewf_test_decompress_data(
 	 "error",
 	 error );
 
-/* TODO add bzip2 compression method data test */
+/* TODO add bzip2 compression method data test
+ */
 
 	/* Test error cases
 	 */
@@ -1293,6 +1295,6 @@ int main(
 on_error:
 	return( EXIT_FAILURE );
 
-#endif /* defined( __GNUC__ ) && !defined( LIBEWF_DLL_IMPORT ) */
+#endif
 }
 

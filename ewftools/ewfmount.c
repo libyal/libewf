@@ -180,7 +180,7 @@ int main( int argc, char * const argv[] )
 #elif defined( HAVE_LIBDOKAN )
 	DOKAN_OPERATIONS ewfmount_dokan_operations;
 	DOKAN_OPTIONS ewfmount_dokan_options;
-#endif
+#endif /* defined( HAVE_LIBFUSE ) || defined( HAVE_LIBFUSE3 ) || defined( HAVE_LIBOSXFUSE ) */
 
 #if defined( __MINGW32__ ) && defined( HAVE_MINGW_BINMODE )
 	_setmode( _fileno( stdout ), _O_BINARY );
@@ -365,7 +365,7 @@ int main( int argc, char * const argv[] )
 #else
 	sources           = &( argv[ optind ] );
 	number_of_sources = argc - optind - 1;
-#endif
+#endif /* !defined( HAVE_GLOB_H ) */
 
 	if( mount_handle_initialize(
 	     &ewfmount_mount_handle,
@@ -380,9 +380,9 @@ int main( int argc, char * const argv[] )
 	if( option_format != NULL )
 	{
 		result = mount_handle_set_format(
-			  ewfmount_mount_handle,
-			  option_format,
-			  &error );
+		          ewfmount_mount_handle,
+		          option_format,
+		          &error );
 
 		if( result == -1 )
 		{
@@ -477,7 +477,8 @@ int main( int argc, char * const argv[] )
 	if( option_extended_options != NULL )
 	{
 #if defined( HAVE_LIBFUSE3 )
-		// fuse_opt_add_arg: Assertion `!args->argv || args->allocated' failed.
+		/* fuse_opt_add_arg: Assertion `!args->argv || args->allocated' failed.
+		 */
 		ewfmount_fuse_arguments.argc = 0;
 		ewfmount_fuse_arguments.argv = NULL;
 #endif

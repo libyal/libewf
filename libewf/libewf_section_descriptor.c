@@ -94,7 +94,12 @@ int libewf_section_descriptor_initialize(
 		 "%s: unable to clear section descriptor.",
 		 function );
 
-		goto on_error;
+		memory_free(
+		 *section_descriptor );
+
+		*section_descriptor = NULL;
+
+		return( -1 );
 	}
 	return( 1 );
 

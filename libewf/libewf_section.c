@@ -30,12 +30,12 @@
 #include "libewf_debug.h"
 #include "libewf_definitions.h"
 #include "libewf_hash_sections.h"
-#include "libewf_header_values.h"
 #include "libewf_header_sections.h"
+#include "libewf_header_values.h"
 #include "libewf_io_handle.h"
 #include "libewf_libbfio.h"
-#include "libewf_libcerror.h"
 #include "libewf_libcdata.h"
+#include "libewf_libcerror.h"
 #include "libewf_libcnotify.h"
 #include "libewf_libhmac.h"
 #include "libewf_media_values.h"
@@ -270,7 +270,8 @@ ssize_t libewf_section_read_data(
 			 0 );
 		}
 #endif
-/* TODO decrypt */
+/* TODO decrypt
+ */
 		memory_free(
 		 safe_section_data );
 
@@ -324,7 +325,8 @@ ssize_t libewf_section_write_data(
 
 		return( -1 );
 	}
-/* TODO remove? */
+/* TODO remove?
+ */
 	if( io_handle == NULL )
 	{
 		libcerror_error_set(
@@ -347,10 +349,12 @@ ssize_t libewf_section_write_data(
 
 		return( -1 );
 	}
-/* TODO MD5 hash */
+/* TODO MD5 hash
+ */
 	if( ( section_descriptor->data_flags & LIBEWF_SECTION_DATA_FLAGS_IS_ENCRYPTED ) != 0 )
 	{
-/* TODO encrypt */
+/* TODO encrypt
+ */
 #if defined( HAVE_DEBUG_OUTPUT )
 		if( libcnotify_verbose != 0 )
 		{
@@ -417,7 +421,8 @@ ssize_t libewf_section_write_data(
 	return( write_count );
 
 on_error:
-/* TODO free encrypted data */
+/* TODO free encrypted data
+ */
 	return( -1 );
 }
 
@@ -935,11 +940,11 @@ ssize_t libewf_section_write_compressed_string(
 	if( format_version == 1 )
 	{
 		write_count = libewf_section_descriptor_write_file_io_pool(
-			       section_descriptor,
-			       file_io_pool,
-			       file_io_pool_entry,
-			       format_version,
-			       error );
+		               section_descriptor,
+		               file_io_pool,
+		               file_io_pool_entry,
+		               format_version,
+		               error );
 
 		if( write_count != (ssize_t) section_descriptor_data_size )
 		{
@@ -996,11 +1001,11 @@ ssize_t libewf_section_write_compressed_string(
 	if( format_version == 2 )
 	{
 		write_count = libewf_section_descriptor_write_file_io_pool(
-			       section_descriptor,
-			       file_io_pool,
-			       file_io_pool_entry,
-			       format_version,
-			       error );
+		               section_descriptor,
+		               file_io_pool,
+		               file_io_pool_entry,
+		               format_version,
+		               error );
 
 		if( write_count != (ssize_t) section_descriptor_data_size )
 		{
@@ -1148,7 +1153,7 @@ ssize_t libewf_section_data_read(
 	if( libcnotify_verbose != 0 )
 	{
 		libcnotify_printf(
-	 	 "%s: data:\n",
+		 "%s: data:\n",
 		 function );
 		libcnotify_print_data(
 		 section_data,
@@ -1335,7 +1340,8 @@ ssize_t libewf_section_data_read(
 		libcnotify_printf(
 		 "\n" );
 	}
-#endif
+#endif /* defined( HAVE_DEBUG_OUTPUT ) */
+
 	if( stored_checksum != 0 )
 	{
 		if( libewf_checksum_calculate_adler32(
@@ -1731,7 +1737,8 @@ ssize_t libewf_section_data_write(
 			libcnotify_printf(
 			 "\n" );
 		}
-#endif
+#endif /* defined( HAVE_DEBUG_OUTPUT ) */
+
 		( *cached_data_section )->media_type = media_values->media_type;
 		( *cached_data_section )->media_flags = media_values->media_flags;
 

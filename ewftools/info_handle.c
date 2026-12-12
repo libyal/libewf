@@ -113,7 +113,12 @@ int info_handle_initialize(
 		 "%s: unable to clear info handle.",
 		 function );
 
-		goto on_error;
+		memory_free(
+		 *info_handle );
+
+		*info_handle = NULL;
+
+		return( -1 );
 	}
 	if( libewf_handle_initialize(
 	     &( ( *info_handle )->input_handle ),
@@ -676,9 +681,9 @@ int info_handle_set_date_format(
 			result                   = 1;
 		}
 		else if( system_string_compare(
-			  string,
-			  _SYSTEM_STRING( "md" ),
-			  3 ) == 0 )
+		          string,
+		          _SYSTEM_STRING( "md" ),
+		          3 ) == 0 )
 		{
 			info_handle->date_format = LIBEWF_DATE_FORMAT_MONTHDAY;
 			result                   = 1;
@@ -924,7 +929,7 @@ int info_handle_posix_time_value_fprint(
 	system_character_t date_time_string[ 32 ];
 
 	libfdatetime_posix_time_t *posix_time = NULL;
-	static char *function                 = "info_handle_posix_time_fprint";
+	static char *function                 = "info_handle_posix_time_value_fprint";
 	int result                            = 0;
 
 	if( info_handle == NULL )
@@ -977,18 +982,18 @@ int info_handle_posix_time_value_fprint(
 		}
 #if defined( HAVE_WIDE_SYSTEM_CHARACTER )
 		result = libfdatetime_posix_time_copy_to_utf16_string(
-			  posix_time,
-			  (uint16_t *) date_time_string,
-			  32,
-			  LIBFDATETIME_STRING_FORMAT_TYPE_ISO8601 | LIBFDATETIME_STRING_FORMAT_FLAG_DATE_TIME,
-			  error );
+		          posix_time,
+		          (uint16_t *) date_time_string,
+		          32,
+		          LIBFDATETIME_STRING_FORMAT_TYPE_ISO8601 | LIBFDATETIME_STRING_FORMAT_FLAG_DATE_TIME,
+		          error );
 #else
 		result = libfdatetime_posix_time_copy_to_utf8_string(
-			  posix_time,
-			  (uint8_t *) date_time_string,
-			  32,
-			  LIBFDATETIME_STRING_FORMAT_TYPE_ISO8601 | LIBFDATETIME_STRING_FORMAT_FLAG_DATE_TIME,
-			  error );
+		          posix_time,
+		          (uint8_t *) date_time_string,
+		          32,
+		          LIBFDATETIME_STRING_FORMAT_TYPE_ISO8601 | LIBFDATETIME_STRING_FORMAT_FLAG_DATE_TIME,
+		          error );
 #endif
 		if( result != 1 )
 		{
@@ -1780,9 +1785,9 @@ int info_handle_header_values_fprint(
 					description_length = 5;
 				}
 				else if( narrow_string_compare(
-					  header_value_identifier,
-					  "notes",
-					  5 ) == 0 )
+				          header_value_identifier,
+				          "notes",
+				          5 ) == 0 )
 				{
 					description        = "Notes";
 					description_length = 5;
@@ -1812,17 +1817,17 @@ int info_handle_header_values_fprint(
 					description_length = 11;
 				}
 				else if( narrow_string_compare(
-					  header_value_identifier,
-					  "description",
-					  11 ) == 0 )
+				          header_value_identifier,
+				          "description",
+				          11 ) == 0 )
 				{
 					description        = "Description";
 					description_length = 11;
 				}
 				else if( narrow_string_compare(
-					  header_value_identifier,
-					  "system_date",
-					  11 ) == 0 )
+				          header_value_identifier,
+				          "system_date",
+				          11 ) == 0 )
 				{
 					description        = "System date";
 					description_length = 11;
@@ -1858,9 +1863,9 @@ int info_handle_header_values_fprint(
 					description_length = 13;
 				}
 				else if( narrow_string_compare(
-					  header_value_identifier,
-					  "serial_number",
-					  13 ) == 0 )
+				          header_value_identifier,
+				          "serial_number",
+				          13 ) == 0 )
 				{
 					description        = "Serial number";
 					description_length = 13;
@@ -1910,9 +1915,9 @@ int info_handle_header_values_fprint(
 					description_length = 21;
 				}
 				else if( narrow_string_compare(
-					  header_value_identifier,
-					  "acquiry_software_version",
-					  24 ) == 0 )
+				          header_value_identifier,
+				          "acquiry_software_version",
+				          24 ) == 0 )
 				{
 					description        = "Software version used";
 					description_length = 21;
@@ -2176,16 +2181,16 @@ int info_handle_header_value_compression_level_fprint(
 			value_string = _SYSTEM_STRING( "no compression" );
 		}
 		else if( system_string_compare(
-			  header_value,
-			  _SYSTEM_STRING( LIBEWF_HEADER_VALUE_COMPRESSION_LEVEL_FAST ),
-			  1 ) == 0 )
+		          header_value,
+		          _SYSTEM_STRING( LIBEWF_HEADER_VALUE_COMPRESSION_LEVEL_FAST ),
+		          1 ) == 0 )
 		{
 			value_string = _SYSTEM_STRING( "good (fast) compression" );
 		}
 		else if( system_string_compare(
-			  header_value,
-			  _SYSTEM_STRING( LIBEWF_HEADER_VALUE_COMPRESSION_LEVEL_BEST ),
-			  1 ) == 0 )
+		          header_value,
+		          _SYSTEM_STRING( LIBEWF_HEADER_VALUE_COMPRESSION_LEVEL_BEST ),
+		          1 ) == 0 )
 		{
 			value_string = _SYSTEM_STRING( "best compression" );
 		}
@@ -2705,7 +2710,8 @@ int info_handle_media_information_fprint(
 		}
 		else
 		{
-/* TODO improve this */
+/* TODO improve this
+ */
 			if( major_version <= 9 )
 			{
 				segment_file_version[ 0 ] += major_version;
@@ -3043,7 +3049,8 @@ int info_handle_media_information_fprint(
 
 		result = -1;
 	}
-/* TODO improved this check once encryption support has been implemented */
+/* TODO improved this check once encryption support has been implemented
+ */
 	if( is_encrypted != 0 )
 	{
 		return( result );
@@ -3141,7 +3148,8 @@ int info_handle_media_information_fprint(
 		}
 		else
 		{
-/* TODO remove conditional compile after tests are fixed */
+/* TODO remove conditional compile after tests are fixed
+ */
 #if defined( HAVE_DEBUG_OUTPUT ) && defined( TODO )
 			if( info_handle->output_format == INFO_HANDLE_OUTPUT_FORMAT_TEXT )
 			{
@@ -3282,7 +3290,8 @@ int info_handle_media_information_fprint(
 				result = -1;
 			}
 		}
-/* TODO remove conditional compile after tests are fixed */
+/* TODO remove conditional compile after tests are fixed
+ */
 #if defined( HAVE_DEBUG_OUTPUT ) && defined( TODO )
 		if( libewf_handle_get_chunk_size(
 		     info_handle->input_handle,
@@ -3318,7 +3327,7 @@ int info_handle_media_information_fprint(
 				result = -1;
 			}
 		}
-#endif
+#endif /* defined( HAVE_DEBUG_OUTPUT ) && defined( TODO ) */
 	}
 	if( libewf_handle_get_media_size(
 	     info_handle->input_handle,
@@ -3503,9 +3512,9 @@ int info_handle_hash_values_fprint(
 	}
 #if defined( USE_LIBEWF_GET_MD5_HASH )
 	result = libewf_handle_get_md5_hash(
-		  handle,
-		  md5_hash,
-		  DIGEST_HASH_SIZE_MD5,
+	          handle,
+	          md5_hash,
+	          DIGEST_HASH_SIZE_MD5,
 	          error );
 
 	if( result == -1 )
@@ -4035,7 +4044,7 @@ int info_handle_tracks_fprint(
      libcerror_error_t **error )
 {
 	static char *function      = "info_handle_tracks_fprint";
-	uint64_t last_sector        = 0;
+	uint64_t last_sector       = 0;
 	uint64_t number_of_sectors = 0;
 	uint64_t start_sector      = 0;
 	uint32_t bytes_per_sector  = 0;
@@ -4513,7 +4522,8 @@ int info_handle_access_control_entry_value_fprint(
 			{
 			}
 
-			/* Standard access rights flags */
+			/* Standard access rights flags
+			 */
 
 			/* fsdrightDelete
 			 */
@@ -5821,7 +5831,8 @@ int info_handle_source_value_fprint(
 	 info_handle->notify_stream,
 	 "\n" );
 
-/* TODO print drive type */
+/* TODO print drive type
+ */
 
 	if( libewf_source_get_size(
 	     source,
@@ -5842,8 +5853,10 @@ int info_handle_source_value_fprint(
 	 "\tSize\t\t\t\t: %" PRIu64 "\n",
 	 size );
 
-/* TODO print physical offset */
-/* TODO print logical offset */
+/* TODO print physical offset
+ */
+/* TODO print logical offset
+ */
 
 	if( libewf_source_get_acquisition_time(
 	     source,
@@ -6275,9 +6288,12 @@ int info_handle_file_entry_value_fprint(
 				goto on_error;
 			}
 		}
-/* TODO print data stream name */
-/* TODO determine owner and group */
-/* TODO determine Sleuthkit metadata address https://wiki.sleuthkit.org/index.php?title=Metadata_Address */
+/* TODO print data stream name
+ */
+/* TODO determine owner and group
+ */
+/* TODO determine Sleuthkit metadata address https://wiki.sleuthkit.org/index.php?title=Metadata_Address
+ */
 
 		fprintf(
 		 info_handle->bodyfile_stream,
@@ -7659,7 +7675,8 @@ int info_handle_dfxml_header_fprint(
 	 stream,
 	 "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n" );
 
-	/* TODO what about DTD or XSD ? */
+	/* TODO what about DTD or XSD ?
+	 */
 
 	fprintf(
 	 stream,
@@ -7789,7 +7806,8 @@ int info_handle_dfxml_build_environment_fprint(
 	version_string = "1.0";
 #elif _MSC_VER == 900
 	version_string = "2.0";
-/* TODO what about 3.0 ? */
+/* TODO what about 3.0 ?
+ */
 #elif _MSC_VER == 1000
 	version_string = "4.0";
 #elif _MSC_VER == 1100
@@ -7806,9 +7824,10 @@ int info_handle_dfxml_build_environment_fprint(
 	version_string = "9.0";
 #elif _MSC_VER == 1600
 	version_string = "10.0";
-#endif
+#endif /* _MSC_VER == 800 */
 
-#endif
+#endif /* _MSC_VER == 600 */
+
 	if( ( compiler_name == NULL )
 	 || ( version_string == NULL ) )
 	{
@@ -7832,7 +7851,8 @@ int info_handle_dfxml_build_environment_fprint(
 
 #if __BORLANDC__ == 0x0520
 	version_string = "1.0";
-/* TODO what about 2.0 ? */
+/* TODO what about 2.0 ?
+ */
 #elif __BORLANDC__ == 0x0530
 	version_string = "3.0";
 #elif __BORLANDC__ == 0x0540
@@ -7843,7 +7863,8 @@ int info_handle_dfxml_build_environment_fprint(
 	version_string = "6.0";
 #endif
 
-/* TODO what about codegear ? */
+/* TODO what about codegear ?
+ */
 #endif
 	if( ( compiler_name == NULL )
 	 || ( version_string == NULL ) )
@@ -7894,7 +7915,8 @@ int info_handle_dfxml_build_environment_fprint(
 	 "\t\t\t<compiler>GCC %d</compiler>\n",
 	 __GNUC__ );
 #endif
-#endif
+#endif /* defined( _MSC_VER ) */
+
 	fprintf(
 	 stream,
 	 "\t\t\t<compilation_date>" __DATE__ " " __TIME__ "</compilation_date>\n" );
@@ -7941,7 +7963,8 @@ int info_handle_dfxml_execution_environment_fprint(
 
 		return( -1 );
 	}
-	/* TODO what about execution environment on other platforms ? */
+	/* TODO what about execution environment on other platforms ?
+	 */
 
 	fprintf(
 	 stream,
@@ -7975,7 +7998,8 @@ int info_handle_dfxml_execution_environment_fprint(
 		 utsname_buffer.nodename,
 		 utsname_buffer.machine );
 	}
-#endif
+#endif /* defined( WINAPI ) */
+
 	/* TODO
 	 * <command_line> X </command_line>
 	 * <uid> getuid() </uid>

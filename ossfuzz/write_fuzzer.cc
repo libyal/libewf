@@ -114,7 +114,7 @@ static std::vector<uint8_t> consume_random_length_string(
 	}
 	return( value );
 }
-#endif
+#endif /* defined( MEMORY_SANITIZER ) */
 
 int LLVMFuzzerTestOneInput(
      const uint8_t *data,
@@ -198,13 +198,13 @@ int LLVMFuzzerTestOneInput(
 	libewf_handle_set_header_values_date_format(
 	 handle, LIBEWF_DATE_FORMAT_ISO8601, NULL );
 
-	set_header( handle, "case_number", ( const uint8_t * ) case_number.data(), case_number.size() );
-	set_header( handle, "description", ( const uint8_t * ) description.data(), description.size() );
-	set_header( handle, "examiner_name", ( const uint8_t * ) examiner_name.data(), examiner_name.size() );
-	set_header( handle, "notes", ( const uint8_t * ) notes.data(), notes.size() );
+	set_header( handle, "case_number", (const uint8_t *) case_number.data(), case_number.size() );
+	set_header( handle, "description", (const uint8_t *) description.data(), description.size() );
+	set_header( handle, "examiner_name", (const uint8_t *) examiner_name.data(), examiner_name.size() );
+	set_header( handle, "notes", (const uint8_t *) notes.data(), notes.size() );
 	set_header(
 	 handle, "acquiry_date",
-	 ( const uint8_t * ) "2026-01-01 00:00:00",
+	 (const uint8_t *) "2026-01-01 00:00:00",
 	 strlen( "2026-01-01 00:00:00" ) );
 
 	/* Only set the hash when the input actually supplies 16 bytes.
@@ -225,7 +225,9 @@ int LLVMFuzzerTestOneInput(
 		 handle, guid_bytes.data(), 16, NULL );
 	}
 
-	for( int i = 0; i < 2; i++ )
+	for( int i = 0;
+	     i < 2;
+	     i++ )
 	{
 		uint64_t start = provider.ConsumeIntegralInRange<uint64_t>( 0, 1024 );
 		uint64_t count = provider.ConsumeIntegralInRange<uint64_t>( 1, 32 );
@@ -234,7 +236,9 @@ int LLVMFuzzerTestOneInput(
 		libewf_handle_append_track( handle, start, count, NULL );
 		libewf_handle_append_acquiry_error( handle, start, count, NULL );
 	}
-	for( int round = 0; round < write_rounds; round++ )
+	for( int round = 0;
+	     round < write_rounds;
+	     round++ )
 	{
 		size_t want = provider.ConsumeIntegralInRange<size_t>( 1, 2048 );
 		std::vector<uint8_t> bytes = provider.ConsumeBytes<uint8_t>( want );

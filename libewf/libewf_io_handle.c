@@ -86,7 +86,12 @@ int libewf_io_handle_initialize(
 		 "%s: unable to clear IO handle.",
 		 function );
 
-		goto on_error;
+		memory_free(
+		 *io_handle );
+
+		*io_handle = NULL;
+
+		return( -1 );
 	}
 	( *io_handle )->segment_file_type  = LIBEWF_SEGMENT_FILE_TYPE_UNDEFINED;
 	( *io_handle )->format             = LIBEWF_FORMAT_ENCASE6;

@@ -26,8 +26,8 @@
 #include <types.h>
 
 #include "libewf_checksum.h"
-#include "libewf_debug.h"
 #include "libewf_data_stream.h"
+#include "libewf_debug.h"
 #include "libewf_definitions.h"
 #include "libewf_hash_sections.h"
 #include "libewf_io_handle.h"
@@ -373,7 +373,7 @@ ssize_t libewf_ltree_section_read_file_io_pool(
 				libcnotify_printf(
 				 "%s: section has trailing data.\n",
 				 function );
-#endif
+#endif /* defined( HAVE_DEBUG_OUTPUT ) */
 			}
 		}
 	}
@@ -530,11 +530,11 @@ ssize_t libewf_ltree_section_write_file_io_pool(
 	if( format_version == 1 )
 	{
 		write_count = libewf_section_descriptor_write_file_io_pool(
-			       section_descriptor,
-			       file_io_pool,
-			       file_io_pool_entry,
-			       format_version,
-			       error );
+		               section_descriptor,
+		               file_io_pool,
+		               file_io_pool_entry,
+		               format_version,
+		               error );
 
 		if( write_count != (ssize_t) section_descriptor_data_size )
 		{
@@ -691,7 +691,7 @@ ssize_t libewf_ltree_section_write_file_io_pool(
 			 20,
 			 0 );
 		}
-#endif
+#endif /* defined( HAVE_DEBUG_OUTPUT ) */
 	}
 	else if( format_version == 2 )
 	{
@@ -722,11 +722,11 @@ ssize_t libewf_ltree_section_write_file_io_pool(
 	if( format_version == 2 )
 	{
 		write_count = libewf_section_descriptor_write_file_io_pool(
-			       section_descriptor,
-			       file_io_pool,
-			       file_io_pool_entry,
-			       format_version,
-			       error );
+		               section_descriptor,
+		               file_io_pool,
+		               file_io_pool_entry,
+		               format_version,
+		               error );
 
 		if( write_count != (ssize_t) section_descriptor_data_size )
 		{

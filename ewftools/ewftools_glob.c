@@ -42,7 +42,8 @@
 #include "ewftools_glob.h"
 #include "ewftools_libcerror.h"
 
-/* TODO rename */
+/* TODO rename
+ */
 #if defined( HAVE_WIDE_SYSTEM_CHARACTER )
 #if defined( _MSC_VER )
 #define ewftools_path_make( path, path_size, drive, directory, filename, extension ) \
@@ -76,7 +77,7 @@
 	_splitpath( path, drive, directory, filename, extension )
 
 #endif
-#endif
+#endif /* defined( HAVE_WIDE_SYSTEM_CHARACTER ) */
 
 #if !defined( HAVE_GLOB_H )
 
@@ -138,7 +139,12 @@ int ewftools_glob_initialize(
 		 "%s: unable to clear glob.",
 		 function );
 
-		goto on_error;
+		memory_free(
+		 *glob );
+
+		*glob = NULL;
+
+		return( -1 );
 	}
 	return( 1 );
 
@@ -368,7 +374,8 @@ int ewftools_glob_resolve(
 		 _MAX_FNAME,
 		 find_extension,
 		 _MAX_EXT );
-#endif
+#endif /* defined( _MSC_VER ) */
+
 		find_handle = ewftools_find_first(
 		               patterns[ iterator ],
 		               &find_data );
@@ -426,13 +433,13 @@ int ewftools_glob_resolve(
 				 find_directory,
 				 find_data.name,
 				 _SYSTEM_STRING( "" ) );
-#endif
+#endif /* defined( _MSC_VER ) */
 
 				find_path_length = system_string_length(
 				                    find_path );
 
 				glob->results[ glob->number_of_results - 1 ] = system_string_allocate(
-				                                                                  find_path_length + 1 );
+				                                                find_path_length + 1 );
 
 				if( glob->results[ glob->number_of_results - 1 ] == NULL )
 				{
@@ -532,7 +539,7 @@ int ewftools_glob_get_results(
      system_character_t ***results,
      libcerror_error_t **error )
 {
-	static char *function = "ewftools_glob_resize";
+	static char *function = "ewftools_glob_get_results";
 
 	if( glob == NULL )
 	{

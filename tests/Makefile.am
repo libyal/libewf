@@ -55,8 +55,8 @@ check_PROGRAMS = \
 	ewf_test_access_control_entry \
 	ewf_test_analytical_data \
 	ewf_test_attribute \
-	ewf_test_buffer_data_handle \
 	ewf_test_bit_stream \
+	ewf_test_buffer_data_handle \
 	ewf_test_case_data \
 	ewf_test_case_data_section \
 	ewf_test_checksum \
@@ -66,6 +66,7 @@ check_PROGRAMS = \
 	ewf_test_chunk_table \
 	ewf_test_compression \
 	ewf_test_data_chunk \
+	ewf_test_data_stream \
 	ewf_test_date_time \
 	ewf_test_date_time_values \
 	ewf_test_deflate \
@@ -74,6 +75,7 @@ check_PROGRAMS = \
 	ewf_test_digest_section \
 	ewf_test_error \
 	ewf_test_error2_section \
+	ewf_test_extent \
 	ewf_test_file_entry \
 	ewf_test_filename \
 	ewf_test_glob \
@@ -98,6 +100,7 @@ check_PROGRAMS = \
 	ewf_test_permission_group \
 	ewf_test_read_io_handle \
 	ewf_test_restart_data \
+	ewf_test_section \
 	ewf_test_section_data_handle \
 	ewf_test_section_descriptor \
 	ewf_test_sector_range \
@@ -353,6 +356,30 @@ ewf_test_data_chunk_LDADD = \
 	@LIBCERROR_LIBADD@ \
 	@PTHREAD_LIBADD@
 
+ewf_test_data_stream_SOURCES = \
+	ewf_test_data_stream.c \
+	ewf_test_functions.c ewf_test_functions.h \
+	ewf_test_libbfio.h \
+	ewf_test_libcerror.h \
+	ewf_test_libewf.h \
+	ewf_test_libfdata.h \
+	ewf_test_macros.h \
+	ewf_test_memory.c ewf_test_memory.h \
+	ewf_test_unused.h
+
+ewf_test_data_stream_LDADD = \
+	@LIBFDATA_LIBADD@ \
+	@LIBBFIO_LIBADD@ \
+	@LIBCPATH_LIBADD@ \
+	@LIBCFILE_LIBADD@ \
+	@LIBUNA_LIBADD@ \
+	@LIBCSPLIT_LIBADD@ \
+	@LIBCNOTIFY_LIBADD@ \
+	@LIBCLOCALE_LIBADD@ \
+	@LIBCDATA_LIBADD@ \
+	../libewf/libewf.la \
+	@LIBCERROR_LIBADD@
+
 ewf_test_date_time_SOURCES = \
 	ewf_test_date_time.c \
 	ewf_test_libcerror.h \
@@ -485,6 +512,21 @@ ewf_test_error2_section_LDADD = \
 	../libewf/libewf.la \
 	@LIBCERROR_LIBADD@
 
+ewf_test_extent_SOURCES = \
+	ewf_test_extent.c \
+	ewf_test_extern.h \
+	ewf_test_libcerror.h \
+	ewf_test_libewf.h \
+	ewf_test_macros.h \
+	ewf_test_memory.c ewf_test_memory.h \
+	ewf_test_rwlock.c ewf_test_rwlock.h \
+	ewf_test_unused.h
+
+ewf_test_extent_LDADD = \
+	../libewf/libewf.la \
+	@LIBCERROR_LIBADD@ \
+	@PTHREAD_LIBADD@
+
 ewf_test_file_entry_SOURCES = \
 	ewf_test_file_entry.c \
 	ewf_test_libcdata.h \
@@ -528,6 +570,7 @@ ewf_test_handle_SOURCES = \
 	ewf_test_getopt.c ewf_test_getopt.h \
 	ewf_test_handle.c \
 	ewf_test_libbfio.h \
+	ewf_test_libcdata.h \
 	ewf_test_libcerror.h \
 	ewf_test_libclocale.h \
 	ewf_test_libcnotify.h \
@@ -554,11 +597,18 @@ ewf_test_hash_sections_SOURCES = \
 	ewf_test_hash_sections.c \
 	ewf_test_libcerror.h \
 	ewf_test_libewf.h \
+	ewf_test_libfvalue.h \
 	ewf_test_macros.h \
 	ewf_test_memory.c ewf_test_memory.h \
 	ewf_test_unused.h
 
 ewf_test_hash_sections_LDADD = \
+	@LIBFVALUE_LIBADD@ \
+	@LIBFGUID_LIBADD@ \
+	@LIBFDATETIME_LIBADD@ \
+	@LIBUNA_LIBADD@ \
+	@LIBCNOTIFY_LIBADD@ \
+	@LIBCDATA_LIBADD@ \
 	../libewf/libewf.la \
 	@LIBCERROR_LIBADD@
 
@@ -585,11 +635,18 @@ ewf_test_header_sections_SOURCES = \
 	ewf_test_header_sections.c \
 	ewf_test_libcerror.h \
 	ewf_test_libewf.h \
+	ewf_test_libfvalue.h \
 	ewf_test_macros.h \
 	ewf_test_memory.c ewf_test_memory.h \
 	ewf_test_unused.h
 
 ewf_test_header_sections_LDADD = \
+	@LIBFVALUE_LIBADD@ \
+	@LIBFGUID_LIBADD@ \
+	@LIBFDATETIME_LIBADD@ \
+	@LIBUNA_LIBADD@ \
+	@LIBCNOTIFY_LIBADD@ \
+	@LIBCDATA_LIBADD@ \
 	../libewf/libewf.la \
 	@LIBCERROR_LIBADD@
 
@@ -853,6 +910,28 @@ ewf_test_restart_data_SOURCES = \
 	ewf_test_unused.h
 
 ewf_test_restart_data_LDADD = \
+	../libewf/libewf.la \
+	@LIBCERROR_LIBADD@
+
+ewf_test_section_SOURCES = \
+	ewf_test_functions.c ewf_test_functions.h \
+	ewf_test_libbfio.h \
+	ewf_test_libcerror.h \
+	ewf_test_libewf.h \
+	ewf_test_macros.h \
+	ewf_test_memory.c ewf_test_memory.h \
+	ewf_test_section.c \
+	ewf_test_unused.h
+
+ewf_test_section_LDADD = \
+	@LIBBFIO_LIBADD@ \
+	@LIBCPATH_LIBADD@ \
+	@LIBCFILE_LIBADD@ \
+	@LIBUNA_LIBADD@ \
+	@LIBCSPLIT_LIBADD@ \
+	@LIBCNOTIFY_LIBADD@ \
+	@LIBCLOCALE_LIBADD@ \
+	@LIBCDATA_LIBADD@ \
 	../libewf/libewf.la \
 	@LIBCERROR_LIBADD@
 

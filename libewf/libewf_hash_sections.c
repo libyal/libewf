@@ -23,9 +23,9 @@
 #include <memory.h>
 #include <narrow_string.h>
 
-#include "libewf_libcerror.h"
 #include "libewf_hash_sections.h"
 #include "libewf_hash_values.h"
+#include "libewf_libcerror.h"
 
 /* Creates hash sections
  * Make sure the value hash_sections is referencing, is set to NULL
@@ -85,7 +85,12 @@ int libewf_hash_sections_initialize(
 		 "%s: unable to clear hash sections.",
 		 function );
 
-		goto on_error;
+		memory_free(
+		 *hash_sections );
+
+		*hash_sections = NULL;
+
+		return( -1 );
 	}
 	return( 1 );
 
@@ -323,9 +328,9 @@ int libewf_hash_sections_set_digest_from_hash_values(
 	}
 	else if( ( identifier_length == 4 )
 	      && ( narrow_string_compare(
-		    (char *) identifier,
-		    "SHA1",
-		    identifier_length ) == 0 ) )
+	            (char *) identifier,
+	            "SHA1",
+	            identifier_length ) == 0 ) )
 	{
 		if( libewf_hash_values_generate_sha1_hash(
 		     hash_values,

@@ -32,7 +32,6 @@
 #include "ewf_test_functions.h"
 #include "ewf_test_libbfio.h"
 #include "ewf_test_libcerror.h"
-#include "ewf_test_libbfio.h"
 #include "ewf_test_libewf.h"
 #include "ewf_test_macros.h"
 #include "ewf_test_memory.h"
@@ -4566,7 +4565,8 @@ int ewf_test_chunk_data_get_checksum(
 	          &checksum,
 	          &error );
 
-/* TODO add bzip2 support */
+/* TODO add bzip2 support
+ */
 	EWF_TEST_ASSERT_EQUAL_INT(
 	 "result",
 	 result,
@@ -5140,7 +5140,8 @@ int ewf_test_chunk_data_read_element_data(
 
 	/* Test libewf_chunk_data_read_element_data with malloc failing in libewf_chunk_data_initialize
 	 */
-/* TODO implement */
+/* TODO implement
+ */
 
 	/* Clean up file IO pool
 	 */
@@ -5303,6 +5304,6 @@ int main(
 on_error:
 	return( EXIT_FAILURE );
 
-#endif /* defined( __GNUC__ ) && !defined( LIBEWF_DLL_IMPORT ) */
+#endif
 }
 

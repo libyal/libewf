@@ -1070,5 +1070,5 @@ System::Int64 FileEntry::GetOffset( void )
 	         (IntPtr) &ewf_offset ) );
 }
 
-} // namespace EWF
+} /* namespace EWF */
 

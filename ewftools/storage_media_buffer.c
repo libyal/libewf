@@ -121,7 +121,8 @@ int storage_media_buffer_initialize(
 	}
 	if( size > 0 )
 	{
-/* TODO can low level functions and direct IO be combined ? */
+/* TODO can low level functions and direct IO be combined ?
+ */
 #if defined( memory_allocate_aligned )
 		if( memory_allocate_aligned(
 		     (void **) &( ( *buffer )->raw_buffer ),
@@ -506,16 +507,16 @@ ssize_t storage_media_buffer_read_from_handle(
 	if( storage_media_buffer->mode == STORAGE_MEDIA_BUFFER_MODE_CHUNK_DATA )
 	{
 		read_count = libewf_handle_read_data_chunk(
-	                      handle,
-	                      storage_media_buffer->data_chunk,
+		              handle,
+		              storage_media_buffer->data_chunk,
 		              error );
 	}
 	else
 	{
 		read_count = libewf_handle_read_buffer(
-	                      handle,
-	                      storage_media_buffer->raw_buffer,
-	                      read_size,
+		              handle,
+		              storage_media_buffer->raw_buffer,
+		              read_size,
 		              error );
 	}
 	if( read_count < 0 )
@@ -642,10 +643,10 @@ ssize_t storage_media_buffer_write_process(
 	if( storage_media_buffer->mode == STORAGE_MEDIA_BUFFER_MODE_CHUNK_DATA )
 	{
 		process_count = libewf_data_chunk_write_buffer(
-				 storage_media_buffer->data_chunk,
-				 storage_media_buffer->raw_buffer,
-				 storage_media_buffer->raw_buffer_data_size,
-				 error );
+		                 storage_media_buffer->data_chunk,
+		                 storage_media_buffer->raw_buffer,
+		                 storage_media_buffer->raw_buffer_data_size,
+		                 error );
 
 		if( process_count < 0 )
 		{

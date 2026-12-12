@@ -940,8 +940,9 @@ int ewf_test_lef_permission_read_data(
 
 	/* Test number_of_types != number_of_values
 	 */
-#ifdef TODO
-/* TODO fix test */
+#if defined( TODO )
+/* TODO fix test
+ */
 	result = libewf_lef_permission_read_data(
 	          lef_permission,
 	          types,
@@ -960,9 +961,10 @@ int ewf_test_lef_permission_read_data(
 
 	libcerror_error_free(
 	 &error );
-#endif
+#endif /* defined( TODO ) */
 
-	/* TODO: test with invalid data */
+	/* TODO: test with invalid data
+	 */
 
 	/* Clean up
 	 */

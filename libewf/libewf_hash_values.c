@@ -100,7 +100,8 @@ int libewf_hash_values_parse_md5_hash(
 
 		return( -1 );
 	}
-/* TODO replace by libfvalue_table_has_value_with_identifier */
+/* TODO replace by libfvalue_table_has_value_with_identifier
+ */
 	result = libfvalue_table_get_value_by_identifier(
 	          hash_values,
 	          (uint8_t *) "MD5",
@@ -222,7 +223,8 @@ int libewf_hash_values_parse_sha1_hash(
 
 		return( -1 );
 	}
-/* TODO replace by libfvalue_table_has_value_with_identifier */
+/* TODO replace by libfvalue_table_has_value_with_identifier
+ */
 	result = libfvalue_table_get_value_by_identifier(
 	          hash_values,
 	          (uint8_t *) "SHA1",

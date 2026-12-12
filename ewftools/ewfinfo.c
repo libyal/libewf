@@ -177,7 +177,7 @@ int main( int argc, char * const argv[] )
 	 1 );
 
 	if( libclocale_initialize(
-             "ewftools",
+	     "ewftools",
 	     &error ) != 1 )
 	{
 		fprintf(
@@ -640,11 +640,12 @@ int main( int argc, char * const argv[] )
 	source_filenames    = &( argv[ optind ] );
 	number_of_filenames = argc - optind;
 
-#endif
+#endif /* !defined( HAVE_GLOB_H ) */
+
 #if defined( HAVE_GETRLIMIT )
 	if( getrlimit(
-            RLIMIT_NOFILE,
-            &limit_data ) != 0 )
+	     RLIMIT_NOFILE,
+	     &limit_data ) != 0 )
 	{
 		fprintf(
 		 stderr,

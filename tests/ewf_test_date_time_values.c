@@ -151,10 +151,9 @@ int ewf_test_date_time_values_copy_to_timestamp(
 
 	/* Test regular cases
 	 */
-/* TODO fix test
 	result = libewf_date_time_values_copy_to_timestamp(
 	          string,
-	          19,
+	          20,
 	          &timestamp,
 	          &error );
 
@@ -166,7 +165,6 @@ int ewf_test_date_time_values_copy_to_timestamp(
 	EWF_TEST_ASSERT_IS_NULL(
 	 "error",
 	 error );
-*/
 
 	/* Test error cases
 	 */
@@ -1911,6 +1909,454 @@ on_error:
 	return( 0 );
 }
 
+/* Tests the libewf_date_time_values_copy_to_utf8_string function
+ * Returns 1 if successful or 0 if not
+ */
+int ewf_test_date_time_values_copy_to_utf8_string(
+     void )
+{
+	uint8_t utf8_string[ 64 ];
+
+	struct tm time_elements;
+
+	libcerror_error_t *error         = NULL;
+	const uint8_t *date_string1      = (const uint8_t *) "2006 03 05 04 05 06";
+	const uint8_t *date_string2      = (const uint8_t *) "2006 11 22 14 25 36";
+	const char *day_names[ 7 ]       = { "Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat" };
+	const char *month_names[ 12 ]    = { "Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec" };
+	size_t utf8_string_index         = 0;
+	int date_formats[ 4 ]            = {
+		LIBEWF_DATE_FORMAT_CTIME,
+		LIBEWF_DATE_FORMAT_DAYMONTH,
+		LIBEWF_DATE_FORMAT_MONTHDAY,
+		LIBEWF_DATE_FORMAT_ISO8601 };
+	int format_index                 = 0;
+	int index                        = 0;
+	int result                       = 0;
+
+	/* Test all 4 date formats with single-digit and double-digit values
+	 */
+	for( format_index = 0;
+	     format_index < 4;
+	     format_index++ )
+	{
+		result = libewf_date_time_values_copy_to_utf8_string(
+		          date_string1,
+		          20,
+		          date_formats[ format_index ],
+		          utf8_string,
+		          64,
+		          &error );
+
+		EWF_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 1 );
+
+		EWF_TEST_ASSERT_IS_NULL(
+		 "error",
+		 error );
+
+		result = libewf_date_time_values_copy_to_utf8_string(
+		          date_string2,
+		          20,
+		          date_formats[ format_index ],
+		          utf8_string,
+		          64,
+		          &error );
+
+		EWF_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 1 );
+
+		EWF_TEST_ASSERT_IS_NULL(
+		 "error",
+		 error );
+	}
+	/* Exercise all days of week and months (both directions)
+	 */
+	for( index = 0;
+	     index < 7;
+	     index++ )
+	{
+		time_elements.tm_wday = index;
+		utf8_string_index     = 0;
+
+		result = libewf_utf8_string_day_of_week_copy_from_time_elements(
+		          utf8_string,
+		          64,
+		          &utf8_string_index,
+		          &time_elements,
+		          &error );
+
+		EWF_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 1 );
+
+		result = libewf_utf8_string_day_of_week_copy_to_time_elements(
+		          (uint8_t *) day_names[ index ],
+		          4,
+		          &time_elements,
+		          &error );
+
+		EWF_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 1 );
+	}
+	for( index = 0;
+	     index < 12;
+	     index++ )
+	{
+		time_elements.tm_mon = index;
+		utf8_string_index    = 0;
+
+		result = libewf_utf8_string_month_copy_from_time_elements(
+		          utf8_string,
+		          64,
+		          &utf8_string_index,
+		          &time_elements,
+		          &error );
+
+		EWF_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 1 );
+
+		result = libewf_utf8_string_month_copy_to_time_elements(
+		          (uint8_t *) month_names[ index ],
+		          4,
+		          &time_elements,
+		          &error );
+
+		EWF_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 1 );
+	}
+	/* Test error cases
+	 */
+	result = libewf_date_time_values_copy_to_utf8_string(
+	          NULL,
+	          20,
+	          LIBEWF_DATE_FORMAT_ISO8601,
+	          utf8_string,
+	          64,
+	          &error );
+
+	EWF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libewf_date_time_values_copy_to_utf8_string(
+	          date_string1,
+	          (size_t) SSIZE_MAX + 1,
+	          LIBEWF_DATE_FORMAT_ISO8601,
+	          utf8_string,
+	          64,
+	          &error );
+
+	EWF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libewf_date_time_values_copy_to_utf8_string(
+	          date_string1,
+	          20,
+	          99,
+	          utf8_string,
+	          64,
+	          &error );
+
+	EWF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libewf_date_time_values_copy_to_utf8_string(
+	          date_string1,
+	          20,
+	          LIBEWF_DATE_FORMAT_ISO8601,
+	          NULL,
+	          64,
+	          &error );
+
+	EWF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libewf_date_time_values_copy_to_utf8_string(
+	          date_string1,
+	          20,
+	          LIBEWF_DATE_FORMAT_ISO8601,
+	          utf8_string,
+	          10,
+	          &error );
+
+	EWF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libewf_date_time_values_copy_to_utf8_string(
+	          date_string1,
+	          20,
+	          LIBEWF_DATE_FORMAT_CTIME,
+	          utf8_string,
+	          20,
+	          &error );
+
+	EWF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	return( 1 );
+
+on_error:
+	if( error != NULL )
+	{
+		libcerror_error_free(
+		 &error );
+	}
+	return( 0 );
+}
+
+/* Tests the libewf_date_time_values_copy_to_utf16_string function
+ * Returns 1 if successful or 0 if not
+ */
+int ewf_test_date_time_values_copy_to_utf16_string(
+     void )
+{
+	uint16_t utf16_string[ 64 ];
+
+	struct tm time_elements;
+
+	libcerror_error_t *error    = NULL;
+	const uint8_t *date_string1 = (const uint8_t *) "2006 03 05 04 05 06";
+	const uint8_t *date_string2 = (const uint8_t *) "2006 11 22 14 25 36";
+	size_t utf16_string_index   = 0;
+	int date_formats[ 4 ]       = {
+		LIBEWF_DATE_FORMAT_CTIME,
+		LIBEWF_DATE_FORMAT_DAYMONTH,
+		LIBEWF_DATE_FORMAT_MONTHDAY,
+		LIBEWF_DATE_FORMAT_ISO8601 };
+	int format_index            = 0;
+	int index                   = 0;
+	int result                  = 0;
+
+	/* Test all 4 date formats with single-digit and double-digit values
+	 */
+	for( format_index = 0;
+	     format_index < 4;
+	     format_index++ )
+	{
+		result = libewf_date_time_values_copy_to_utf16_string(
+		          date_string1,
+		          20,
+		          date_formats[ format_index ],
+		          utf16_string,
+		          64,
+		          &error );
+
+		EWF_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 1 );
+
+		EWF_TEST_ASSERT_IS_NULL(
+		 "error",
+		 error );
+
+		result = libewf_date_time_values_copy_to_utf16_string(
+		          date_string2,
+		          20,
+		          date_formats[ format_index ],
+		          utf16_string,
+		          64,
+		          &error );
+
+		EWF_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 1 );
+
+		EWF_TEST_ASSERT_IS_NULL(
+		 "error",
+		 error );
+	}
+	/* Exercise all days of week and months in UTF-16
+	 */
+	for( index = 0;
+	     index < 7;
+	     index++ )
+	{
+		time_elements.tm_wday = index;
+		utf16_string_index    = 0;
+
+		result = libewf_utf16_string_day_of_week_copy_from_time_elements(
+		          utf16_string,
+		          64,
+		          &utf16_string_index,
+		          &time_elements,
+		          &error );
+
+		EWF_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 1 );
+	}
+	for( index = 0;
+	     index < 12;
+	     index++ )
+	{
+		time_elements.tm_mon = index;
+		utf16_string_index   = 0;
+
+		result = libewf_utf16_string_month_copy_from_time_elements(
+		          utf16_string,
+		          64,
+		          &utf16_string_index,
+		          &time_elements,
+		          &error );
+
+		EWF_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 1 );
+	}
+	/* Test error cases
+	 */
+	result = libewf_date_time_values_copy_to_utf16_string(
+	          NULL,
+	          20,
+	          LIBEWF_DATE_FORMAT_ISO8601,
+	          utf16_string,
+	          64,
+	          &error );
+
+	EWF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libewf_date_time_values_copy_to_utf16_string(
+	          date_string1,
+	          (size_t) SSIZE_MAX + 1,
+	          LIBEWF_DATE_FORMAT_ISO8601,
+	          utf16_string,
+	          64,
+	          &error );
+
+	EWF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libewf_date_time_values_copy_to_utf16_string(
+	          date_string1,
+	          20,
+	          99,
+	          utf16_string,
+	          64,
+	          &error );
+
+	EWF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libewf_date_time_values_copy_to_utf16_string(
+	          date_string1,
+	          20,
+	          LIBEWF_DATE_FORMAT_ISO8601,
+	          NULL,
+	          64,
+	          &error );
+
+	EWF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libewf_date_time_values_copy_to_utf16_string(
+	          date_string1,
+	          20,
+	          LIBEWF_DATE_FORMAT_ISO8601,
+	          utf16_string,
+	          10,
+	          &error );
+
+	EWF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libewf_date_time_values_copy_to_utf16_string(
+	          date_string1,
+	          20,
+	          LIBEWF_DATE_FORMAT_CTIME,
+	          utf16_string,
+	          20,
+	          &error );
+
+	EWF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	return( 1 );
+
+on_error:
+	if( error != NULL )
+	{
+		libcerror_error_free(
+		 &error );
+	}
+	return( 0 );
+}
+
 #endif /* defined( __GNUC__ ) && !defined( LIBEWF_DLL_IMPORT ) */
 
 /* The main program
@@ -1990,9 +2436,13 @@ int main(
 	 "libewf_utf16_string_time_copy_from_time_elements",
 	 ewf_test_utf16_string_time_copy_from_time_elements );
 
-	/* TODO: add tests for libewf_date_time_values_copy_to_utf8_string */
+	EWF_TEST_RUN(
+	 "libewf_date_time_values_copy_to_utf8_string",
+	 ewf_test_date_time_values_copy_to_utf8_string );
 
-	/* TODO: add tests for libewf_date_time_values_copy_to_utf16_string */
+	EWF_TEST_RUN(
+	 "libewf_date_time_values_copy_to_utf16_string",
+	 ewf_test_date_time_values_copy_to_utf16_string );
 
 #endif /* defined( __GNUC__ ) && !defined( LIBEWF_DLL_IMPORT ) */
 
@@ -2003,6 +2453,6 @@ int main(
 on_error:
 	return( EXIT_FAILURE );
 
-#endif /* defined( __GNUC__ ) && !defined( LIBEWF_DLL_IMPORT ) */
+#endif
 }
 

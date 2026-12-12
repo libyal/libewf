@@ -639,7 +639,7 @@ int process_status_stop(
 	system_character_t time_string[ 32 ];
 
 	const system_character_t *status_string = _SYSTEM_STRING( "" );
-	static char *function                   = "process_status_start";
+	static char *function                   = "process_status_stop";
 	int64_t total_number_of_seconds         = 0;
 
 	if( process_status == NULL )

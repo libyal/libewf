@@ -63,7 +63,8 @@ PyMethodDef pyewf_handle_object_methods[] = {
 	  "\n"
 	  "Signals the handle to abort the current activity." },
 
-	/* Functions to access the media data */
+	/* Functions to access the media data
+	 */
 
 	{ "open",
 	  (PyCFunction) pyewf_handle_open,
@@ -129,7 +130,8 @@ PyMethodDef pyewf_handle_object_methods[] = {
 	  "\n"
 	  "Retrieves the current offset within the media data." },
 
-	/* Some Pythonesque aliases */
+	/* Some Pythonesque aliases
+	 */
 
 	{ "read",
 	  (PyCFunction) pyewf_handle_read_buffer,
@@ -159,7 +161,8 @@ PyMethodDef pyewf_handle_object_methods[] = {
 	  "\n"
 	  "Retrieves the current offset within the media data." },
 
-	/* Functions to access the metadata */
+	/* Functions to access the metadata
+	 */
 
 	{ "get_media_size",
 	  (PyCFunction) pyewf_handle_get_media_size,
@@ -274,7 +277,8 @@ PyMethodDef pyewf_handle_object_methods[] = {
 	  "\n"
 	  "Retrieves all hash values." },
 
-	/* Functions to access the (single) file entries */
+	/* Functions to access the (single) file entries
+	 */
 
 	{ "get_root_file_entry",
 	  (PyCFunction) pyewf_handle_get_root_file_entry,
@@ -676,11 +680,11 @@ PyObject *pyewf_handle_open(
 	}
 	if( PyArg_ParseTupleAndKeywords(
 	     arguments,
-	      keywords,
-	      "O|s",
-	      keyword_list,
-	      &sequence_object,
-	      &mode ) == 0 )
+	     keywords,
+	     "O|s",
+	     keyword_list,
+	     &sequence_object,
+	     &mode ) == 0 )
 	{
 		return( NULL );
 	}
@@ -808,8 +812,8 @@ PyObject *pyewf_handle_open(
 		PyErr_Clear();
 
 		result = PyObject_IsInstance(
-			  string_object,
-			  (PyObject *) &PyUnicode_Type );
+		          string_object,
+		          (PyObject *) &PyUnicode_Type );
 
 		if( result == -1 )
 		{
@@ -827,12 +831,12 @@ PyObject *pyewf_handle_open(
 
 #if PY_MAJOR_VERSION >= 3
 			result = PyObject_IsInstance(
-				  string_object,
-				  (PyObject *) &PyBytes_Type );
+			          string_object,
+			          (PyObject *) &PyBytes_Type );
 #else
 			result = PyObject_IsInstance(
-				  string_object,
-				  (PyObject *) &PyString_Type );
+			          string_object,
+			          (PyObject *) &PyString_Type );
 #endif
 			if( result == -1 )
 			{
@@ -895,10 +899,10 @@ PyObject *pyewf_handle_open(
 			                      string_object );
 #endif
 			filename_string_object = PyUnicode_Decode(
-						  narrow_string,
-						  narrow_string_size,
-						  PyUnicode_GetDefaultEncoding(),
-						  NULL );
+			                          narrow_string,
+			                          narrow_string_size,
+			                          PyUnicode_GetDefaultEncoding(),
+			                          NULL );
 
 			if( filename_string_object == NULL )
 			{
@@ -1011,7 +1015,8 @@ PyObject *pyewf_handle_open(
 
 			utf8_string_object = NULL;
 		}
-#endif
+#endif /* defined( HAVE_WIDE_SYSTEM_CHARACTER ) */
+
 		/* The string object was reference by PySequence_GetItem
 		 */
 		Py_DecRef(
@@ -1092,7 +1097,9 @@ on_error:
 	}
 	if( filenames != NULL )
 	{
-		for( ; filename_index > 0; filename_index-- )
+		for( ;
+		     filename_index > 0;
+		     filename_index-- )
 		{
 			PyMem_Free(
 			 filenames[ filename_index - 1 ] );
@@ -1786,7 +1793,7 @@ PyObject *pyewf_handle_seek_offset(
 
 	Py_END_ALLOW_THREADS
 
- 	if( offset == -1 )
+	if( offset == -1 )
 	{
 		pyewf_error_raise(
 		 error,
@@ -2037,7 +2044,7 @@ PyObject *pyewf_handle_get_sectors_per_chunk(
  */
 PyObject *pyewf_handle_get_bytes_per_sector(
            pyewf_handle_t *pyewf_handle,
-           PyObject *arguments )
+           PyObject *arguments PYEWF_ATTRIBUTE_UNUSED )
 {
 	libcerror_error_t *error  = NULL;
 	PyObject *integer_object  = NULL;
@@ -2089,7 +2096,7 @@ PyObject *pyewf_handle_get_bytes_per_sector(
  */
 PyObject *pyewf_handle_get_number_of_sectors(
            pyewf_handle_t *pyewf_handle,
-           PyObject *arguments )
+           PyObject *arguments PYEWF_ATTRIBUTE_UNUSED )
 {
 	libcerror_error_t *error   = NULL;
 	PyObject *integer_object   = NULL;
@@ -2141,7 +2148,7 @@ PyObject *pyewf_handle_get_number_of_sectors(
  */
 PyObject *pyewf_handle_get_chunk_size(
            pyewf_handle_t *pyewf_handle,
-           PyObject *arguments )
+           PyObject *arguments PYEWF_ATTRIBUTE_UNUSED )
 {
 	libcerror_error_t *error  = NULL;
 	PyObject *integer_object  = NULL;
@@ -2193,7 +2200,7 @@ PyObject *pyewf_handle_get_chunk_size(
  */
 PyObject *pyewf_handle_get_error_granularity(
            pyewf_handle_t *pyewf_handle,
-           PyObject *arguments )
+           PyObject *arguments PYEWF_ATTRIBUTE_UNUSED )
 {
 	libcerror_error_t *error   = NULL;
 	PyObject *integer_object   = NULL;
@@ -2245,7 +2252,7 @@ PyObject *pyewf_handle_get_error_granularity(
  */
 PyObject *pyewf_handle_get_compression_method(
            pyewf_handle_t *pyewf_handle,
-           PyObject *arguments )
+           PyObject *arguments PYEWF_ATTRIBUTE_UNUSED )
 {
 	libcerror_error_t *error    = NULL;
 	PyObject *integer_object    = NULL;
@@ -2297,7 +2304,7 @@ PyObject *pyewf_handle_get_compression_method(
  */
 PyObject *pyewf_handle_get_media_type(
            pyewf_handle_t *pyewf_handle,
-           PyObject *arguments )
+           PyObject *arguments PYEWF_ATTRIBUTE_UNUSED )
 {
 	libcerror_error_t *error = NULL;
 	PyObject *integer_object = NULL;
@@ -2349,7 +2356,7 @@ PyObject *pyewf_handle_get_media_type(
  */
 PyObject *pyewf_handle_get_media_flags(
            pyewf_handle_t *pyewf_handle,
-           PyObject *arguments )
+           PyObject *arguments PYEWF_ATTRIBUTE_UNUSED )
 {
 	libcerror_error_t *error = NULL;
 	PyObject *integer_object = NULL;
@@ -2401,7 +2408,7 @@ PyObject *pyewf_handle_get_media_flags(
  */
 PyObject *pyewf_handle_get_format(
            pyewf_handle_t *pyewf_handle,
-           PyObject *arguments )
+           PyObject *arguments PYEWF_ATTRIBUTE_UNUSED )
 {
 	libcerror_error_t *error = NULL;
 	PyObject *integer_object = NULL;
@@ -2641,7 +2648,7 @@ int pyewf_handle_set_header_codepage_setter(
      void *closure PYEWF_ATTRIBUTE_UNUSED )
 {
 	PyObject *utf8_string_object = NULL;
-	static char *function        = "pyewf_handle_set_ascii_codepage_setter";
+	static char *function        = "pyewf_handle_set_header_codepage_setter";
 	char *codepage_string        = NULL;
 	int result                   = 0;
 
@@ -2656,7 +2663,7 @@ int pyewf_handle_set_header_codepage_setter(
 	if( result == -1 )
 	{
 		pyewf_error_fetch_and_raise(
-	         PyExc_RuntimeError,
+		 PyExc_RuntimeError,
 		 "%s: unable to determine if string object is of type unicode.",
 		 function );
 
@@ -2680,10 +2687,10 @@ int pyewf_handle_set_header_codepage_setter(
 		}
 #if PY_MAJOR_VERSION >= 3
 		codepage_string = PyBytes_AsString(
-				   utf8_string_object );
+		                   utf8_string_object );
 #else
 		codepage_string = PyString_AsString(
-				   utf8_string_object );
+		                   utf8_string_object );
 #endif
 		if( codepage_string == NULL )
 		{
@@ -2703,17 +2710,17 @@ int pyewf_handle_set_header_codepage_setter(
 
 #if PY_MAJOR_VERSION >= 3
 	result = PyObject_IsInstance(
-		  string_object,
-		  (PyObject *) &PyBytes_Type );
+	          string_object,
+	          (PyObject *) &PyBytes_Type );
 #else
 	result = PyObject_IsInstance(
-		  string_object,
-		  (PyObject *) &PyString_Type );
+	          string_object,
+	          (PyObject *) &PyString_Type );
 #endif
 	if( result == -1 )
 	{
 		pyewf_error_fetch_and_raise(
-	         PyExc_RuntimeError,
+		 PyExc_RuntimeError,
 		 "%s: unable to determine if string object is of type string.",
 		 function );
 
@@ -2733,8 +2740,8 @@ int pyewf_handle_set_header_codepage_setter(
 			return( -1 );
 		}
 		result = pyewf_handle_set_header_codepage_from_string(
-			  pyewf_handle,
-			  codepage_string );
+		          pyewf_handle,
+		          codepage_string );
 
 		if( result != 1 )
 		{
@@ -3027,7 +3034,7 @@ PyObject *pyewf_handle_get_header_values(
 			goto on_error;
 		}
 		header_value_identifier_length = narrow_string_length(
-						  header_value_identifier );
+		                                  header_value_identifier );
 
 		Py_BEGIN_ALLOW_THREADS
 
@@ -3175,7 +3182,7 @@ PyObject *pyewf_handle_get_hash_value(
            PyObject *arguments,
            PyObject *keywords )
 {
-	libcerror_error_t *error             = NULL;
+	libcerror_error_t *error            = NULL;
 	PyObject *string_object             = NULL;
 	static char *function               = "pyewf_handle_get_hash_value";
 	static char *keyword_list[]         = { "identifier", NULL };

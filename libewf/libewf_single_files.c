@@ -438,7 +438,7 @@ int libewf_single_files_parse_category_number_of_entries(
 		 error,
 		 LIBCERROR_ERROR_DOMAIN_RUNTIME,
 		 LIBCERROR_RUNTIME_ERROR_GET_FAILED,
-		 "%s: unable to retrieve number of values",
+		 "%s: unable to retrieve number of values.",
 		 function );
 
 		goto on_error;
@@ -718,7 +718,7 @@ int libewf_single_files_parse_number_of_entries(
 		 error,
 		 LIBCERROR_ERROR_DOMAIN_RUNTIME,
 		 LIBCERROR_RUNTIME_ERROR_GET_FAILED,
-		 "%s: unable to retrieve number of values",
+		 "%s: unable to retrieve number of values.",
 		 function );
 
 		goto on_error;
@@ -868,7 +868,7 @@ int libewf_single_files_parse_format(
 		 error,
 		 LIBCERROR_ERROR_DOMAIN_RUNTIME,
 		 LIBCERROR_RUNTIME_ERROR_GET_FAILED,
-		 "%s: unable to retrieve number of types",
+		 "%s: unable to retrieve number of types.",
 		 function );
 
 		return( -1 );
@@ -1061,7 +1061,7 @@ int libewf_single_files_parse_record_values(
 		 error,
 		 LIBCERROR_ERROR_DOMAIN_RUNTIME,
 		 LIBCERROR_RUNTIME_ERROR_GET_FAILED,
-		 "%s: unable to retrieve number of types",
+		 "%s: unable to retrieve number of types.",
 		 function );
 
 		goto on_error;
@@ -1107,7 +1107,7 @@ int libewf_single_files_parse_record_values(
 		 error,
 		 LIBCERROR_ERROR_DOMAIN_RUNTIME,
 		 LIBCERROR_RUNTIME_ERROR_GET_FAILED,
-		 "%s: unable to retrieve number of values",
+		 "%s: unable to retrieve number of values.",
 		 function );
 
 		goto on_error;
@@ -1118,7 +1118,7 @@ int libewf_single_files_parse_record_values(
 		if( libcnotify_verbose != 0 )
 		{
 			libcnotify_printf(
-			"%s: mismatch in number of types and values.\n",
+			 "%s: mismatch in number of types and values.\n",
 			 function );
 		}
 	}
@@ -1653,7 +1653,7 @@ int libewf_single_files_parse_permission_group(
 		 error,
 		 LIBCERROR_ERROR_DOMAIN_IO,
 		 LIBCERROR_IO_ERROR_READ_FAILED,
-		 "%s: unable to read permission",
+		 "%s: unable to read permission.",
 		 function );
 
 		goto on_error;
@@ -1756,7 +1756,7 @@ int libewf_single_files_parse_permission_group(
 			 error,
 			 LIBCERROR_ERROR_DOMAIN_IO,
 			 LIBCERROR_IO_ERROR_READ_FAILED,
-			 "%s: unable to read permission: %d",
+			 "%s: unable to read permission: %d.",
 			 function,
 			 permission_index );
 
@@ -1934,7 +1934,7 @@ int libewf_single_files_parse_srce_category(
 		 error,
 		 LIBCERROR_ERROR_DOMAIN_IO,
 		 LIBCERROR_IO_ERROR_READ_FAILED,
-		 "%s: unable to read source",
+		 "%s: unable to read source.",
 		 function );
 
 		goto on_error;
@@ -2032,7 +2032,7 @@ int libewf_single_files_parse_srce_category(
 			 error,
 			 LIBCERROR_ERROR_DOMAIN_IO,
 			 LIBCERROR_IO_ERROR_READ_FAILED,
-			 "%s: unable to read source: %d",
+			 "%s: unable to read source: %d.",
 			 function,
 			 source_index );
 
@@ -2254,12 +2254,13 @@ int libewf_single_files_parse_sub_category(
 		 error,
 		 LIBCERROR_ERROR_DOMAIN_IO,
 		 LIBCERROR_IO_ERROR_READ_FAILED,
-		 "%s: unable to read subject",
+		 "%s: unable to read subject.",
 		 function );
 
 		goto on_error;
 	}
-/* TODO implement */
+/* TODO implement
+ */
 
 	if( libewf_lef_subject_free(
 	     &lef_subject,
@@ -2348,13 +2349,14 @@ int libewf_single_files_parse_sub_category(
 			 error,
 			 LIBCERROR_ERROR_DOMAIN_IO,
 			 LIBCERROR_IO_ERROR_READ_FAILED,
-			 "%s: unable to read subject: %d",
+			 "%s: unable to read subject: %d.",
 			 function,
 			 subject_index );
 
 			goto on_error;
 		}
-/* TODO implement append subject to array */
+/* TODO implement append subject to array
+ */
 
 		if( libewf_lef_subject_free(
 		     &lef_subject,
@@ -2675,7 +2677,7 @@ int libewf_single_files_parse_file_entry(
 		 error,
 		 LIBCERROR_ERROR_DOMAIN_IO,
 		 LIBCERROR_IO_ERROR_READ_FAILED,
-		 "%s: unable to read file entry",
+		 "%s: unable to read file entry.",
 		 function );
 
 		goto on_error;
@@ -2866,7 +2868,7 @@ int libewf_single_files_parse_file_entry_number_of_sub_entries(
 		 error,
 		 LIBCERROR_ERROR_DOMAIN_RUNTIME,
 		 LIBCERROR_RUNTIME_ERROR_GET_FAILED,
-		 "%s: unable to retrieve number of values",
+		 "%s: unable to retrieve number of values.",
 		 function );
 
 		goto on_error;
@@ -3176,7 +3178,8 @@ int libewf_single_files_read_data_stream(
 		 && ( has_category_srce != 0 )
 		 && ( has_category_sub != 0 ) )
 		{
-/* TODO debug print trailing data */
+/* TODO debug print trailing data
+ */
 			break;
 		}
 		switch( category )

@@ -484,7 +484,8 @@ int ewf_test_convert_date_header_value(
 
 #if defined( HAVE_EWF_TEST_MEMORY )
 
-/* TODO fix test currently fails in libfvalue_utf8_string_split */
+/* TODO fix test currently fails in libfvalue_utf8_string_split
+ */
 
 	/* Test libewf_convert_date_header_value with malloc failing
 	 */
@@ -1258,7 +1259,8 @@ int ewf_test_header_values_parse_utf8_header_string(
 	 "error",
 	 error );
 
-/* TODO test with LIBEWF_FORMAT_LINEN5 header string */
+/* TODO test with LIBEWF_FORMAT_LINEN5 header string
+ */
 
 	/* Clean up
 	 */
@@ -1595,7 +1597,8 @@ int ewf_test_header_values_parse_utf8_header_string_value(
 
 	/* Test regular cases
 	 */
-/* TODO: add test for "ext" */
+/* TODO: add test for "ext"
+ */
 
 	result = libewf_header_values_parse_utf8_header_string_value(
 	          header_values,
@@ -1641,7 +1644,8 @@ int ewf_test_header_values_parse_utf8_header_string_value(
 	 "error",
 	 error );
 
-/* TODO: add test for "dc" */
+/* TODO: add test for "dc"
+ */
 
 	result = libewf_header_values_parse_utf8_header_string_value(
 	          header_values,
@@ -1797,9 +1801,11 @@ int ewf_test_header_values_parse_utf8_header_string_value(
 	 "error",
 	 error );
 
-/* TODO: add test for "m" */
+/* TODO: add test for "m"
+ */
 
-/* TODO: add test for "u" */
+/* TODO: add test for "u"
+ */
 
 	result = libewf_header_values_parse_utf8_header_string_value(
 	          header_values,
@@ -4462,7 +4468,8 @@ int ewf_test_generate_date_xheader_value(
 	 "date_time_values_string",
 	 date_time_values_string );
 
-	/* Note libewf_generate_date_xheader_value libewf_generate_date_header_value allocates a string of size 64 */
+	/* Note libewf_generate_date_xheader_value libewf_generate_date_header_value allocates a string of size 64
+	 */
 
 	EWF_TEST_ASSERT_EQUAL_SIZE(
 	 "date_time_values_string_size",
@@ -6121,24 +6128,25 @@ int main(
 	result = setenv(
 	          "TZ",
 	          "Europe/Amsterdam",
-		  1 );
+	          1 );
 
 	tzset();
 
 	/* If the Europe/Amsterdam time zone is not available skip this test
 	 */
 	if( ( narrow_string_compare(
-	       tzname[0],
+	       tzname[ 0 ],
 	       "UTC",
 	       3 ) == 0 )
 	 || ( narrow_string_compare(
-	       tzname[0],
+	       tzname[ 0 ],
 	       "GMT",
 	       3 ) == 0 ) )
-	 {
-		 return( 77 );
-	 }
-#endif
+	{
+		return( 77 );
+	}
+#endif /* defined( _MSC_VER ) || defined( __MINGW32__ ) */
+
 	EWF_TEST_ASSERT_EQUAL_INT(
 	 "result",
 	 result,
@@ -6273,7 +6281,7 @@ int main(
 #if defined( _MSC_VER ) || defined( __MINGW32__ )
 	result = _putenv_s(
 	          "TZ",
-		  "" );
+	          "" );
 
 	_tzset();
 #else

@@ -20,8 +20,8 @@
  */
 
 #include <common.h>
-#include <memory.h>
 #include <file_stream.h>
+#include <memory.h>
 #include <types.h>
 
 #if defined( HAVE_STDLIB_H ) || defined( WINAPI )
@@ -700,13 +700,13 @@ int ewf_test_deflate_build_dynamic_huffman_trees(
 	libewf_bit_stream_t *bit_stream       = NULL;
 	libewf_huffman_tree_t *distances_tree = NULL;
 	libewf_huffman_tree_t *literals_tree  = NULL;
-	libcerror_error_t *error               = NULL;
-	uint32_t value_32bit                   = 0;
-	int result                             = 0;
+	libcerror_error_t *error              = NULL;
+	uint32_t value_32bit                  = 0;
+	int result                            = 0;
 
 #if defined( HAVE_EWF_TEST_MEMORY )
-	int number_of_memset_fail_tests        = 6;
-	int test_number                        = 0;
+	int number_of_memset_fail_tests       = 6;
+	int test_number                       = 0;
 #endif
 
 	/* Initialize test
@@ -1052,12 +1052,12 @@ int ewf_test_deflate_build_fixed_huffman_trees(
 {
 	libewf_huffman_tree_t *distances_tree = NULL;
 	libewf_huffman_tree_t *literals_tree  = NULL;
-	libcerror_error_t *error               = NULL;
-	int result                             = 0;
+	libcerror_error_t *error              = NULL;
+	int result                            = 0;
 
 #if defined( HAVE_EWF_TEST_MEMORY )
-	int number_of_memset_fail_tests        = 4;
-	int test_number                        = 0;
+	int number_of_memset_fail_tests       = 4;
+	int test_number                       = 0;
 #endif
 
 	/* Initialize test
@@ -1258,10 +1258,10 @@ int ewf_test_deflate_decode_huffman(
 	libewf_bit_stream_t *bit_stream       = NULL;
 	libewf_huffman_tree_t *distances_tree = NULL;
 	libewf_huffman_tree_t *literals_tree  = NULL;
-	libcerror_error_t *error               = NULL;
-	size_t uncompressed_data_offset        = 0;
-	uint32_t value_32bit                   = 0;
-	int result                             = 0;
+	libcerror_error_t *error              = NULL;
+	size_t uncompressed_data_offset       = 0;
+	uint32_t value_32bit                  = 0;
+	int result                            = 0;
 
 	/* Initialize test
 	 */
@@ -1879,8 +1879,10 @@ int ewf_test_deflate_read_data_header(
 	libcerror_error_free(
 	 &error );
 
-/* TODO test compression_method != 8 */
-/* TODO test compression_window_size > 32768 */
+/* TODO test compression_method != 8
+ */
+/* TODO test compression_window_size > 32768
+ */
 
 	return( 1 );
 
@@ -1900,10 +1902,10 @@ int ewf_test_deflate_read_block_header(
      void )
 {
 	libewf_bit_stream_t *bit_stream = NULL;
-	libcerror_error_t *error         = NULL;
-	uint8_t block_type               = 0;
-	uint8_t last_block_flag          = 0;
-	int result                       = 0;
+	libcerror_error_t *error        = NULL;
+	uint8_t block_type              = 0;
+	uint8_t last_block_flag         = 0;
+	int result                      = 0;
 
 	/* Initialize test
 	 */
@@ -2090,12 +2092,12 @@ int ewf_test_deflate_read_block(
 	libewf_bit_stream_t *bit_stream             = NULL;
 	libewf_huffman_tree_t *fixed_distances_tree = NULL;
 	libewf_huffman_tree_t *fixed_literals_tree  = NULL;
-	libcerror_error_t *error                     = NULL;
-	size_t uncompressed_data_offset              = 0;
-	size_t uncompressed_data_size                = 7640;
-	uint8_t block_type                           = 0;
-	uint8_t last_block_flag                      = 0;
-	int result                                   = 0;
+	libcerror_error_t *error                    = NULL;
+	size_t uncompressed_data_offset             = 0;
+	size_t uncompressed_data_size               = 7640;
+	uint8_t block_type                          = 0;
+	uint8_t last_block_flag                     = 0;
+	int result                                  = 0;
 
 	/* Initialize test
 	 */
@@ -2213,7 +2215,8 @@ int ewf_test_deflate_read_block(
 	 "error",
 	 error );
 
-/* TODO: test uncompressed data too small */
+/* TODO: test uncompressed data too small
+ */
 
 	/* Clean up
 	 */
@@ -2464,7 +2467,8 @@ int ewf_test_deflate_decompress(
 	 "error",
 	 error );
 
-/* TODO: test uncompressed data too small */
+/* TODO: test uncompressed data too small
+ */
 
 	/* Test error cases
 	 */
@@ -2590,7 +2594,8 @@ int ewf_test_deflate_decompress_zlib(
 	 "error",
 	 error );
 
-/* TODO: test uncompressed data too small */
+/* TODO: test uncompressed data too small
+ */
 
 	/* Test error cases
 	 */
@@ -2749,6 +2754,6 @@ int main(
 on_error:
 	return( EXIT_FAILURE );
 
-#endif /* defined( __GNUC__ ) && !defined( LIBEWF_DLL_IMPORT ) */
+#endif
 }
 

@@ -460,105 +460,153 @@ int main(
 	 ewf_test_tools_export_handle_set_maximum_number_of_open_handles,
 	 export_handle );
 
-	/* TODO add tests for export_handle_check_write_access */
+	/* TODO add tests for export_handle_check_write_access
+	 */
 
-	/* TODO add tests for export_handle_open_input */
+	/* TODO add tests for export_handle_open_input
+	 */
 
-	/* TODO add tests for export_handle_open_output */
+	/* TODO add tests for export_handle_open_output
+	 */
 
-	/* TODO add tests for export_handle_close */
+	/* TODO add tests for export_handle_close
+	 */
 
-	/* TODO add tests for export_handle_read_storage_media_buffer */
+	/* TODO add tests for export_handle_read_storage_media_buffer
+	 */
 
-	/* TODO add tests for export_handle_prepare_write_storage_media_buffer */
+	/* TODO add tests for export_handle_prepare_write_storage_media_buffer
+	 */
 
-	/* TODO add tests for export_handle_write_storage_media_buffer */
+	/* TODO add tests for export_handle_write_storage_media_buffer
+	 */
 
-	/* TODO add tests for export_handle_seek_offset */
+	/* TODO add tests for export_handle_seek_offset
+	 */
 
-	/* TODO add tests for export_handle_swap_byte_pairs */
+	/* TODO add tests for export_handle_swap_byte_pairs
+	 */
 
-	/* TODO add tests for export_handle_initialize_integrity_hash */
+	/* TODO add tests for export_handle_initialize_integrity_hash
+	 */
 
-	/* TODO add tests for export_handle_update_integrity_hash */
+	/* TODO add tests for export_handle_update_integrity_hash
+	 */
 
-	/* TODO add tests for export_handle_finalize_integrity_hash */
+	/* TODO add tests for export_handle_finalize_integrity_hash
+	 */
 
-	/* TODO add tests for export_handle_input_is_corrupted */
+	/* TODO add tests for export_handle_input_is_corrupted
+	 */
 
-	/* TODO add tests for export_handle_get_output_chunk_size */
+	/* TODO add tests for export_handle_get_output_chunk_size
+	 */
 
-	/* TODO add tests for export_handle_prompt_for_string */
+	/* TODO add tests for export_handle_prompt_for_string
+	 */
 
-	/* TODO add tests for export_handle_prompt_for_compression_method */
+	/* TODO add tests for export_handle_prompt_for_compression_method
+	 */
 
-	/* TODO add tests for export_handle_prompt_for_compression_level */
+	/* TODO add tests for export_handle_prompt_for_compression_level
+	 */
 
-	/* TODO add tests for export_handle_prompt_for_output_format */
+	/* TODO add tests for export_handle_prompt_for_output_format
+	 */
 
-	/* TODO add tests for export_handle_prompt_for_sectors_per_chunk */
+	/* TODO add tests for export_handle_prompt_for_sectors_per_chunk
+	 */
 
-	/* TODO add tests for export_handle_prompt_for_maximum_segment_size */
+	/* TODO add tests for export_handle_prompt_for_maximum_segment_size
+	 */
 
-	/* TODO add tests for export_handle_prompt_for_export_offset */
+	/* TODO add tests for export_handle_prompt_for_export_offset
+	 */
 
-	/* TODO add tests for export_handle_prompt_for_export_size */
+	/* TODO add tests for export_handle_prompt_for_export_size
+	 */
 
-	/* TODO add tests for export_handle_set_string */
+	/* TODO add tests for export_handle_set_string
+	 */
 
-	/* TODO add tests for export_handle_set_compression_values */
+	/* TODO add tests for export_handle_set_compression_values
+	 */
 
-	/* TODO add tests for export_handle_set_output_format */
+	/* TODO add tests for export_handle_set_output_format
+	 */
 
-	/* TODO add tests for export_handle_set_sectors_per_chunk */
+	/* TODO add tests for export_handle_set_sectors_per_chunk
+	 */
 
-	/* TODO add tests for export_handle_set_maximum_segment_size */
+	/* TODO add tests for export_handle_set_maximum_segment_size
+	 */
 
-	/* TODO add tests for export_handle_set_export_offset */
+	/* TODO add tests for export_handle_set_export_offset
+	 */
 
-	/* TODO add tests for export_handle_set_export_size */
+	/* TODO add tests for export_handle_set_export_size
+	 */
 
-	/* TODO add tests for export_handle_set_header_codepage */
+	/* TODO add tests for export_handle_set_header_codepage
+	 */
 
-	/* TODO add tests for export_handle_set_process_buffer_size */
+	/* TODO add tests for export_handle_set_process_buffer_size
+	 */
 
-	/* TODO add tests for export_handle_set_number_of_threads */
+	/* TODO add tests for export_handle_set_number_of_threads
+	 */
 
-	/* TODO add tests for export_handle_set_additional_digest_types */
+	/* TODO add tests for export_handle_set_additional_digest_types
+	 */
 
-	/* TODO add tests for export_handle_set_output_values */
+	/* TODO add tests for export_handle_set_output_values
+	 */
 
-	/* TODO add tests for export_handle_set_hash_value */
+	/* TODO add tests for export_handle_set_hash_value
+	 */
 
-	/* TODO add tests for export_handle_append_read_error */
+	/* TODO add tests for export_handle_append_read_error
+	 */
 
-	/* TODO add tests for export_handle_write */
+	/* TODO add tests for export_handle_write
+	 */
 
-	/* TODO add tests for export_handle_finalize */
+	/* TODO add tests for export_handle_finalize
+	 */
 
 #if defined( HAVE_MULTI_THREAD_SUPPORT )
 
-	/* TODO add tests for export_handle_process_storage_media_buffer_callback */
+	/* TODO add tests for export_handle_process_storage_media_buffer_callback
+	 */
 
-	/* TODO add tests for export_handle_output_storage_media_buffer_callback */
+	/* TODO add tests for export_handle_output_storage_media_buffer_callback
+	 */
 
-	/* TODO add tests for export_handle_empty_output_list */
+	/* TODO add tests for export_handle_empty_output_list
+	 */
 
 #endif /* defined( HAVE_MULTI_THREAD_SUPPORT ) */
 
-	/* TODO add tests for export_handle_export_input */
+	/* TODO add tests for export_handle_export_input
+	 */
 
-	/* TODO add tests for export_handle_export_single_files */
+	/* TODO add tests for export_handle_export_single_files
+	 */
 
-	/* TODO add tests for export_handle_export_file_entry */
+	/* TODO add tests for export_handle_export_file_entry
+	 */
 
-	/* TODO add tests for export_handle_export_file_entry_data */
+	/* TODO add tests for export_handle_export_file_entry_data
+	 */
 
-	/* TODO add tests for export_handle_export_file_entry_sub_file_entries */
+	/* TODO add tests for export_handle_export_file_entry_sub_file_entries
+	 */
 
-	/* TODO add tests for export_handle_hash_values_fprint */
+	/* TODO add tests for export_handle_hash_values_fprint
+	 */
 
-	/* TODO add tests for export_handle_checksum_errors_fprint */
+	/* TODO add tests for export_handle_checksum_errors_fprint
+	 */
 
 	/* Clean up
 	 */

@@ -10,7 +10,7 @@ TODO
 
 * ensure a multitude of sector size is written
 
-* handle corruption scenarios
+* handlecorruption scenarios
 ** missing single segment file
 ** corrupted single segment file
 
@@ -176,7 +176,7 @@ Features
     linux/unix posix_fallocate(), does not provide the desired result
     windows SetFileInformationByHandle()
   - solution (B) on write (backtrack last chunk)
-    implemented close segment file on LIBERROR_OUTPUT_ERROR_INSUFFICIENT_SPACE 
+    implemented close segment file on LIBERROR_OUTPUT_ERROR_INSUFFICIENT_SPACE
     although if linux write fails (write_count != write_size) before ENOSPC is set
     there is still room left on the device, but cannot be claimed by libewf
 * what about header values parsing with preservation of timestamps?
@@ -202,12 +202,12 @@ Error handling/tollerance
 * improve offset table correction
   - if not correctable skip chunk while reading and mark as crc error
     or try to determine offset/size of chunk somehow
-* handle corruption in both table and table2 sections
+* handlecorruption in both table and table2 sections
   - non-overlapping corruption
   - overlapping corruption
-* handle missing sections
-* handle missing segment files
-* handle corrupt segment files
+* handlemissing sections
+* handlemissing segment files
+* handlecorrupt segment files
 
 Additional (integrity) checks:
 * read: check if successive headers match first header
@@ -239,7 +239,7 @@ Python bindings (pyewf)
   - read errors
 
 .Net bindings (ewf.net)
-* handle 
+* handle
   - add more functions
 * file entry
   - add more functions
@@ -392,7 +392,7 @@ Unsorted:
     (for now use table if number of entries is not 0)
   - tainted table and table2
   - tainted table or table2 (use the one that is not tainted)
-* handle DEFLATE uncompressed block data with copy of uncompressed data size of 0?
+* handleDEFLATE uncompressed block data with copy of uncompressed data size of 0?
 
 * add stream write support for EWF-S01 use fill space solution in table section
 

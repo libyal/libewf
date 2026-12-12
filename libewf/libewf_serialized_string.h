@@ -43,7 +43,8 @@ struct libewf_serialized_string
 	 */
 	size_t data_size;
 
-/* TODO remove after refactor */
+/* TODO remove after refactor
+ */
 	/* The data type
 	 */
 	int data_type;

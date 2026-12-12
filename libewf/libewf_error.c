@@ -77,7 +77,7 @@ int libewf_error_sprint(
  */
 int libewf_error_backtrace_fprint(
      libewf_error_t *error,
-      FILE *stream )
+     FILE *stream )
 {
 	int print_count = 0;
 

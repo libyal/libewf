@@ -89,7 +89,7 @@ int libewf_sha1_hash_section_read_data(
 	if( libcnotify_verbose != 0 )
 	{
 		libcnotify_printf(
-	 	 "%s: SHA1 hash data:\n",
+		 "%s: SHA1 hash data:\n",
 		 function );
 		libcnotify_print_data(
 		 data,
@@ -159,9 +159,9 @@ int libewf_sha1_hash_section_read_data(
 		return( -1 );
 	}
 	result = libewf_section_test_zero(
-		  data,
-		  20,
-		  error );
+	          data,
+	          20,
+	          error );
 
 	if( result == -1 )
 	{
@@ -556,11 +556,11 @@ ssize_t libewf_sha1_hash_section_write_file_io_pool(
 	section_data = NULL;
 
 	write_count = libewf_section_descriptor_write_file_io_pool(
-		       section_descriptor,
-		       file_io_pool,
-		       file_io_pool_entry,
-		       format_version,
-		       error );
+	               section_descriptor,
+	               file_io_pool,
+	               file_io_pool_entry,
+	               format_version,
+	               error );
 
 	if( write_count != (ssize_t) section_descriptor_data_size )
 	{

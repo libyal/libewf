@@ -89,28 +89,28 @@ void usage_fprint(
 	if( result == 1 )
 	{
 		result = byte_size_string_create(
-			  minimum_segment_file_size_string,
-			  16,
-			  EWFCOMMON_MINIMUM_SEGMENT_FILE_SIZE,
-			  BYTE_SIZE_STRING_UNIT_MEBIBYTE,
+		          minimum_segment_file_size_string,
+		          16,
+		          EWFCOMMON_MINIMUM_SEGMENT_FILE_SIZE,
+		          BYTE_SIZE_STRING_UNIT_MEBIBYTE,
 		          NULL );
 	}
 	if( result == 1 )
 	{
 		result = byte_size_string_create(
-			  maximum_32bit_segment_file_size_string,
-			  16,
-			  EWFCOMMON_MAXIMUM_SEGMENT_FILE_SIZE_32BIT,
-			  BYTE_SIZE_STRING_UNIT_MEBIBYTE,
+		          maximum_32bit_segment_file_size_string,
+		          16,
+		          EWFCOMMON_MAXIMUM_SEGMENT_FILE_SIZE_32BIT,
+		          BYTE_SIZE_STRING_UNIT_MEBIBYTE,
 		          NULL );
 	}
 	if( result == 1 )
 	{
 		result = byte_size_string_create(
-			  maximum_64bit_segment_file_size_string,
-			  16,
-			  EWFCOMMON_MAXIMUM_SEGMENT_FILE_SIZE_64BIT,
-			  BYTE_SIZE_STRING_UNIT_MEBIBYTE,
+		          maximum_64bit_segment_file_size_string,
+		          16,
+		          EWFCOMMON_MAXIMUM_SEGMENT_FILE_SIZE_64BIT,
+		          BYTE_SIZE_STRING_UNIT_MEBIBYTE,
 		          NULL );
 	}
 	fprintf( stream, "Use ewfacquirestream to acquire data from a pipe and store it in the EWF format\n"
@@ -208,7 +208,7 @@ void ewfacquirestream_signal_handler(
       ewftools_signal_t signal EWFTOOLS_ATTRIBUTE_UNUSED )
 {
 	libcerror_error_t *error = NULL;
-	static char *function   = "ewfacquirestream_signal_handler";
+	static char *function    = "ewfacquirestream_signal_handler";
 
 	EWFTOOLS_UNREFERENCED_PARAMETER( signal )
 
@@ -943,7 +943,7 @@ int main( int argc, char * const argv[] )
 	 1 );
 
 	if( libclocale_initialize(
-             "ewftools",
+	     "ewftools",
 	     &error ) != 1 )
 	{
 		fprintf(
@@ -992,7 +992,8 @@ int main( int argc, char * const argv[] )
 
 		goto on_error;
 	}
-#endif
+#endif /* defined( WINAPI ) && !defined( __CYGWIN__ ) */
+
 	while( ( option = ewftools_getopt(
 	                   argc,
 	                   argv,
@@ -1181,7 +1182,7 @@ int main( int argc, char * const argv[] )
 	 && ( option_secondary_target_filename != NULL ) )
 	{
 		string_length = system_string_length(
-				 option_secondary_target_filename );
+		                 option_secondary_target_filename );
 
 		if( system_string_length(
 		     option_target_filename ) == string_length )
@@ -1217,9 +1218,9 @@ int main( int argc, char * const argv[] )
 	if( option_header_codepage != NULL )
 	{
 		result = imaging_handle_set_header_codepage(
-			  ewfacquirestream_imaging_handle,
-			  option_header_codepage,
-			  &error );
+		          ewfacquirestream_imaging_handle,
+		          option_header_codepage,
+		          &error );
 
 		if( result == -1 )
 		{
@@ -1412,9 +1413,9 @@ int main( int argc, char * const argv[] )
 	if( option_format != NULL )
 	{
 		result = imaging_handle_set_format(
-			  ewfacquirestream_imaging_handle,
-			  option_format,
-			  &error );
+		          ewfacquirestream_imaging_handle,
+		          option_format,
+		          &error );
 
 		if( result == -1 )
 		{
@@ -1439,9 +1440,9 @@ int main( int argc, char * const argv[] )
 	if( option_compression_values != NULL )
 	{
 		result = imaging_handle_set_compression_values(
-			  ewfacquirestream_imaging_handle,
-			  option_compression_values,
-			  &error );
+		          ewfacquirestream_imaging_handle,
+		          option_compression_values,
+		          &error );
 
 		if( result == -1 )
 		{
@@ -1461,9 +1462,9 @@ int main( int argc, char * const argv[] )
 	if( option_media_type != NULL )
 	{
 		result = imaging_handle_set_media_type(
-			  ewfacquirestream_imaging_handle,
-			  option_media_type,
-			  &error );
+		          ewfacquirestream_imaging_handle,
+		          option_media_type,
+		          &error );
 
 		if( result == -1 )
 		{
@@ -1483,9 +1484,9 @@ int main( int argc, char * const argv[] )
 	if( option_media_flags != NULL )
 	{
 		result = imaging_handle_set_media_flags(
-			  ewfacquirestream_imaging_handle,
-			  option_media_flags,
-			  &error );
+		          ewfacquirestream_imaging_handle,
+		          option_media_flags,
+		          &error );
 
 		if( result == -1 )
 		{
@@ -1505,9 +1506,9 @@ int main( int argc, char * const argv[] )
 	if( option_bytes_per_sector != NULL )
 	{
 		result = imaging_handle_set_bytes_per_sector(
-			  ewfacquirestream_imaging_handle,
-			  option_bytes_per_sector,
-			  &error );
+		          ewfacquirestream_imaging_handle,
+		          option_bytes_per_sector,
+		          &error );
 
 		if( result == -1 )
 		{
@@ -1528,9 +1529,9 @@ int main( int argc, char * const argv[] )
 	if( option_sectors_per_chunk != NULL )
 	{
 		result = imaging_handle_set_sectors_per_chunk(
-			  ewfacquirestream_imaging_handle,
-			  option_sectors_per_chunk,
-			  &error );
+		          ewfacquirestream_imaging_handle,
+		          option_sectors_per_chunk,
+		          &error );
 
 		if( result == -1 )
 		{
@@ -1551,9 +1552,9 @@ int main( int argc, char * const argv[] )
 	if( option_maximum_segment_size != NULL )
 	{
 		result = imaging_handle_set_maximum_segment_size(
-			  ewfacquirestream_imaging_handle,
-			  option_maximum_segment_size,
-			  &error );
+		          ewfacquirestream_imaging_handle,
+		          option_maximum_segment_size,
+		          &error );
 
 		if( result == -1 )
 		{
@@ -1576,9 +1577,9 @@ int main( int argc, char * const argv[] )
 	if( option_offset != NULL )
 	{
 		result = imaging_handle_set_acquiry_offset(
-			  ewfacquirestream_imaging_handle,
-			  option_offset,
-			  &error );
+		          ewfacquirestream_imaging_handle,
+		          option_offset,
+		          &error );
 
 		if( result == -1 )
 		{
@@ -1600,9 +1601,9 @@ int main( int argc, char * const argv[] )
 	if( option_size != NULL )
 	{
 		result = imaging_handle_set_acquiry_size(
-			  ewfacquirestream_imaging_handle,
-			  option_size,
-			  &error );
+		          ewfacquirestream_imaging_handle,
+		          option_size,
+		          &error );
 
 		if( result == -1 )
 		{
@@ -1624,9 +1625,9 @@ int main( int argc, char * const argv[] )
 	if( option_process_buffer_size != NULL )
 	{
 		result = imaging_handle_set_process_buffer_size(
-			  ewfacquirestream_imaging_handle,
-			  option_process_buffer_size,
-			  &error );
+		          ewfacquirestream_imaging_handle,
+		          option_process_buffer_size,
+		          &error );
 
 		if( result == -1 )
 		{
@@ -1647,9 +1648,9 @@ int main( int argc, char * const argv[] )
 	{
 #if defined( HAVE_MULTI_THREAD_SUPPORT )
 		result = imaging_handle_set_number_of_threads(
-			  ewfacquirestream_imaging_handle,
-			  option_number_of_jobs,
-			  &error );
+		          ewfacquirestream_imaging_handle,
+		          option_number_of_jobs,
+		          &error );
 
 		if( result == -1 )
 		{
@@ -1682,9 +1683,9 @@ int main( int argc, char * const argv[] )
 	if( option_additional_digest_types != NULL )
 	{
 		result = imaging_handle_set_additional_digest_types(
-			  ewfacquirestream_imaging_handle,
-			  option_additional_digest_types,
-			  &error );
+		          ewfacquirestream_imaging_handle,
+		          option_additional_digest_types,
+		          &error );
 
 		if( result == -1 )
 		{

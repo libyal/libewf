@@ -947,7 +947,8 @@ int ewf_test_ltree_section_write_file_io_pool(
 	libcerror_error_free(
 	 &error );
 
-/* TODO add test coverage */
+/* TODO add test coverage
+ */
 
 	/* Clean up file IO pool
 	 */
@@ -1069,6 +1070,6 @@ int main(
 on_error:
 	return( EXIT_FAILURE );
 
-#endif /* defined( __GNUC__ ) && !defined( LIBEWF_DLL_IMPORT ) */
+#endif
 }
 

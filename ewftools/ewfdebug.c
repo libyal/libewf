@@ -88,7 +88,7 @@ void ewfdebug_signal_handler(
       ewftools_signal_t signal EWFTOOLS_ATTRIBUTE_UNUSED )
 {
 	libcerror_error_t *error = NULL;
-	static char *function   = "ewfdebug_signal_handler";
+	static char *function    = "ewfdebug_signal_handler";
 
 	EWFTOOLS_UNREFERENCED_PARAMETER( signal )
 
@@ -147,7 +147,7 @@ int main( int argc, char * const argv[] )
 	int result                                   = 0;
 
 #if !defined( HAVE_GLOB_H )
-	ewftools_glob_t *glob                      = NULL;
+	ewftools_glob_t *glob                        = NULL;
 #endif
 
 #if defined( __MINGW32__ ) && defined( HAVE_MINGW_BINMODE )
@@ -162,7 +162,7 @@ int main( int argc, char * const argv[] )
 	 1 );
 
 	if( libclocale_initialize(
-             "ewftools",
+	     "ewftools",
 	     &error ) != 1 )
 	{
 		fprintf(
@@ -186,9 +186,9 @@ int main( int argc, char * const argv[] )
 		goto on_error;
 	}
 	while( ( option = ewftools_getopt(
-			   argc,
-			   argv,
-			   _SYSTEM_STRING( "A:hqvV" ) ) ) != (system_integer_t) -1 )
+	                   argc,
+	                   argv,
+	                   _SYSTEM_STRING( "A:hqvV" ) ) ) != (system_integer_t) -1 )
 	{
 		switch( option )
 		{
@@ -342,7 +342,7 @@ int main( int argc, char * const argv[] )
 #else
 	source_filenames    = &( argv[ optind ] );
 	number_of_filenames = argc - optind;
-#endif
+#endif /* !defined( HAVE_GLOB_H ) */
 
 	if( number_of_filenames == 1 )
 	{
@@ -414,7 +414,9 @@ int main( int argc, char * const argv[] )
 #endif
 	if( ewf_filenames != NULL )
 	{
-		for( ; number_of_filenames > 0; number_of_filenames-- )
+		for( ;
+		     number_of_filenames > 0;
+		     number_of_filenames-- )
 		{
 			memory_free(
 			 ewf_filenames[ number_of_filenames - 1 ] );
@@ -438,7 +440,8 @@ int main( int argc, char * const argv[] )
 
 		return( EXIT_FAILURE );
 	}
-	/* TODO */
+	/* TODO
+	 */
 
 	if( libewf_handle_close(
 	     ewfdebug_input_handle,

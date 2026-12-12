@@ -21,8 +21,8 @@
 
 #include <common.h>
 #include <narrow_string.h>
-#include <types.h>
 #include <system_string.h>
+#include <types.h>
 #include <wide_string.h>
 
 #if defined( HAVE_STDLIB_H ) || defined( WINAPI )
@@ -31,8 +31,8 @@
 
 #include <stdio.h>
 
-#include "ewf_test_macros.h"
 #include "ewf_test_libewf.h"
+#include "ewf_test_macros.h"
 
 /* The main program
  */
@@ -49,7 +49,7 @@ int main( int argc, char * const argv[] )
 	char **filenames          = NULL;
 	char *glob_string         = NULL;
 #endif
-	libewf_error_t *error      = NULL;
+	libewf_error_t *error     = NULL;
 	size_t glob_string_length = 0;
 	int filename_index        = 0;
 	int number_of_filenames   = 0;
@@ -91,7 +91,8 @@ int main( int argc, char * const argv[] )
 	          &filenames,
 	          &number_of_filenames,
 	          &error );
-#endif
+#endif /* defined( HAVE_WIDE_SYSTEM_CHARACTER ) */
+
 	EWF_TEST_ASSERT_EQUAL_INT(
 	 "result",
 	 result,
@@ -114,17 +115,10 @@ int main( int argc, char * const argv[] )
 	     filename_index < number_of_filenames;
 	     filename_index++ )
 	{
-#if defined( HAVE_WIDE_SYSTEM_CHARACTER )
 		fprintf(
 		 stdout,
-		 "%ls\n",
+		 "%" PRIs_SYSTEM "\n",
 		 filenames[ filename_index ] );
-#else
-		fprintf(
-		 stdout,
-		 "%s\n",
-		 filenames[ filename_index ] );
-#endif
 	}
 #if defined( HAVE_WIDE_SYSTEM_CHARACTER )
 	result = libewf_glob_wide_free(

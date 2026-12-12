@@ -1152,7 +1152,8 @@ int ewf_test_device_information_parse_utf8_string_value(
 	 "error",
 	 error );
 
-/* TODO add test for "ls" */
+/* TODO add test for "ls"
+ */
 
 	result = libewf_device_information_parse_utf8_string_value(
 	          (uint8_t *) "md",
@@ -1192,7 +1193,8 @@ int ewf_test_device_information_parse_utf8_string_value(
 	 "error",
 	 error );
 
-/* TODO add test for "rs" */
+/* TODO add test for "rs"
+ */
 
 	result = libewf_device_information_parse_utf8_string_value(
 	          (uint8_t *) "sn",
@@ -1631,6 +1633,6 @@ int main(
 on_error:
 	return( EXIT_FAILURE );
 
-#endif /* defined( __GNUC__ ) && !defined( LIBEWF_DLL_IMPORT ) */
+#endif
 }
 

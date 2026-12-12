@@ -1875,15 +1875,20 @@ int main(
 	 ewf_test_segment_table_get_segment_storage_media_size_by_index,
 	 segment_table );
 
-	/* TODO: add tests for libewf_segment_table_set_segment_storage_media_size_by_index */
+	/* TODO: add tests for libewf_segment_table_set_segment_storage_media_size_by_index
+	 */
 
-	/* TODO: add tests for libewf_segment_table_get_segment_file_by_index */
+	/* TODO: add tests for libewf_segment_table_get_segment_file_by_index
+	 */
 
-	/* TODO: add tests for libewf_segment_table_get_segment_file_at_offset */
+	/* TODO: add tests for libewf_segment_table_get_segment_file_at_offset
+	 */
 
-	/* TODO: add tests for libewf_segment_table_set_segment_file_by_index */
+	/* TODO: add tests for libewf_segment_table_set_segment_file_by_index
+	 */
 
-	/* TODO: add tests for libewf_segment_table_append_segment_by_segment_file */
+	/* TODO: add tests for libewf_segment_table_append_segment_by_segment_file
+	 */
 
 	/* Clean up
 	 */

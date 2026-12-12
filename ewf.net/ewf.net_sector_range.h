@@ -43,7 +43,7 @@ public ref class SectorRange sealed
 		 */
 };
 
-} // namespace EWF
+} /* namespace EWF */
 
-#endif
+#endif /* !defined( _EWF_NET_SECTOR_RANGE_H ) */
 

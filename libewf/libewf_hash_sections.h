@@ -62,7 +62,7 @@ struct libewf_hash_sections
 	 */
 	uint8_t sha1_hash_set;
 
-#ifdef TODO
+#if defined( TODO )
 	/* The SHA256 hash of the data as found in the SHA256 hash section
 	 */
 	uint8_t sha256_hash[ 32 ];

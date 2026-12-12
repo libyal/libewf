@@ -578,7 +578,8 @@ int libewf_session_section_read_data(
 			}
 			if( ( flags & LIBEWF_SESSION_ENTRY_FLAGS_IS_AUDIO_TRACK ) == 0 )
 			{
-/* TODO bounds check */
+/* TODO bounds check
+ */
 				number_of_sectors = start_sector - session_start_sector;
 
 				if( libewf_sector_range_list_append_range(
@@ -600,7 +601,8 @@ int libewf_session_section_read_data(
 			}
 			if( ( previous_flags & LIBEWF_SESSION_ENTRY_FLAGS_IS_AUDIO_TRACK ) != 0 )
 			{
-/* TODO bounds check */
+/* TODO bounds check
+ */
 				number_of_sectors = start_sector - track_start_sector;
 
 				if( libewf_sector_range_list_append_range(
@@ -687,12 +689,12 @@ on_error:
 	libcdata_array_empty(
 	 tracks,
 	 (int (*)(intptr_t **, libcerror_error_t **)) &libewf_sector_range_free,
-	 error );
+	 NULL );
 
 	libcdata_array_empty(
 	 sessions,
 	 (int (*)(intptr_t **, libcerror_error_t **)) &libewf_sector_range_free,
-	 error );
+	 NULL );
 
 	return( -1 );
 }
@@ -883,7 +885,8 @@ int libewf_session_section_write_data(
 	}
 	session_data = data;
 
-/* TODO check if number_of_session_entries is in bounds */
+/* TODO check if number_of_session_entries is in bounds
+ */
 	if( format_version == 1 )
 	{
 		byte_stream_copy_from_uint32_little_endian(
@@ -1058,7 +1061,8 @@ int libewf_session_section_write_data(
 				libcnotify_printf(
 				 "\n" );
 			}
-#endif
+#endif /* defined( HAVE_DEBUG_OUTPUT ) */
+
 			/* Note that EnCase says the first track starts at sector 16
 			 * This is either some EnCase specific behavior or the value is used for
 			 * other purposes.
@@ -1124,7 +1128,8 @@ int libewf_session_section_write_data(
 					libcnotify_printf(
 					 "\n" );
 				}
-#endif
+#endif /* defined( HAVE_DEBUG_OUTPUT ) */
+
 				/* Note that EnCase says the first session starts at sector 16
 				 * This is either some EnCase specific behavior or the value is used for
 				 * other purposes.
@@ -1478,11 +1483,11 @@ ssize_t libewf_session_section_write_file_io_pool(
 	if( format_version == 1 )
 	{
 		write_count = libewf_section_descriptor_write_file_io_pool(
-			       section_descriptor,
-			       file_io_pool,
-			       file_io_pool_entry,
-			       format_version,
-			       error );
+		               section_descriptor,
+		               file_io_pool,
+		               file_io_pool_entry,
+		               format_version,
+		               error );
 
 		if( write_count != (ssize_t) section_descriptor_data_size )
 		{
@@ -1571,11 +1576,11 @@ ssize_t libewf_session_section_write_file_io_pool(
 	if( format_version == 2 )
 	{
 		write_count = libewf_section_descriptor_write_file_io_pool(
-			       section_descriptor,
-			       file_io_pool,
-			       file_io_pool_entry,
-			       format_version,
-			       error );
+		               section_descriptor,
+		               file_io_pool,
+		               file_io_pool_entry,
+		               format_version,
+		               error );
 
 		if( write_count != (ssize_t) section_descriptor_data_size )
 		{

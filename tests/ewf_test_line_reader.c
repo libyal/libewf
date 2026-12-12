@@ -41,6 +41,11 @@
 uint8_t ewf_test_line_reader_data1[ 16 ] = {
 	0x00, 0x01, 0x02, 0x03, 0x04, 0x05, 0x06, 0x07, 0x08, 0x09, 0x0a, 0x0b, 0x0c, 0x0d, 0x0e, 0x0f };
 
+uint8_t ewf_test_line_reader_utf16_lines[ 30 ] = {
+	'l', 0x00, 'i', 0x00, 'n', 0x00, 'e', 0x00, '1', 0x00, '\r', 0x00, '\n', 0x00,
+	'l', 0x00, 'i', 0x00, 'n', 0x00, 'e', 0x00, '2', 0x00, '\n', 0x00,
+	'3', 0x00, '\n', 0x00 };
+
 #if defined( __GNUC__ ) && !defined( LIBEWF_DLL_IMPORT )
 
 /* Tests the libewf_line_reader_initialize function
@@ -225,8 +230,9 @@ int ewf_test_line_reader_initialize(
 			 &error );
 		}
 	}
-/* TODO fix tests */
-#ifdef TODO
+/* TODO fix tests
+ */
+#if defined( TODO )
 	for( test_number = 0;
 	     test_number < number_of_memset_fail_tests;
 	     test_number++ )
@@ -354,7 +360,7 @@ on_error:
 	return( 0 );
 }
 
-#ifdef TODO
+#if defined( TODO )
 
 /* Tests the libewf_line_reader_read_line function
  * Returns 1 if successful or 0 if not
@@ -519,6 +525,348 @@ on_error:
 }
 #endif /* TODO */
 
+/* Tests the libewf_line_reader_read_data, libewf_line_reader_read_utf8_string, libewf_line_reader_get_remaining_size and libewf_line_reader_finalize functions
+ * Returns 1 if successful or 0 if not
+ */
+int ewf_test_line_reader_read_and_finalize(
+     void )
+{
+	libcerror_error_t *error          = NULL;
+	libewf_line_reader_t *line_reader = NULL;
+	libfdata_stream_t *data_stream    = NULL;
+	const uint8_t *line_data          = NULL;
+	uint8_t *utf8_string              = NULL;
+	size_t line_data_size             = 0;
+	size_t utf8_string_size           = 0;
+	ssize_t remaining_size            = 0;
+	int result                        = 0;
+
+	/* Initialize test
+	 */
+	result = libewf_data_stream_initialize_from_buffer(
+	          &data_stream,
+	          ewf_test_line_reader_utf16_lines,
+	          30,
+	          &error );
+
+	EWF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	EWF_TEST_ASSERT_IS_NOT_NULL(
+	 "data_stream",
+	 data_stream );
+
+	EWF_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libewf_line_reader_initialize(
+	          &line_reader,
+	          data_stream,
+	          NULL,
+	          &error );
+
+	EWF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	EWF_TEST_ASSERT_IS_NOT_NULL(
+	 "line_reader",
+	 line_reader );
+
+	EWF_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	/* Test reading lines and checking remaining size
+	 */
+	remaining_size = libewf_line_reader_get_remaining_size(
+	                  line_reader,
+	                  &error );
+
+	EWF_TEST_ASSERT_EQUAL_SSIZE(
+	 "remaining_size",
+	 remaining_size,
+	 (ssize_t) 30 );
+
+	EWF_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libewf_line_reader_read_utf8_string(
+	          line_reader,
+	          &utf8_string,
+	          &utf8_string_size,
+	          &error );
+
+	EWF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	EWF_TEST_ASSERT_IS_NOT_NULL(
+	 "utf8_string",
+	 utf8_string );
+
+	EWF_TEST_ASSERT_EQUAL_SIZE(
+	 "utf8_string_size",
+	 utf8_string_size,
+	 (size_t) 6 );
+
+	EWF_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	remaining_size = libewf_line_reader_get_remaining_size(
+	                  line_reader,
+	                  &error );
+
+	EWF_TEST_ASSERT_EQUAL_SSIZE(
+	 "remaining_size",
+	 remaining_size,
+	 (ssize_t) 16 );
+
+	EWF_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libewf_line_reader_read_data(
+	          line_reader,
+	          &line_data,
+	          &line_data_size,
+	          &error );
+
+	EWF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	EWF_TEST_ASSERT_IS_NOT_NULL(
+	 "line_data",
+	 line_data );
+
+	EWF_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	/* Test finalize while bytes remain in stream
+	 */
+	result = libewf_line_reader_finalize(
+	          line_reader,
+	          &error );
+
+	EWF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	EWF_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	/* Test error cases
+	 */
+	result = libewf_line_reader_read_data(
+	          NULL,
+	          &line_data,
+	          &line_data_size,
+	          &error );
+
+	EWF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	EWF_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libewf_line_reader_read_utf8_string(
+	          NULL,
+	          &utf8_string,
+	          &utf8_string_size,
+	          &error );
+
+	EWF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	EWF_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libewf_line_reader_read_utf8_string(
+	          line_reader,
+	          NULL,
+	          &utf8_string_size,
+	          &error );
+
+	EWF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	EWF_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libewf_line_reader_read_utf8_string(
+	          line_reader,
+	          &utf8_string,
+	          NULL,
+	          &error );
+
+	EWF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	EWF_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libewf_line_reader_finalize(
+	          NULL,
+	          &error );
+
+	EWF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	EWF_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	remaining_size = libewf_line_reader_get_remaining_size(
+	                  NULL,
+	                  &error );
+
+	EWF_TEST_ASSERT_EQUAL_SSIZE(
+	 "remaining_size",
+	 remaining_size,
+	 (ssize_t) -1 );
+
+	EWF_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	/* Clean up
+	 */
+	result = libewf_line_reader_free(
+	          &line_reader,
+	          &error );
+
+	EWF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	EWF_TEST_ASSERT_IS_NULL(
+	 "line_reader",
+	 line_reader );
+
+	EWF_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	/* Test finalize with unread stream data (exercises while loop in finalize)
+	 */
+	result = libewf_line_reader_initialize(
+	          &line_reader,
+	          data_stream,
+	          NULL,
+	          &error );
+
+	EWF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = libewf_line_reader_finalize(
+	          line_reader,
+	          &error );
+
+	EWF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	EWF_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libewf_line_reader_free(
+	          &line_reader,
+	          &error );
+
+	EWF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = libfdata_stream_free(
+	          &data_stream,
+	          &error );
+
+	EWF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	EWF_TEST_ASSERT_IS_NULL(
+	 "data_stream",
+	 data_stream );
+
+	EWF_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	return( 1 );
+
+on_error:
+	if( error != NULL )
+	{
+		libcerror_error_free(
+		 &error );
+	}
+	if( line_reader != NULL )
+	{
+		libewf_line_reader_free(
+		 &line_reader,
+		 NULL );
+	}
+	if( data_stream != NULL )
+	{
+		libfdata_stream_free(
+		 &data_stream,
+		 NULL );
+	}
+	return( 0 );
+}
+
 #endif /* defined( __GNUC__ ) && !defined( LIBEWF_DLL_IMPORT ) */
 
 /* The main program
@@ -546,17 +894,9 @@ int main(
 	 "libewf_line_reader_free",
 	 ewf_test_line_reader_free );
 
-	/* TODO add tests for libewf_line_reader_read_line_data */
-
-	/* TODO add tests for libewf_line_reader_read_line
-
 	EWF_TEST_RUN(
-	 "libewf_line_reader_read_line",
-	 ewf_test_line_reader_read_line );
-
-	*/
-
-	/* TODO add tests for libewf_line_reader_finalize */
+	 "libewf_line_reader_read_and_finalize",
+	 ewf_test_line_reader_read_and_finalize );
 
 #endif /* defined( __GNUC__ ) && !defined( LIBEWF_DLL_IMPORT ) */
 
@@ -567,6 +907,6 @@ int main(
 on_error:
 	return( EXIT_FAILURE );
 
-#endif /* defined( __GNUC__ ) && !defined( LIBEWF_DLL_IMPORT ) */
+#endif
 }
 

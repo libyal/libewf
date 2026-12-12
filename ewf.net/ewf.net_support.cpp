@@ -63,5 +63,5 @@ System::String^ Support::GetVersion( void )
 	               libewf_get_version() ) );
 }
 
-} // namespace EWF
+} /* namespace EWF */
 

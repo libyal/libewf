@@ -1916,7 +1916,8 @@ int ewf_test_single_files_parse_permission_group(
 
 	/* Test regular cases
 	 */
-/* TODO implement */
+/* TODO implement
+ */
 
 	/* Test error cases
 	 */
@@ -2955,7 +2956,8 @@ int main(
 	 single_files,
 	 line_reader );
 
-	/* TODO: add tests for libewf_single_files_parse_file_entry */
+	/* TODO: add tests for libewf_single_files_parse_file_entry
+	 */
 
 	EWF_TEST_RUN_WITH_ARGS(
 	 "libewf_single_files_parse_file_entry_number_of_sub_entries",
@@ -3086,7 +3088,8 @@ int main(
 	 ewf_test_single_files_get_file_entry_tree_root_node,
 	 single_files );
 
-	/* TODO: add tests for libewf_single_files_get_source_by_index */
+	/* TODO: add tests for libewf_single_files_get_source_by_index
+	 */
 
 	/* Clean up
 	 */

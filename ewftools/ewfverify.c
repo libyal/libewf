@@ -112,7 +112,7 @@ void ewfverify_signal_handler(
       ewftools_signal_t signal EWFTOOLS_ATTRIBUTE_UNUSED )
 {
 	libcerror_error_t *error = NULL;
-	static char *function   = "ewfverify_signal_handler";
+	static char *function    = "ewfverify_signal_handler";
 
 	EWFTOOLS_UNREFERENCED_PARAMETER( signal )
 
@@ -196,7 +196,7 @@ int main( int argc, char * const argv[] )
 	 1 );
 
 	if( libclocale_initialize(
-             "ewftools",
+	     "ewftools",
 	     &error ) != 1 )
 	{
 		fprintf(
@@ -339,9 +339,9 @@ int main( int argc, char * const argv[] )
 	if( option_header_codepage != NULL )
 	{
 		result = verification_handle_set_header_codepage(
-			  ewfverify_verification_handle,
+		          ewfverify_verification_handle,
 		          option_header_codepage,
-			  &error );
+		          &error );
 
 		if( result == -1 )
 		{
@@ -361,9 +361,9 @@ int main( int argc, char * const argv[] )
 	if( option_format != NULL )
 	{
 		result = verification_handle_set_format(
-			  ewfverify_verification_handle,
-			  option_format,
-			  &error );
+		          ewfverify_verification_handle,
+		          option_format,
+		          &error );
 
 		if( result == -1 )
 		{
@@ -383,9 +383,9 @@ int main( int argc, char * const argv[] )
 	if( option_process_buffer_size != NULL )
 	{
 		result = verification_handle_set_process_buffer_size(
-			  ewfverify_verification_handle,
-			  option_process_buffer_size,
-			  &error );
+		          ewfverify_verification_handle,
+		          option_process_buffer_size,
+		          &error );
 
 		if( result == -1 )
 		{
@@ -409,9 +409,9 @@ int main( int argc, char * const argv[] )
 	{
 #if defined( HAVE_MULTI_THREAD_SUPPORT )
 		result = verification_handle_set_number_of_threads(
-			  ewfverify_verification_handle,
-			  option_number_of_jobs,
-			  &error );
+		          ewfverify_verification_handle,
+		          option_number_of_jobs,
+		          &error );
 
 		if( result == -1 )
 		{
@@ -438,14 +438,14 @@ int main( int argc, char * const argv[] )
 		 stderr,
 		 "Unsupported number of jobs (threads) defaulting to: %d.\n",
 		 ewfverify_verification_handle->number_of_threads );
-#endif
+#endif /* defined( HAVE_MULTI_THREAD_SUPPORT ) */
 	}
 	if( option_digest_types != NULL )
 	{
 		result = verification_handle_set_digest_types(
-			  ewfverify_verification_handle,
-			  option_digest_types,
-			  &error );
+		          ewfverify_verification_handle,
+		          option_digest_types,
+		          &error );
 
 		if( result == -1 )
 		{
@@ -494,12 +494,12 @@ int main( int argc, char * const argv[] )
 #else
 	source_filenames    = &( argv[ optind ] );
 	number_of_filenames = argc - optind;
-#endif
+#endif /* !defined( HAVE_GLOB_H ) */
 
 #if defined( HAVE_GETRLIMIT )
 	if( getrlimit(
-            RLIMIT_NOFILE,
-            &limit_data ) != 0 )
+	     RLIMIT_NOFILE,
+	     &limit_data ) != 0 )
 	{
 		fprintf(
 		 stderr,

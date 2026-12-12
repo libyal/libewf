@@ -114,7 +114,7 @@ int libewf_analytical_data_parse(
 	if( libcnotify_verbose != 0 )
 	{
 		libcnotify_printf(
-	 	"%s: analytical data string:\n%s",
+		 "%s: analytical data string:\n%s",
 		 function,
 		 analytical_data_string );
 	}

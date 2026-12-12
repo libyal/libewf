@@ -136,7 +136,7 @@ int libewf_chunk_data_initialize(
 	allocated_data_size = ( allocated_data_size / 16 ) * 16;
 
 	( *chunk_data )->data = (uint8_t *) memory_allocate(
-					     sizeof( uint8_t ) * allocated_data_size );
+	                                     sizeof( uint8_t ) * allocated_data_size );
 
 	if( ( *chunk_data )->data == NULL )
 	{
@@ -474,10 +474,10 @@ int libewf_chunk_data_pack_determine_pack_flags(
 	 && ( ( chunk_data->data_size % 8 ) == 0 ) )
 	{
 		result = libewf_chunk_data_check_for_64_bit_pattern_fill(
-			  chunk_data->data,
-			  chunk_data->data_size,
-			  &fill_pattern,
-			  error );
+		          chunk_data->data,
+		          chunk_data->data_size,
+		          &fill_pattern,
+		          error );
 
 		if( result == -1 )
 		{
@@ -500,9 +500,9 @@ int libewf_chunk_data_pack_determine_pack_flags(
 	      || ( io_handle->compression_level != LIBEWF_COMPRESSION_LEVEL_NONE ) )
 	{
 		result = libewf_chunk_data_check_for_empty_block(
-			  chunk_data->data,
-			  chunk_data->data_size,
-			  error );
+		          chunk_data->data,
+		          chunk_data->data_size,
+		          error );
 
 		if( result == -1 )
 		{
@@ -703,7 +703,8 @@ int libewf_chunk_data_unpack_with_64_bit_pattern_fill(
 	}
 	while( remaining_chunk_size > 0 )
 	{
-/* TODO make this memory aligned ? */
+/* TODO make this memory aligned ?
+ */
 		( chunk_data->data )[ --remaining_chunk_size ] = ( chunk_data->compressed_data )[ 7 ];
 		( chunk_data->data )[ --remaining_chunk_size ] = ( chunk_data->compressed_data )[ 6 ];
 		( chunk_data->data )[ --remaining_chunk_size ] = ( chunk_data->compressed_data )[ 5 ];
@@ -887,7 +888,8 @@ int libewf_chunk_data_pack_with_compression(
 
 		return( -1 );
 	}
-/* TODO add a light weight entropy test to assess if compression makes sense */
+/* TODO add a light weight entropy test to assess if compression makes sense
+ */
 
 	chunk_data->compressed_data_size = chunk_data->chunk_size;
 
@@ -923,13 +925,13 @@ int libewf_chunk_data_pack_with_compression(
 		compression_level = LIBEWF_COMPRESSION_LEVEL_DEFAULT;
 	}
 	result = libewf_compress_data(
-		  chunk_data->compressed_data,
-		  &safe_compressed_data_size,
-		  io_handle->compression_method,
-		  compression_level,
-		  chunk_data->data,
-		  chunk_data->data_size,
-		  error );
+	          chunk_data->compressed_data,
+	          &safe_compressed_data_size,
+	          io_handle->compression_method,
+	          compression_level,
+	          chunk_data->data,
+	          chunk_data->data_size,
+	          error );
 
 	if( result == -1 )
 	{
@@ -964,8 +966,9 @@ int libewf_chunk_data_pack_with_compression(
 			 &( ( chunk_data->compressed_data )[ safe_compressed_data_size - 4 ] ),
 			 chunk_data->checksum );
 		}
-/* TODO bzip2 support */
-#ifdef IGNORE
+/* TODO bzip2 support
+ */
+#if defined( IGNORE )
 		else if( io_handle->compression_method == LIBEWF_COMPRESSION_METHOD_BZIP2 )
 		{
 			/* Some parts of the bzip2 compressed block are not stored
@@ -980,7 +983,7 @@ int libewf_chunk_data_pack_with_compression(
 	else if( libcnotify_verbose != 0 )
 	{
 		libcnotify_printf(
-		 "%s: required compressed data size: %zd.\n",
+		 "%s: required compressed data size: %" PRIzu ".\n",
 		 function,
 		 safe_compressed_data_size );
 	}
@@ -1758,11 +1761,11 @@ ssize_t libewf_chunk_data_write(
 			 chunk_data->checksum );
 
 			write_count = libbfio_pool_write_buffer(
-				       file_io_pool,
-				       file_io_pool_entry,
-				       checksum_buffer,
-				       4,
-				       error );
+			               file_io_pool,
+			               file_io_pool_entry,
+			               checksum_buffer,
+			               4,
+			               error );
 
 			if( write_count != (ssize_t) 4 )
 			{
@@ -1931,7 +1934,8 @@ int libewf_chunk_data_get_checksum(
 		}
 		else if( compression_method == LIBEWF_COMPRESSION_METHOD_BZIP2 )
 		{
-/* TODO bzip2 support */
+/* TODO bzip2 support
+ */
 		}
 	}
 	else if( ( chunk_data->range_flags & LIBEWF_RANGE_FLAG_HAS_CHECKSUM ) != 0 )
@@ -1945,7 +1949,8 @@ int libewf_chunk_data_get_checksum(
 
 			result = 1;
 		}
-/* TODO chunk data rewrite */
+/* TODO chunk data rewrite
+ */
 		else if( ( chunk_data->range_flags & LIBEWF_RANGE_FLAG_IS_PACKED ) == 0 )
 		{
 			if( ( chunk_data->data_size < 4 )
@@ -2029,12 +2034,12 @@ ssize_t libewf_chunk_data_read_from_file_io_pool(
 		return( -1 );
 	}
 	read_count = libbfio_pool_read_buffer_at_offset(
-		      file_io_pool,
-		      file_io_pool_entry,
-		      chunk_data->data,
-		      (size_t) chunk_data_size,
+	              file_io_pool,
+	              file_io_pool_entry,
+	              chunk_data->data,
+	              (size_t) chunk_data_size,
 	              chunk_data_offset,
-		      error );
+	              error );
 
 	if( read_count != (ssize_t) chunk_data_size )
 	{
@@ -2188,13 +2193,13 @@ int libewf_chunk_data_read_element_data(
 #endif /* defined( HAVE_DEBUG_OUTPUT ) */
 
 	read_count = libewf_chunk_data_read_from_file_io_pool(
-		      chunk_data,
-		      file_io_pool,
-		      file_io_pool_entry,
+	              chunk_data,
+	              file_io_pool,
+	              file_io_pool_entry,
 	              chunk_data_offset,
-		      chunk_data_size,
-		      chunk_data_flags,
-		      error );
+	              chunk_data_size,
+	              chunk_data_flags,
+	              error );
 
 	if( read_count < 0 )
 	{
