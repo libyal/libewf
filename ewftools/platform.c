@@ -75,7 +75,8 @@ int platform_get_operating_system(
 	}
 #if defined( WINAPI ) && ( WINVER >= 0x0a00 ) && defined( _MSC_VER )
 
-/* TODO consider detecting Windows server version with IsWindowsServer() */
+/* TODO consider detecting Windows server version with IsWindowsServer()
+ */
 
 	if( IsWindowsXPOrGreater() == FALSE )
 	{
@@ -230,7 +231,7 @@ int platform_get_operating_system(
 	/* Have configure determine the operating system
 	 */
 	operating_system = LIBEWF_OPERATING_SYSTEM;
-#endif
+#endif /* defined( WINAPI ) && ( WINVER >= 0x0a00 ) && defined( _MSC_VER ) */
 
 	operating_system_size = 1 + narrow_string_length(
 	                             operating_system );

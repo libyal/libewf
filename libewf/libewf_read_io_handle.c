@@ -93,7 +93,12 @@ int libewf_read_io_handle_initialize(
 		 "%s: unable to clear read IO handle.",
 		 function );
 
-		goto on_error;
+		memory_free(
+		 *read_io_handle );
+
+		*read_io_handle = NULL;
+
+		return( -1 );
 	}
 	return( 1 );
 
@@ -213,7 +218,12 @@ int libewf_read_io_handle_clone(
 		 "%s: unable to clear source to destination read IO handle.",
 		 function );
 
-		goto on_error;
+		memory_free(
+		 *destination_read_io_handle );
+
+		*destination_read_io_handle = NULL;
+
+		return( -1 );
 	}
 	return( 1 );
 

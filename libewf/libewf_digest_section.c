@@ -25,9 +25,9 @@
 #include <narrow_string.h>
 #include <types.h>
 
-#include "libewf_digest_section.h"
 #include "libewf_checksum.h"
 #include "libewf_definitions.h"
+#include "libewf_digest_section.h"
 #include "libewf_hash_sections.h"
 #include "libewf_io_handle.h"
 #include "libewf_libbfio.h"
@@ -89,7 +89,7 @@ int libewf_digest_section_read_data(
 	if( libcnotify_verbose != 0 )
 	{
 		libcnotify_printf(
-	 	 "%s: digest data:\n",
+		 "%s: digest data:\n",
 		 function );
 		libcnotify_print_data(
 		 data,
@@ -168,9 +168,9 @@ int libewf_digest_section_read_data(
 		return( -1 );
 	}
 	result = libewf_section_test_zero(
-		  ( (ewf_digest_t *) data )->md5_hash,
-		  16,
-		  error );
+	          ( (ewf_digest_t *) data )->md5_hash,
+	          16,
+	          error );
 
 	if( result == -1 )
 	{
@@ -206,9 +206,9 @@ int libewf_digest_section_read_data(
 		hash_sections->md5_digest_set = 0;
 	}
 	result = libewf_section_test_zero(
-		  ( (ewf_digest_t *) data )->sha1_hash,
-		  20,
-		  error );
+	          ( (ewf_digest_t *) data )->sha1_hash,
+	          20,
+	          error );
 
 	if( result == -1 )
 	{

@@ -114,7 +114,7 @@ int libewf_restart_data_parse(
 	if( libcnotify_verbose != 0 )
 	{
 		libcnotify_printf(
-	 	"%s: restart data string:\n%s",
+		 "%s: restart data string:\n%s",
 		 function,
 		 restart_data_string );
 	}

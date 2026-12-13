@@ -24,9 +24,9 @@
 #include <types.h>
 
 #include "libewf_definitions.h"
-#include "libewf_io_handle.h"
 #include "libewf_header_sections.h"
 #include "libewf_header_values.h"
+#include "libewf_io_handle.h"
 #include "libewf_libcerror.h"
 #include "libewf_libcnotify.h"
 #include "libewf_libfvalue.h"
@@ -89,7 +89,12 @@ int libewf_header_sections_initialize(
 		 "%s: unable to clear header sections.",
 		 function );
 
-		goto on_error;
+		memory_free(
+		 *header_sections );
+
+		*header_sections = NULL;
+
+		return( -1 );
 	}
 	return( 1 );
 
@@ -111,7 +116,7 @@ int libewf_header_sections_free(
       libewf_header_sections_t **header_sections,
       libcerror_error_t **error )
 {
-        static char *function = "libewf_header_sections_free";
+	static char *function = "libewf_header_sections_free";
 
 	if( header_sections == NULL )
 	{

@@ -37,6 +37,7 @@
 #include "ewf_test_memory.h"
 #include "ewf_test_unused.h"
 
+#include "../libewf/libewf_definitions.h"
 #include "../libewf/libewf_io_handle.h"
 #include "../libewf/libewf_ltree_section.h"
 #include "../libewf/libewf_section_descriptor.h"
@@ -411,15 +412,25 @@ uint8_t ewf_test_ltree_section_data1[ 5748 ] = {
 int ewf_test_ltree_section_read_header_data(
      void )
 {
+	uint8_t header_data[ 48 ];
+
 	libcerror_error_t *error        = NULL;
 	uint64_t single_files_data_size = 0;
 	int result                      = 0;
 
-	/* Test regular cases
+	/* Test regular cases (copy data so read_header_data does not mutate global array)
 	 */
+	if( memory_copy(
+	     header_data,
+	     ewf_test_ltree_section_data1,
+	     48 ) == NULL )
+	{
+		goto on_error;
+	}
+
 	result = libewf_ltree_section_read_header_data(
-	          ewf_test_ltree_section_data1,
-	          5748,
+	          header_data,
+	          48,
 	          &single_files_data_size,
 	          &error );
 
@@ -436,6 +447,35 @@ int ewf_test_ltree_section_read_header_data(
 	EWF_TEST_ASSERT_IS_NULL(
 	 "error",
 	 error );
+
+	/* Test checksum mismatch
+	 */
+	if( memory_copy(
+	     header_data,
+	     ewf_test_ltree_section_data1,
+	     48 ) == NULL )
+	{
+		goto on_error;
+	}
+	header_data[ 24 ] ^= 0xff;
+
+	result = libewf_ltree_section_read_header_data(
+	          header_data,
+	          48,
+	          &single_files_data_size,
+	          &error );
+
+	EWF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	EWF_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
 
 	/* Test error cases
 	 */
@@ -596,7 +636,7 @@ int ewf_test_ltree_section_read_file_io_pool(
 	 "error",
 	 error );
 
-	/* Test regular cases
+	/* Test regular cases: format version 2 and format version 1
 	 */
 	read_count = libewf_ltree_section_read_file_io_pool(
 	              section_descriptor,
@@ -637,6 +677,42 @@ int ewf_test_ltree_section_read_file_io_pool(
 	 "error",
 	 error );
 
+	/* Format version 1: start_offset = -76 so data_offset = 0
+	 */
+	section_descriptor->start_offset = -76;
+	section_descriptor->data_size    = 5748;
+
+	read_count = libewf_ltree_section_read_file_io_pool(
+	              section_descriptor,
+	              io_handle,
+	              file_io_pool,
+	              0,
+	              1,
+	              &data_stream,
+	              &error );
+
+	EWF_TEST_ASSERT_EQUAL_SSIZE(
+	 "read_count",
+	 read_count,
+	 (ssize_t) 48 );
+
+	EWF_TEST_ASSERT_IS_NOT_NULL(
+	 "data_stream",
+	 data_stream );
+
+	EWF_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libfdata_stream_free(
+	          &data_stream,
+	          &error );
+
+	EWF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
 	/* Test error cases
 	 */
 	read_count = libewf_ltree_section_read_file_io_pool(
@@ -660,12 +736,12 @@ int ewf_test_ltree_section_read_file_io_pool(
 	libcerror_error_free(
 	 &error );
 
-	/* Test libewf_ltree_section_read_file_io_pool failing in libewf_section_read_data
+	/* Test encrypted section descriptor
 	 */
-	section_descriptor->data_size = 0;
+	section_descriptor->data_flags = LIBEWF_SECTION_DATA_FLAGS_IS_ENCRYPTED;
 
 	read_count = libewf_ltree_section_read_file_io_pool(
-	              NULL,
+	              section_descriptor,
 	              io_handle,
 	              file_io_pool,
 	              0,
@@ -673,7 +749,7 @@ int ewf_test_ltree_section_read_file_io_pool(
 	              &data_stream,
 	              &error );
 
-	section_descriptor->data_size = 5748;
+	section_descriptor->data_flags = 0;
 
 	EWF_TEST_ASSERT_EQUAL_SSIZE(
 	 "read_count",
@@ -686,6 +762,200 @@ int ewf_test_ltree_section_read_file_io_pool(
 
 	libcerror_error_free(
 	 &error );
+
+	/* Test unsupported format version
+	 */
+	read_count = libewf_ltree_section_read_file_io_pool(
+	              section_descriptor,
+	              io_handle,
+	              file_io_pool,
+	              0,
+	              99,
+	              &data_stream,
+	              &error );
+
+	EWF_TEST_ASSERT_EQUAL_SSIZE(
+	 "read_count",
+	 read_count,
+	 (ssize_t) -1 );
+
+	EWF_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	/* Test NULL data_stream
+	 */
+	read_count = libewf_ltree_section_read_file_io_pool(
+	              section_descriptor,
+	              io_handle,
+	              file_io_pool,
+	              0,
+	              2,
+	              NULL,
+	              &error );
+
+	EWF_TEST_ASSERT_EQUAL_SSIZE(
+	 "read_count",
+	 read_count,
+	 (ssize_t) -1 );
+
+	EWF_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	/* Test format version 1 with data_size < sizeof( ewf_ltree_header_t )
+	 */
+	section_descriptor->start_offset = -76;
+	section_descriptor->data_size    = 16;
+
+	read_count = libewf_ltree_section_read_file_io_pool(
+	              section_descriptor,
+	              io_handle,
+	              file_io_pool,
+	              0,
+	              1,
+	              &data_stream,
+	              &error );
+
+	EWF_TEST_ASSERT_EQUAL_SSIZE(
+	 "read_count",
+	 read_count,
+	 (ssize_t) -1 );
+
+	EWF_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	/* Test format version 1 with single_files_data_size > data_size
+	 */
+	section_descriptor->start_offset = -76;
+	section_descriptor->data_size    = 100;
+
+	read_count = libewf_ltree_section_read_file_io_pool(
+	              section_descriptor,
+	              io_handle,
+	              file_io_pool,
+	              0,
+	              1,
+	              &data_stream,
+	              &error );
+
+	EWF_TEST_ASSERT_EQUAL_SSIZE(
+	 "read_count",
+	 read_count,
+	 (ssize_t) -1 );
+
+	EWF_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	/* Test format version 1 with offset past EOF (read fails)
+	 */
+	section_descriptor->start_offset = 6000;
+	section_descriptor->data_size    = 5748;
+
+	read_count = libewf_ltree_section_read_file_io_pool(
+	              section_descriptor,
+	              io_handle,
+	              file_io_pool,
+	              0,
+	              1,
+	              &data_stream,
+	              &error );
+
+	EWF_TEST_ASSERT_EQUAL_SSIZE(
+	 "read_count",
+	 read_count,
+	 (ssize_t) -1 );
+
+	EWF_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	/* Test format version 1 with bad header checksum (offset at body bytes)
+	 */
+	section_descriptor->start_offset = 48 - 76;
+	section_descriptor->data_size    = 5700;
+
+	read_count = libewf_ltree_section_read_file_io_pool(
+	              section_descriptor,
+	              io_handle,
+	              file_io_pool,
+	              0,
+	              1,
+	              &data_stream,
+	              &error );
+
+	EWF_TEST_ASSERT_EQUAL_SSIZE(
+	 "read_count",
+	 read_count,
+	 (ssize_t) -1 );
+
+	EWF_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+#if defined( HAVE_EWF_TEST_MEMORY )
+	/* Test failing in libewf_data_stream_initialize_from_section
+	 */
+	section_descriptor->start_offset = 0;
+	section_descriptor->data_size    = 5748;
+
+	ewf_test_malloc_attempts_before_fail = 0;
+
+	read_count = libewf_ltree_section_read_file_io_pool(
+	              section_descriptor,
+	              io_handle,
+	              file_io_pool,
+	              0,
+	              2,
+	              &data_stream,
+	              &error );
+
+	if( ewf_test_malloc_attempts_before_fail != -1 )
+	{
+		ewf_test_malloc_attempts_before_fail = -1;
+
+		if( data_stream != NULL )
+		{
+			libfdata_stream_free(
+			 &data_stream,
+			 NULL );
+		}
+	}
+	else
+	{
+		EWF_TEST_ASSERT_EQUAL_SSIZE(
+		 "read_count",
+		 read_count,
+		 (ssize_t) -1 );
+
+		EWF_TEST_ASSERT_IS_NOT_NULL(
+		 "error",
+		 error );
+
+		libcerror_error_free(
+		 &error );
+	}
+#endif /* defined( HAVE_EWF_TEST_MEMORY ) */
 
 	/* Clean up file IO pool
 	 */
@@ -947,7 +1217,335 @@ int ewf_test_ltree_section_write_file_io_pool(
 	libcerror_error_free(
 	 &error );
 
-/* TODO add test coverage */
+	/* Test unsupported format version
+	 */
+	write_count = libewf_ltree_section_write_file_io_pool(
+	               section_descriptor,
+	               io_handle,
+	               file_io_pool,
+	               0,
+	               99,
+	               0,
+	               single_files_section_data,
+	               386,
+	               &( single_files_section_data[ 48 ] ),
+	               256,
+	               &error );
+
+	EWF_TEST_ASSERT_EQUAL_SSIZE(
+	 "write_count",
+	 write_count,
+	 (ssize_t) -1 );
+
+	EWF_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	/* Test NULL section_data
+	 */
+	write_count = libewf_ltree_section_write_file_io_pool(
+	               section_descriptor,
+	               io_handle,
+	               file_io_pool,
+	               0,
+	               1,
+	               0,
+	               NULL,
+	               386,
+	               &( single_files_section_data[ 48 ] ),
+	               256,
+	               &error );
+
+	EWF_TEST_ASSERT_EQUAL_SSIZE(
+	 "write_count",
+	 write_count,
+	 (ssize_t) -1 );
+
+	EWF_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	/* Test section_data_size > SSIZE_MAX
+	 */
+	write_count = libewf_ltree_section_write_file_io_pool(
+	               section_descriptor,
+	               io_handle,
+	               file_io_pool,
+	               0,
+	               1,
+	               0,
+	               single_files_section_data,
+	               (size_t) SSIZE_MAX + 1,
+	               &( single_files_section_data[ 48 ] ),
+	               256,
+	               &error );
+
+	EWF_TEST_ASSERT_EQUAL_SSIZE(
+	 "write_count",
+	 write_count,
+	 (ssize_t) -1 );
+
+	EWF_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	/* Test NULL single_files_data
+	 */
+	write_count = libewf_ltree_section_write_file_io_pool(
+	               section_descriptor,
+	               io_handle,
+	               file_io_pool,
+	               0,
+	               1,
+	               0,
+	               single_files_section_data,
+	               386,
+	               NULL,
+	               256,
+	               &error );
+
+	EWF_TEST_ASSERT_EQUAL_SSIZE(
+	 "write_count",
+	 write_count,
+	 (ssize_t) -1 );
+
+	EWF_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	/* Test required_section_data_size > section_data_size
+	 */
+	write_count = libewf_ltree_section_write_file_io_pool(
+	               section_descriptor,
+	               io_handle,
+	               file_io_pool,
+	               0,
+	               1,
+	               0,
+	               single_files_section_data,
+	               64,
+	               &( single_files_section_data[ 48 ] ),
+	               256,
+	               &error );
+
+	EWF_TEST_ASSERT_EQUAL_SSIZE(
+	 "write_count",
+	 write_count,
+	 (ssize_t) -1 );
+
+	EWF_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	/* Test format_version == 1 with misaligned single_files_data pointer
+	 */
+	write_count = libewf_ltree_section_write_file_io_pool(
+	               section_descriptor,
+	               io_handle,
+	               file_io_pool,
+	               0,
+	               1,
+	               0,
+	               single_files_section_data,
+	               386,
+	               single_files_section_data,
+	               256,
+	               &error );
+
+	EWF_TEST_ASSERT_EQUAL_SSIZE(
+	 "write_count",
+	 write_count,
+	 (ssize_t) -1 );
+
+	EWF_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	/* Test section_offset < 0 (libewf_section_descriptor_set failure)
+	 */
+	write_count = libewf_ltree_section_write_file_io_pool(
+	               section_descriptor,
+	               io_handle,
+	               file_io_pool,
+	               0,
+	               1,
+	               -1,
+	               single_files_section_data,
+	               386,
+	               &( single_files_section_data[ 48 ] ),
+	               256,
+	               &error );
+
+	EWF_TEST_ASSERT_EQUAL_SSIZE(
+	 "write_count",
+	 write_count,
+	 (ssize_t) -1 );
+
+	EWF_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	/* Test write failure with invalid file_io_pool for format version 1 and 2
+	 */
+	write_count = libewf_ltree_section_write_file_io_pool(
+	               section_descriptor,
+	               io_handle,
+	               NULL,
+	               0,
+	               1,
+	               0,
+	               single_files_section_data,
+	               386,
+	               &( single_files_section_data[ 48 ] ),
+	               256,
+	               &error );
+
+	EWF_TEST_ASSERT_EQUAL_SSIZE(
+	 "write_count",
+	 write_count,
+	 (ssize_t) -1 );
+
+	EWF_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	write_count = libewf_ltree_section_write_file_io_pool(
+	               section_descriptor,
+	               io_handle,
+	               NULL,
+	               0,
+	               2,
+	               0,
+	               single_files_section_data,
+	               386,
+	               &( single_files_section_data[ 48 ] ),
+	               256,
+	               &error );
+
+	EWF_TEST_ASSERT_EQUAL_SSIZE(
+	 "write_count",
+	 write_count,
+	 (ssize_t) -1 );
+
+	EWF_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	/* Test format version 2 write failing on trailing section descriptor (not enough room in 512-byte buffer)
+	 */
+	offset = libbfio_pool_seek_offset(
+	          file_io_pool,
+	          0,
+	          250,
+	          SEEK_SET,
+	          &error );
+
+	EWF_TEST_ASSERT_EQUAL_INT64(
+	 "offset",
+	 offset,
+	 (int64_t) 250 );
+
+	write_count = libewf_ltree_section_write_file_io_pool(
+	               section_descriptor,
+	               io_handle,
+	               file_io_pool,
+	               0,
+	               2,
+	               250,
+	               single_files_section_data,
+	               386,
+	               &( single_files_section_data[ 48 ] ),
+	               256,
+	               &error );
+
+	EWF_TEST_ASSERT_EQUAL_SSIZE(
+	 "write_count",
+	 write_count,
+	 (ssize_t) -1 );
+
+	EWF_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+#if defined( HAVE_EWF_TEST_MEMORY )
+	/* Test format version 1 failing in memory_set on ltree header
+	 */
+	offset = libbfio_pool_seek_offset(
+	          file_io_pool,
+	          0,
+	          0,
+	          SEEK_SET,
+	          &error );
+
+	EWF_TEST_ASSERT_EQUAL_INT64(
+	 "offset",
+	 offset,
+	 (int64_t) 0 );
+
+	ewf_test_memset_attempts_before_fail = 1;
+
+	write_count = libewf_ltree_section_write_file_io_pool(
+	               section_descriptor,
+	               io_handle,
+	               file_io_pool,
+	               0,
+	               1,
+	               0,
+	               single_files_section_data,
+	               386,
+	               &( single_files_section_data[ 48 ] ),
+	               256,
+	               &error );
+
+	if( ewf_test_memset_attempts_before_fail != -1 )
+	{
+		ewf_test_memset_attempts_before_fail = -1;
+	}
+	else
+	{
+		EWF_TEST_ASSERT_EQUAL_SSIZE(
+		 "write_count",
+		 write_count,
+		 (ssize_t) -1 );
+
+		EWF_TEST_ASSERT_IS_NOT_NULL(
+		 "error",
+		 error );
+
+		libcerror_error_free(
+		 &error );
+	}
+#endif /* defined( HAVE_EWF_TEST_MEMORY ) */
 
 	/* Clean up file IO pool
 	 */
@@ -1069,6 +1667,6 @@ int main(
 on_error:
 	return( EXIT_FAILURE );
 
-#endif /* defined( __GNUC__ ) && !defined( LIBEWF_DLL_IMPORT ) */
+#endif
 }
 

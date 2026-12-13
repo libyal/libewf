@@ -233,7 +233,8 @@ int ewf_test_tools_bodyfile_path_string_copy_from_file_entry_path(
 
 	path = NULL;
 
-/* TODO add test for escaping | */
+/* TODO add test for escaping |
+ */
 
 	/* Test error cases
 	 */

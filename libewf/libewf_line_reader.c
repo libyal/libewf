@@ -379,13 +379,13 @@ int libewf_line_reader_read_data(
 			}
 #endif
 			read_count = libfdata_stream_read_buffer_at_offset(
-				      line_reader->data_stream,
-				      (intptr_t *) line_reader->file_io_pool,
-				      &( line_reader->buffer[ line_reader->buffer_offset ] ),
-				      read_size,
-				      line_reader->stream_offset,
-				      0,
-				      error );
+			              line_reader->data_stream,
+			              (intptr_t *) line_reader->file_io_pool,
+			              &( line_reader->buffer[ line_reader->buffer_offset ] ),
+			              read_size,
+			              line_reader->stream_offset,
+			              0,
+			              error );
 
 			if( read_count != (ssize_t) read_size )
 			{

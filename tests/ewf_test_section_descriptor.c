@@ -933,7 +933,8 @@ int ewf_test_section_descriptor_read_file_io_pool(
 	 "error",
 	 error );
 
-/* TODO test with libewf_section_read_data failing */
+/* TODO test with libewf_section_read_data failing
+ */
 
 	/* Initialize file IO pool
 	 */
@@ -1491,7 +1492,8 @@ int main(
 	 "libewf_section_descriptor_clone",
 	 ewf_test_section_descriptor_clone );
 
-/* TODO add tests for libewf_section_descriptor_set */
+/* TODO add tests for libewf_section_descriptor_set
+ */
 
 	EWF_TEST_RUN(
 	 "libewf_section_descriptor_read_data",
@@ -1509,7 +1511,8 @@ int main(
 	 "libewf_section_descriptor_write_file_io_pool",
 	 ewf_test_section_descriptor_write_file_io_pool );
 
-/* TODO add tests for libewf_section_descriptor_get_data_offset */
+/* TODO add tests for libewf_section_descriptor_get_data_offset
+ */
 
 #endif /* defined( __GNUC__ ) && !defined( LIBEWF_DLL_IMPORT ) */
 
@@ -1520,6 +1523,6 @@ int main(
 on_error:
 	return( EXIT_FAILURE );
 
-#endif /* defined( __GNUC__ ) && !defined( LIBEWF_DLL_IMPORT ) */
+#endif
 }
 

@@ -223,14 +223,17 @@ int libewf_device_information_generate_utf8_string(
 
 		safe_utf8_string_size += number_of_sectors_string_length;
 	}
-/* TODO: hs, dc */
+/* TODO: hs, dc
+ */
 
-	/* Reserve space for the media (or drive) type */
+	/* Reserve space for the media (or drive) type
+	 */
 	safe_utf8_string_size += 1;
 
 	safe_utf8_string_size += process_identifier_string_length;
 
-/* TODO: rs, ls */
+/* TODO: rs, ls
+ */
 
 	if( libfvalue_string_size_from_integer(
 	     &bytes_per_sector_string_length,
@@ -460,13 +463,16 @@ int libewf_device_information_generate_utf8_string(
 	}
 	safe_utf8_string[ utf8_string_index++ ] = (uint8_t) '\t';
 
-/* TODO: set hs */
+/* TODO: set hs
+ */
 	safe_utf8_string[ utf8_string_index++ ] = (uint8_t) '\t';
 
-/* TODO: set dc */
+/* TODO: set dc
+ */
 	safe_utf8_string[ utf8_string_index++ ] = (uint8_t) '\t';
 
-/* TODO add support for media types: RAM disk, PALM */
+/* TODO add support for media types: RAM disk, PALM
+ */
 	switch( media_values->media_type )
 	{
 		case LIBEWF_MEDIA_TYPE_REMOVABLE:
@@ -524,10 +530,12 @@ int libewf_device_information_generate_utf8_string(
 	}
 	safe_utf8_string[ utf8_string_index++ ] = (uint8_t) '\t';
 
-/* TODO: rs */
+/* TODO: rs
+ */
 	safe_utf8_string[ utf8_string_index++ ] = (uint8_t) '\t';
 
-/* TODO: ls */
+/* TODO: ls
+ */
 	safe_utf8_string[ utf8_string_index++ ] = (uint8_t) '\t';
 
 	if( bytes_per_sector_string_length > 0 )
@@ -656,7 +664,7 @@ int libewf_device_information_generate(
 	if( libcnotify_verbose != 0 )
 	{
 		libcnotify_printf(
-	 	"%s: device information string:\n%s",
+		 "%s: device information string:\n%s",
 		 function,
 		 utf8_string );
 	}
@@ -1050,7 +1058,7 @@ int libewf_device_information_parse_utf8_string(
 			if( libcnotify_verbose != 0 )
 			{
 				libcnotify_printf(
-			 	"%s: mismatch in number of types and values.\n",
+				 "%s: mismatch in number of types and values.\n",
 				 function );
 			}
 		}
@@ -1163,7 +1171,7 @@ int libewf_device_information_parse_utf8_string(
 	if( libcnotify_verbose != 0 )
 	{
 		libcnotify_printf(
-	 	"\n" );
+		 "\n" );
 	}
 #endif
 	return( 1 );
@@ -1340,7 +1348,8 @@ int libewf_device_information_parse_utf8_string_value(
 
 				return( -1 );
 			}
-/* TODO number of DCO protected sectors */
+/* TODO number of DCO protected sectors
+ */
 		}
 		else if( ( type_string[ 0 ] == (uint8_t) 'd' )
 		      && ( type_string[ 1 ] == (uint8_t) 't' ) )
@@ -1386,7 +1395,7 @@ int libewf_device_information_parse_utf8_string_value(
 						if( libcnotify_verbose != 0 )
 						{
 							libcnotify_printf(
-							"%s: unsupported drive type.\n",
+							 "%s: unsupported drive type.\n",
 							 function );
 						}
 						break;
@@ -1397,7 +1406,7 @@ int libewf_device_information_parse_utf8_string_value(
 			else if( libcnotify_verbose != 0 )
 			{
 				libcnotify_printf(
-				"%s: unsupported drive type.\n",
+				 "%s: unsupported drive type.\n",
 				 function );
 			}
 #endif
@@ -1422,7 +1431,8 @@ int libewf_device_information_parse_utf8_string_value(
 
 				return( -1 );
 			}
-/* TODO number of HPA protected sectors */
+/* TODO number of HPA protected sectors
+ */
 		}
 		else if( ( type_string[ 0 ] == (uint8_t) 'l' )
 		      && ( type_string[ 1 ] == (uint8_t) 'b' ) )
@@ -1433,7 +1443,8 @@ int libewf_device_information_parse_utf8_string_value(
 		else if( ( type_string[ 0 ] == (uint8_t) 'l' )
 		      && ( type_string[ 1 ] == (uint8_t) 's' ) )
 		{
-/* TODO number of sectors of SMART logs */
+/* TODO number of sectors of SMART logs
+ */
 		}
 		else if( ( type_string[ 0 ] == (uint8_t) 'm' )
 		      && ( type_string[ 1 ] == (uint8_t) 'd' ) )
@@ -1453,7 +1464,7 @@ int libewf_device_information_parse_utf8_string_value(
 			else if( libcnotify_verbose != 0 )
 			{
 				libcnotify_printf(
-				"%s: unsupported is physical.\n",
+				 "%s: unsupported is physical.\n",
 				 function );
 			}
 #endif
@@ -1461,7 +1472,8 @@ int libewf_device_information_parse_utf8_string_value(
 		else if( ( type_string[ 0 ] == (uint8_t) 'r' )
 		      && ( type_string[ 1 ] == (uint8_t) 's' ) )
 		{
-/* TODO number of sectors of PALM RAM device */
+/* TODO number of sectors of PALM RAM device
+ */
 		}
 		else if( ( type_string[ 0 ] == (uint8_t) 's' )
 		      && ( type_string[ 1 ] == (uint8_t) 'n' ) )
@@ -1604,7 +1616,7 @@ int libewf_device_information_parse(
 	if( libcnotify_verbose != 0 )
 	{
 		libcnotify_printf(
-	 	"%s: device information string:\n%s",
+		 "%s: device information string:\n%s",
 		 function,
 		 utf8_string );
 	}

@@ -1344,7 +1344,8 @@ int ewf_test_chunk_table_get_segment_file_chunk_group_by_offset(
 
 	/* Test regular cases
 	 */
-/* TODO implement */
+/* TODO implement
+ */
 
 	/* Test error cases
 	 */
@@ -1495,7 +1496,8 @@ int ewf_test_chunk_table_get_chunk_data_by_offset(
 
 	/* Test regular cases
 	 */
-/* TODO implement */
+/* TODO implement
+ */
 
 	/* Test error cases
 	 */
@@ -1641,6 +1643,6 @@ int main(
 on_error:
 	return( EXIT_FAILURE );
 
-#endif /* defined( __GNUC__ ) && !defined( LIBEWF_DLL_IMPORT ) */
+#endif
 }
 

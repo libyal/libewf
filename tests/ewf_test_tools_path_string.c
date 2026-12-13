@@ -543,7 +543,8 @@ int ewf_test_tools_path_string_copy_to_file_entry_path(
 
 	file_entry_path = NULL;
 
-/* TODO improve test coverage */
+/* TODO improve test coverage
+ */
 
 	/* Test error cases
 	 */

@@ -21,6 +21,7 @@
 
 #include <common.h>
 #include <file_stream.h>
+#include <memory.h>
 #include <types.h>
 
 #if defined( HAVE_STDLIB_H ) || defined( WINAPI )
@@ -36,6 +37,8 @@
 
 #include "../libewf/libewf_chunk_data.h"
 #include "../libewf/libewf_data_chunk.h"
+#include "../libewf/libewf_definitions.h"
+#include "../libewf/libewf_write_io_handle.h"
 
 #if defined( __GNUC__ ) && !defined( LIBEWF_DLL_IMPORT )
 
@@ -405,7 +408,69 @@ int ewf_test_internal_data_chunk_set_chunk_data(
 
 	/* Test regular cases
 	 */
-/* TODO implement */
+	result = libewf_chunk_data_initialize(
+	          &chunk_data,
+	          512,
+	          0,
+	          &error );
+
+	EWF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	EWF_TEST_ASSERT_IS_NOT_NULL(
+	 "chunk_data",
+	 chunk_data );
+
+	EWF_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libewf_internal_data_chunk_set_chunk_data(
+	          (libewf_internal_data_chunk_t *) data_chunk,
+	          chunk_data,
+	          &error );
+
+	EWF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	EWF_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	chunk_data = NULL;
+
+	/* Replace existing chunk data
+	 */
+	result = libewf_chunk_data_initialize(
+	          &chunk_data,
+	          512,
+	          0,
+	          &error );
+
+	EWF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = libewf_internal_data_chunk_set_chunk_data(
+	          (libewf_internal_data_chunk_t *) data_chunk,
+	          chunk_data,
+	          &error );
+
+	EWF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	EWF_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	chunk_data = NULL;
 
 	/* Test error cases
 	 */
@@ -504,21 +569,199 @@ on_error:
 
 #endif /* defined( __GNUC__ ) && !defined( LIBEWF_DLL_IMPORT ) */
 
+/* Tests the libewf_data_chunk_is_corrupted function
+ * Returns 1 if successful or 0 if not
+ */
+int ewf_test_data_chunk_is_corrupted(
+     void )
+{
+	libcerror_error_t *error        = NULL;
+	libewf_chunk_data_t *chunk_data = NULL;
+	libewf_data_chunk_t *data_chunk = NULL;
+	libewf_io_handle_t *io_handle   = NULL;
+	int result                      = 0;
+
+	/* Test error cases
+	 */
+	result = libewf_data_chunk_is_corrupted(
+	          NULL,
+	          &error );
+
+	EWF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	EWF_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+#if defined( __GNUC__ ) && !defined( LIBEWF_DLL_IMPORT )
+
+	/* Initialize test
+	 */
+	result = libewf_io_handle_initialize(
+	          &io_handle,
+	          &error );
+
+	EWF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = libewf_data_chunk_initialize(
+	          &data_chunk,
+	          io_handle,
+	          NULL,
+	          &error );
+
+	EWF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	/* Test missing chunk data
+	 */
+	result = libewf_data_chunk_is_corrupted(
+	          data_chunk,
+	          &error );
+
+	EWF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	EWF_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libewf_chunk_data_initialize(
+	          &chunk_data,
+	          512,
+	          0,
+	          &error );
+
+	EWF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = libewf_internal_data_chunk_set_chunk_data(
+	          (libewf_internal_data_chunk_t *) data_chunk,
+	          chunk_data,
+	          &error );
+
+	EWF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	/* Test non-corrupted chunk data
+	 */
+	result = libewf_data_chunk_is_corrupted(
+	          data_chunk,
+	          &error );
+
+	EWF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 0 );
+
+	EWF_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	/* Test corrupted chunk data
+	 */
+	chunk_data->range_flags |= LIBEWF_RANGE_FLAG_IS_CORRUPTED;
+
+	result = libewf_data_chunk_is_corrupted(
+	          data_chunk,
+	          &error );
+
+	EWF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	EWF_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	/* Clean up
+	 */
+	result = libewf_data_chunk_free(
+	          &data_chunk,
+	          &error );
+
+	EWF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = libewf_io_handle_free(
+	          &io_handle,
+	          &error );
+
+	EWF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+#endif /* defined( __GNUC__ ) && !defined( LIBEWF_DLL_IMPORT ) */
+
+	return( 1 );
+
+on_error:
+	if( error != NULL )
+	{
+		libcerror_error_free(
+		 &error );
+	}
+	if( data_chunk != NULL )
+	{
+		libewf_data_chunk_free(
+		 &data_chunk,
+		 NULL );
+	}
+#if defined( __GNUC__ ) && !defined( LIBEWF_DLL_IMPORT )
+	if( io_handle != NULL )
+	{
+		libewf_io_handle_free(
+		 &io_handle,
+		 NULL );
+	}
+#endif
+	return( 0 );
+}
+
 /* Tests the libewf_data_chunk_read_buffer function
  * Returns 1 if successful or 0 if not
  */
 int ewf_test_data_chunk_read_buffer(
      void )
 {
-	libcerror_error_t *error = NULL;
-	ssize_t read_count       = 0;
+	uint8_t buffer[ 512 ];
+
+	libcerror_error_t *error        = NULL;
+	libewf_chunk_data_t *chunk_data = NULL;
+	libewf_data_chunk_t *data_chunk = NULL;
+	libewf_io_handle_t *io_handle   = NULL;
+	ssize_t read_count              = 0;
+	int result                      = 0;
 
 	/* Test error cases
 	 */
 	read_count = libewf_data_chunk_read_buffer(
 	              NULL,
-	              NULL,
-	              0,
+	              buffer,
+	              512,
 	              &error );
 
 	EWF_TEST_ASSERT_EQUAL_SSIZE(
@@ -533,6 +776,186 @@ int ewf_test_data_chunk_read_buffer(
 	libcerror_error_free(
 	 &error );
 
+#if defined( __GNUC__ ) && !defined( LIBEWF_DLL_IMPORT )
+
+	/* Initialize test
+	 */
+	result = libewf_io_handle_initialize(
+	          &io_handle,
+	          &error );
+
+	EWF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	io_handle->chunk_size = 512;
+
+	result = libewf_data_chunk_initialize(
+	          &data_chunk,
+	          io_handle,
+	          NULL,
+	          &error );
+
+	EWF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	/* Test missing chunk data
+	 */
+	read_count = libewf_data_chunk_read_buffer(
+	              data_chunk,
+	              buffer,
+	              512,
+	              &error );
+
+	EWF_TEST_ASSERT_EQUAL_SSIZE(
+	 "read_count",
+	 read_count,
+	 (ssize_t) -1 );
+
+	EWF_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	/* Test unpacked chunk data read
+	 */
+	result = libewf_chunk_data_initialize(
+	          &chunk_data,
+	          512,
+	          0,
+	          &error );
+
+	EWF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	if( memory_set(
+	     chunk_data->data,
+	     0x42,
+	     512 ) == NULL )
+	{
+		goto on_error;
+	}
+
+	chunk_data->data_size = 512;
+
+	result = libewf_internal_data_chunk_set_chunk_data(
+	          (libewf_internal_data_chunk_t *) data_chunk,
+	          chunk_data,
+	          &error );
+
+	EWF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	read_count = libewf_data_chunk_read_buffer(
+	              data_chunk,
+	              buffer,
+	              512,
+	              &error );
+
+	EWF_TEST_ASSERT_EQUAL_SSIZE(
+	 "read_count",
+	 read_count,
+	 (ssize_t) 512 );
+
+	EWF_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	/* Test packed chunk data unpack + read (uncompressed without checksum)
+	 */
+	chunk_data->range_flags = LIBEWF_RANGE_FLAG_IS_PACKED;
+
+	read_count = libewf_data_chunk_read_buffer(
+	              data_chunk,
+	              buffer,
+	              512,
+	              &error );
+
+	EWF_TEST_ASSERT_EQUAL_SSIZE(
+	 "read_count",
+	 read_count,
+	 (ssize_t) 512 );
+
+	EWF_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	/* Test read error with NULL buffer
+	 */
+	read_count = libewf_data_chunk_read_buffer(
+	              data_chunk,
+	              NULL,
+	              512,
+	              &error );
+
+	EWF_TEST_ASSERT_EQUAL_SSIZE(
+	 "read_count",
+	 read_count,
+	 (ssize_t) -1 );
+
+	EWF_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	/* Test unpack error with NULL io_handle
+	 */
+	chunk_data->range_flags                                    = LIBEWF_RANGE_FLAG_IS_PACKED | LIBEWF_RANGE_FLAG_IS_COMPRESSED;
+	( (libewf_internal_data_chunk_t *) data_chunk )->io_handle = NULL;
+
+	read_count = libewf_data_chunk_read_buffer(
+	              data_chunk,
+	              buffer,
+	              512,
+	              &error );
+
+	( (libewf_internal_data_chunk_t *) data_chunk )->io_handle = io_handle;
+
+	EWF_TEST_ASSERT_EQUAL_SSIZE(
+	 "read_count",
+	 read_count,
+	 (ssize_t) -1 );
+
+	EWF_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	/* Clean up
+	 */
+	result = libewf_data_chunk_free(
+	          &data_chunk,
+	          &error );
+
+	EWF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = libewf_io_handle_free(
+	          &io_handle,
+	          &error );
+
+	EWF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+#endif /* defined( __GNUC__ ) && !defined( LIBEWF_DLL_IMPORT ) */
+
 	return( 1 );
 
 on_error:
@@ -541,6 +964,20 @@ on_error:
 		libcerror_error_free(
 		 &error );
 	}
+	if( data_chunk != NULL )
+	{
+		libewf_data_chunk_free(
+		 &data_chunk,
+		 NULL );
+	}
+#if defined( __GNUC__ ) && !defined( LIBEWF_DLL_IMPORT )
+	if( io_handle != NULL )
+	{
+		libewf_io_handle_free(
+		 &io_handle,
+		 NULL );
+	}
+#endif
 	return( 0 );
 }
 
@@ -550,15 +987,29 @@ on_error:
 int ewf_test_data_chunk_write_buffer(
      void )
 {
-	libcerror_error_t *error = NULL;
-	ssize_t write_count      = 0;
+	uint8_t buffer[ 512 ];
+
+	libcerror_error_t *error                  = NULL;
+	libewf_data_chunk_t *data_chunk           = NULL;
+	libewf_io_handle_t *io_handle             = NULL;
+	libewf_write_io_handle_t *write_io_handle = NULL;
+	ssize_t write_count                       = 0;
+	int result                                = 0;
+
+	if( memory_set(
+	     buffer,
+	     0x41,
+	     512 ) == NULL )
+	{
+		goto on_error;
+	}
 
 	/* Test error cases
 	 */
 	write_count = libewf_data_chunk_write_buffer(
 	               NULL,
-	               NULL,
-	               0,
+	               buffer,
+	               512,
 	               &error );
 
 	EWF_TEST_ASSERT_EQUAL_SSIZE(
@@ -573,6 +1024,245 @@ int ewf_test_data_chunk_write_buffer(
 	libcerror_error_free(
 	 &error );
 
+#if defined( __GNUC__ ) && !defined( LIBEWF_DLL_IMPORT )
+
+	result = libewf_io_handle_initialize(
+	          &io_handle,
+	          &error );
+
+	EWF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	io_handle->chunk_size        = 512;
+	io_handle->format            = LIBEWF_FORMAT_ENCASE6;
+#if ( defined( HAVE_ZLIB ) && defined( HAVE_ZLIB_COMPRESS2 ) ) || defined( ZLIB_DLL )
+	io_handle->compression_level = LIBEWF_COMPRESSION_LEVEL_FAST;
+#else
+	io_handle->compression_level = LIBEWF_COMPRESSION_LEVEL_NONE;
+#endif
+
+	result = libewf_write_io_handle_initialize(
+	          &write_io_handle,
+	          io_handle,
+	          &error );
+
+	EWF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	/* Test missing write_io_handle
+	 */
+	result = libewf_data_chunk_initialize(
+	          &data_chunk,
+	          io_handle,
+	          NULL,
+	          &error );
+
+	EWF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	write_count = libewf_data_chunk_write_buffer(
+	               data_chunk,
+	               buffer,
+	               512,
+	               &error );
+
+	EWF_TEST_ASSERT_EQUAL_SSIZE(
+	 "write_count",
+	 write_count,
+	 (ssize_t) -1 );
+
+	EWF_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	/* Test missing io_handle
+	 */
+	( (libewf_internal_data_chunk_t *) data_chunk )->io_handle = NULL;
+
+	write_count = libewf_data_chunk_write_buffer(
+	               data_chunk,
+	               buffer,
+	               512,
+	               &error );
+
+	( (libewf_internal_data_chunk_t *) data_chunk )->io_handle = io_handle;
+
+	EWF_TEST_ASSERT_EQUAL_SSIZE(
+	 "write_count",
+	 write_count,
+	 (ssize_t) -1 );
+
+	EWF_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libewf_data_chunk_free(
+	          &data_chunk,
+	          &error );
+
+	EWF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	/* Test regular write and overwrite existing chunk data
+	 */
+	result = libewf_data_chunk_initialize(
+	          &data_chunk,
+	          io_handle,
+	          write_io_handle,
+	          &error );
+
+	EWF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	write_count = libewf_data_chunk_write_buffer(
+	               data_chunk,
+	               buffer,
+	               512,
+	               &error );
+
+	EWF_TEST_ASSERT_EQUAL_SSIZE(
+	 "write_count",
+	 write_count,
+	 (ssize_t) 512 );
+
+	EWF_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	write_count = libewf_data_chunk_write_buffer(
+	               data_chunk,
+	               buffer,
+	               512,
+	               &error );
+
+	EWF_TEST_ASSERT_EQUAL_SSIZE(
+	 "write_count",
+	 write_count,
+	 (ssize_t) 512 );
+
+	EWF_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	/* Test write error with NULL buffer
+	 */
+	write_count = libewf_data_chunk_write_buffer(
+	               data_chunk,
+	               NULL,
+	               512,
+	               &error );
+
+	EWF_TEST_ASSERT_EQUAL_SSIZE(
+	 "write_count",
+	 write_count,
+	 (ssize_t) -1 );
+
+	EWF_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	/* Test chunk_data_initialize failure with chunk_size == 0
+	 */
+	io_handle->chunk_size = 0;
+
+	write_count = libewf_data_chunk_write_buffer(
+	               data_chunk,
+	               buffer,
+	               512,
+	               &error );
+
+	io_handle->chunk_size = 512;
+
+	EWF_TEST_ASSERT_EQUAL_SSIZE(
+	 "write_count",
+	 write_count,
+	 (ssize_t) -1 );
+
+	EWF_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	/* Test chunk_data_pack failure with invalid compression method
+	 */
+	io_handle->compression_level  = LIBEWF_COMPRESSION_LEVEL_FAST;
+	io_handle->compression_method = 0xffff;
+
+	write_count = libewf_data_chunk_write_buffer(
+	               data_chunk,
+	               buffer,
+	               512,
+	               &error );
+
+	io_handle->compression_method = LIBEWF_COMPRESSION_METHOD_DEFLATE;
+#if !defined( HAVE_ZLIB ) && !defined( ZLIB_DLL )
+	io_handle->compression_level  = LIBEWF_COMPRESSION_LEVEL_NONE;
+#endif
+
+	EWF_TEST_ASSERT_EQUAL_SSIZE(
+	 "write_count",
+	 write_count,
+	 (ssize_t) -1 );
+
+	EWF_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	/* Clean up
+	 */
+	result = libewf_data_chunk_free(
+	          &data_chunk,
+	          &error );
+
+	EWF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = libewf_write_io_handle_free(
+	          &write_io_handle,
+	          &error );
+
+	EWF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = libewf_io_handle_free(
+	          &io_handle,
+	          &error );
+
+	EWF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+#endif /* defined( __GNUC__ ) && !defined( LIBEWF_DLL_IMPORT ) */
+
 	return( 1 );
 
 on_error:
@@ -581,6 +1271,26 @@ on_error:
 		libcerror_error_free(
 		 &error );
 	}
+	if( data_chunk != NULL )
+	{
+		libewf_data_chunk_free(
+		 &data_chunk,
+		 NULL );
+	}
+#if defined( __GNUC__ ) && !defined( LIBEWF_DLL_IMPORT )
+	if( write_io_handle != NULL )
+	{
+		libewf_write_io_handle_free(
+		 &write_io_handle,
+		 NULL );
+	}
+	if( io_handle != NULL )
+	{
+		libewf_io_handle_free(
+		 &io_handle,
+		 NULL );
+	}
+#endif
 	return( 0 );
 }
 
@@ -618,6 +1328,10 @@ int main(
 	 ewf_test_internal_data_chunk_set_chunk_data );
 
 #endif /* defined( __GNUC__ ) && !defined( LIBEWF_DLL_IMPORT ) */
+
+	EWF_TEST_RUN(
+	 "libewf_data_chunk_is_corrupted",
+	 ewf_test_data_chunk_is_corrupted );
 
 	EWF_TEST_RUN(
 	 "libewf_data_chunk_read_buffer",

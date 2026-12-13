@@ -22,6 +22,8 @@
 #include <common.h>
 #include <byte_stream.h>
 #include <file_stream.h>
+#include <memory.h>
+#include <narrow_string.h>
 #include <types.h>
 
 #if defined( HAVE_STDLIB_H ) || defined( WINAPI )
@@ -38,6 +40,7 @@
 #include "../libewf/libewf_device_information.h"
 #include "../libewf/libewf_header_values.h"
 #include "../libewf/libewf_media_values.h"
+#include "../libewf/libewf_value_table.h"
 
 uint8_t ewf_test_device_information_data1[ 166 ] = {
 	0xff, 0xfe, 0x31, 0x00, 0x0a, 0x00, 0x6d, 0x00, 0x61, 0x00, 0x69, 0x00, 0x6e, 0x00, 0x0a, 0x00,
@@ -1152,7 +1155,8 @@ int ewf_test_device_information_parse_utf8_string_value(
 	 "error",
 	 error );
 
-/* TODO add test for "ls" */
+/* TODO add test for "ls"
+ */
 
 	result = libewf_device_information_parse_utf8_string_value(
 	          (uint8_t *) "md",
@@ -1192,7 +1196,8 @@ int ewf_test_device_information_parse_utf8_string_value(
 	 "error",
 	 error );
 
-/* TODO add test for "rs" */
+/* TODO add test for "rs"
+ */
 
 	result = libewf_device_information_parse_utf8_string_value(
 	          (uint8_t *) "sn",
@@ -1583,6 +1588,128 @@ on_error:
 	return( 0 );
 }
 
+/* Tests device_information edge cases (CRLF, all media types, populated values, malformed strings)
+ * Returns 1 if successful or 0 if not
+ */
+int ewf_test_device_information_edge_cases(
+     void )
+{
+	uint8_t media_types[ 6 ]         = {
+		LIBEWF_MEDIA_TYPE_REMOVABLE,
+		LIBEWF_MEDIA_TYPE_FIXED,
+		LIBEWF_MEDIA_TYPE_OPTICAL,
+		LIBEWF_MEDIA_TYPE_SINGLE_FILES,
+		LIBEWF_MEDIA_TYPE_MEMORY,
+		0xff };
+	const char *bad_dev_strings[ 4 ] = {
+		"1\n",
+		"1\nmain\nts\nabc\n\n",
+		"1\nmain\nbp\nabc\n\n",
+		"1\nmain\nsn\t\nx\ty\n\n" };
+	const char *crlf_dev             = "1\r\nmain\r\nsn\tmd\tlb\tts\ths\tdc\tdt\tpid\trs\tls\tbp\tph\r\nSN1\tModel1\tLabel1\t1000\t\t\tD\t\t1\t1\r\n\r\n";
+
+	libcerror_error_t *error            = NULL;
+	libewf_media_values_t *media_values = NULL;
+	libfvalue_table_t *header_values    = NULL;
+	uint8_t *utf8_string                = NULL;
+	size_t utf8_string_size             = 0;
+	int result                          = 0;
+	int test_index                      = 0;
+
+	result = libewf_media_values_initialize( &media_values, &error );
+	EWF_TEST_ASSERT_EQUAL_INT( "result", result, 1 );
+
+	result = libewf_header_values_initialize( &header_values, &error );
+	EWF_TEST_ASSERT_EQUAL_INT( "result", result, 1 );
+
+	result = libewf_value_table_copy_value_from_utf8_string(
+	          header_values, (uint8_t *) "serial_number", 13, (uint8_t *) "SN1", 3, &error );
+	EWF_TEST_ASSERT_EQUAL_INT( "result", result, 1 );
+
+	result = libewf_value_table_copy_value_from_utf8_string(
+	          header_values, (uint8_t *) "model", 5, (uint8_t *) "Model1", 6, &error );
+	EWF_TEST_ASSERT_EQUAL_INT( "result", result, 1 );
+
+	result = libewf_value_table_copy_value_from_utf8_string(
+	          header_values, (uint8_t *) "device_label", 12, (uint8_t *) "Label1", 6, &error );
+	EWF_TEST_ASSERT_EQUAL_INT( "result", result, 1 );
+
+	/* Generate across all media types with 2-byte CRLF newline
+	 */
+	for( test_index = 0;
+	     test_index < 6;
+	     test_index++ )
+	{
+		media_values->media_type = media_types[ test_index ];
+
+		result = libewf_device_information_generate_utf8_string(
+		          &utf8_string,
+		          &utf8_string_size,
+		          media_values,
+		          header_values,
+		          &error );
+		if( test_index < 5 )
+		{
+			EWF_TEST_ASSERT_EQUAL_INT( "result", result, 1 );
+			memory_free( utf8_string );
+			utf8_string = NULL;
+		}
+		else
+		{
+			EWF_TEST_ASSERT_EQUAL_INT( "result", result, -1 );
+			libcerror_error_free( &error );
+		}
+	}
+	/* Parse CRLF string with fewer values than types and rs/ls fields
+	 */
+	result = libewf_device_information_parse_utf8_string(
+	          (uint8_t *) crlf_dev,
+	          narrow_string_length( crlf_dev ) + 1,
+	          media_values,
+	          header_values,
+	          &error );
+	EWF_TEST_ASSERT_EQUAL_INT( "result", result, 1 );
+
+	/* Parse malformed strings
+	 */
+	for( test_index = 0;
+	     test_index < 4;
+	     test_index++ )
+	{
+		result = libewf_device_information_parse_utf8_string(
+		          (uint8_t *) bad_dev_strings[ test_index ],
+		          narrow_string_length( bad_dev_strings[ test_index ] ) + 1,
+		          media_values,
+		          header_values,
+		          &error );
+		EWF_TEST_ASSERT_EQUAL_INT( "result", result, -1 );
+		libcerror_error_free( &error );
+	}
+	libfvalue_table_free( &header_values, NULL );
+	libewf_media_values_free( &media_values, NULL );
+
+	return( 1 );
+
+on_error:
+	if( error != NULL )
+	{
+		libcerror_error_free( &error );
+	}
+	if( utf8_string != NULL )
+	{
+		memory_free( utf8_string );
+	}
+	if( header_values != NULL )
+	{
+		libfvalue_table_free( &header_values, NULL );
+	}
+	if( media_values != NULL )
+	{
+		libewf_media_values_free( &media_values, NULL );
+	}
+	return( 0 );
+}
+
 #endif /* defined( __GNUC__ ) && !defined( LIBEWF_DLL_IMPORT ) */
 
 /* The main program
@@ -1622,6 +1749,10 @@ int main(
 	 "libewf_device_information_parse",
 	 ewf_test_device_information_parse );
 
+	EWF_TEST_RUN(
+	 "libewf_device_information_edge_cases",
+	 ewf_test_device_information_edge_cases );
+
 #endif /* defined( __GNUC__ ) && !defined( LIBEWF_DLL_IMPORT ) */
 
 	return( EXIT_SUCCESS );
@@ -1631,6 +1762,6 @@ int main(
 on_error:
 	return( EXIT_FAILURE );
 
-#endif /* defined( __GNUC__ ) && !defined( LIBEWF_DLL_IMPORT ) */
+#endif
 }
 

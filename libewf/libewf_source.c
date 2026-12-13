@@ -3719,10 +3719,10 @@ int libewf_source_get_utf8_hash_value_md5(
 	}
 #endif
 	result = libewf_lef_source_get_utf8_hash_value_md5(
-		  internal_source->lef_source,
-		  utf8_string,
-		  utf8_string_size,
-		  error );
+	          internal_source->lef_source,
+	          utf8_string,
+	          utf8_string_size,
+	          error );
 
 	if( result == -1 )
 	{
@@ -3796,10 +3796,10 @@ int libewf_source_get_utf16_hash_value_md5(
 	}
 #endif
 	result = libewf_lef_source_get_utf16_hash_value_md5(
-		  internal_source->lef_source,
-		  utf16_string,
-		  utf16_string_size,
-		  error );
+	          internal_source->lef_source,
+	          utf16_string,
+	          utf16_string_size,
+	          error );
 
 	if( result == -1 )
 	{
@@ -3873,10 +3873,10 @@ int libewf_source_get_utf8_hash_value_sha1(
 	}
 #endif
 	result = libewf_lef_source_get_utf8_hash_value_sha1(
-		  internal_source->lef_source,
-		  utf8_string,
-		  utf8_string_size,
-		  error );
+	          internal_source->lef_source,
+	          utf8_string,
+	          utf8_string_size,
+	          error );
 
 	if( result == -1 )
 	{
@@ -3950,10 +3950,10 @@ int libewf_source_get_utf16_hash_value_sha1(
 	}
 #endif
 	result = libewf_lef_source_get_utf16_hash_value_sha1(
-		  internal_source->lef_source,
-		  utf16_string,
-		  utf16_string_size,
-		  error );
+	          internal_source->lef_source,
+	          utf16_string,
+	          utf16_string_size,
+	          error );
 
 	if( result == -1 )
 	{

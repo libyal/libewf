@@ -833,7 +833,8 @@ int ewf_test_lef_source_read_data(
 	libcerror_error_free(
 	 &error );
 
-	/* TODO: test with invalid data */
+	/* TODO: test with invalid data
+	 */
 
 	/* Clean up
 	 */

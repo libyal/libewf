@@ -66,8 +66,8 @@ libewf_la_SOURCES = \
 	libewf_error2_section.c libewf_error2_section.h \
 	libewf_extent.c libewf_extent.h \
 	libewf_extern.h \
-	libewf_filename.c libewf_filename.h \
 	libewf_file_entry.c libewf_file_entry.h \
+	libewf_filename.c libewf_filename.h \
 	libewf_handle.c libewf_handle.h \
 	libewf_hash_sections.c libewf_hash_sections.h \
 	libewf_hash_values.c libewf_hash_values.h \
@@ -75,6 +75,12 @@ libewf_la_SOURCES = \
 	libewf_header_values.c libewf_header_values.h \
 	libewf_huffman_tree.c libewf_huffman_tree.h \
 	libewf_io_handle.c libewf_io_handle.h \
+	libewf_lef_extended_attribute.c libewf_lef_extended_attribute.h \
+	libewf_lef_extent.c libewf_lef_extent.h \
+	libewf_lef_file_entry.c libewf_lef_file_entry.h \
+	libewf_lef_permission.c libewf_lef_permission.h \
+	libewf_lef_source.c libewf_lef_source.h \
+	libewf_lef_subject.c libewf_lef_subject.h \
 	libewf_libbfio.h \
 	libewf_libcaes.h \
 	libewf_libcdata.h \
@@ -82,18 +88,12 @@ libewf_la_SOURCES = \
 	libewf_libclocale.h \
 	libewf_libcnotify.h \
 	libewf_libcthreads.h \
-	libewf_libhmac.h \
 	libewf_libfcache.h \
 	libewf_libfdata.h \
 	libewf_libfguid.h \
 	libewf_libfvalue.h \
+	libewf_libhmac.h \
 	libewf_libuna.h \
-	libewf_lef_extended_attribute.c libewf_lef_extended_attribute.h \
-	libewf_lef_extent.c libewf_lef_extent.h \
-	libewf_lef_file_entry.c libewf_lef_file_entry.h \
-	libewf_lef_permission.c libewf_lef_permission.h \
-	libewf_lef_source.c libewf_lef_source.h \
-	libewf_lef_subject.c libewf_lef_subject.h \
 	libewf_line_reader.c libewf_line_reader.h \
 	libewf_ltree_section.c libewf_ltree_section.h \
 	libewf_md5_hash_section.c libewf_md5_hash_section.h \
@@ -112,8 +112,8 @@ libewf_la_SOURCES = \
 	libewf_serialized_string.c libewf_serialized_string.h \
 	libewf_session_section.c libewf_session_section.h \
 	libewf_sha1_hash_section.c libewf_sha1_hash_section.h \
-	libewf_single_files.c libewf_single_files.h \
 	libewf_single_file_tree.c libewf_single_file_tree.h \
+	libewf_single_files.c libewf_single_files.h \
 	libewf_source.c libewf_source.h \
 	libewf_support.c libewf_support.h \
 	libewf_table_section.c libewf_table_section.h \

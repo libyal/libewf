@@ -29,11 +29,13 @@
 
 #include "ewf_test_libcerror.h"
 #include "ewf_test_libewf.h"
+#include "ewf_test_libfvalue.h"
 #include "ewf_test_macros.h"
 #include "ewf_test_memory.h"
 #include "ewf_test_unused.h"
 
 #include "../libewf/libewf_hash_sections.h"
+#include "../libewf/libewf_hash_values.h"
 
 #if defined( __GNUC__ ) && !defined( LIBEWF_DLL_IMPORT )
 
@@ -539,6 +541,251 @@ on_error:
 	return( 0 );
 }
 
+/* Tests the libewf_hash_sections_set_digest_from_hash_values function
+ * Returns 1 if successful or 0 if not
+ */
+int ewf_test_hash_sections_set_digest_from_hash_values(
+     void )
+{
+	libcerror_error_t *error              = NULL;
+	libewf_hash_sections_t *cloned        = NULL;
+	libewf_hash_sections_t *hash_sections = NULL;
+	libfvalue_table_t *hash_values        = NULL;
+	int result                            = 0;
+	uint8_t md5_bytes[ 16 ]               = {
+		0xd4, 0x1d, 0x8c, 0xd9, 0x8f, 0x00, 0xb2, 0x04, 0xe9, 0x80, 0x09, 0x98, 0xec, 0xf8, 0x42, 0x7e };
+	uint8_t sha1_bytes[ 20 ]              = {
+		0xda, 0x39, 0xa3, 0xee, 0x5e, 0x6b, 0x4b, 0x0d, 0x32, 0x55, 0xbf, 0xef, 0x95, 0x60, 0x18, 0x90,
+		0xaf, 0xd8, 0x07, 0x09 };
+
+	/* Initialize test
+	 */
+	result = libewf_hash_sections_initialize(
+	          &hash_sections,
+	          &error );
+
+	EWF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = libewf_hash_values_initialize(
+	          &hash_values,
+	          &error );
+
+	EWF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = libewf_hash_values_parse_md5_hash(
+	          hash_values,
+	          md5_bytes,
+	          16,
+	          &error );
+
+	EWF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = libewf_hash_values_parse_sha1_hash(
+	          hash_values,
+	          sha1_bytes,
+	          20,
+	          &error );
+
+	EWF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	/* Test regular cases: MD5, SHA1, and unknown identifier
+	 */
+	result = libewf_hash_sections_set_digest_from_hash_values(
+	          hash_sections,
+	          (uint8_t *) "MD5",
+	          3,
+	          hash_values,
+	          &error );
+
+	EWF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	EWF_TEST_ASSERT_EQUAL_UINT8(
+	 "md5_hash_set",
+	 hash_sections->md5_hash_set,
+	 1 );
+
+	EWF_TEST_ASSERT_EQUAL_UINT8(
+	 "md5_digest_set",
+	 hash_sections->md5_digest_set,
+	 1 );
+
+	result = libewf_hash_sections_set_digest_from_hash_values(
+	          hash_sections,
+	          (uint8_t *) "SHA1",
+	          4,
+	          hash_values,
+	          &error );
+
+	EWF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	EWF_TEST_ASSERT_EQUAL_UINT8(
+	 "sha1_hash_set",
+	 hash_sections->sha1_hash_set,
+	 1 );
+
+	EWF_TEST_ASSERT_EQUAL_UINT8(
+	 "sha1_digest_set",
+	 hash_sections->sha1_digest_set,
+	 1 );
+
+	result = libewf_hash_sections_set_digest_from_hash_values(
+	          hash_sections,
+	          (uint8_t *) "OTHER",
+	          5,
+	          hash_values,
+	          &error );
+
+	EWF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	/* Test cloning with xhash populated
+	 */
+	result = libewf_hash_values_generate_xhash(
+	          hash_values,
+	          &( hash_sections->xhash ),
+	          &( hash_sections->xhash_size ),
+	          &error );
+
+	EWF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = libewf_hash_sections_clone(
+	          &cloned,
+	          hash_sections,
+	          &error );
+
+	EWF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = libewf_hash_sections_free(
+	          &cloned,
+	          &error );
+
+	EWF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	/* Test error cases
+	 */
+	result = libewf_hash_sections_set_digest_from_hash_values(
+	          NULL,
+	          (uint8_t *) "MD5",
+	          3,
+	          hash_values,
+	          &error );
+
+	EWF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libewf_hash_sections_set_digest_from_hash_values(
+	          hash_sections,
+	          (uint8_t *) "MD5",
+	          3,
+	          NULL,
+	          &error );
+
+	EWF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libewf_hash_sections_set_digest_from_hash_values(
+	          hash_sections,
+	          (uint8_t *) "SHA1",
+	          4,
+	          NULL,
+	          &error );
+
+	EWF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	/* Clean up
+	 */
+	result = libfvalue_table_free(
+	          &hash_values,
+	          &error );
+
+	EWF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = libewf_hash_sections_free(
+	          &hash_sections,
+	          &error );
+
+	EWF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	return( 1 );
+
+on_error:
+	if( error != NULL )
+	{
+		libcerror_error_free(
+		 &error );
+	}
+	if( cloned != NULL )
+	{
+		libewf_hash_sections_free(
+		 &cloned,
+		 NULL );
+	}
+	if( hash_values != NULL )
+	{
+		libfvalue_table_free(
+		 &hash_values,
+		 NULL );
+	}
+	if( hash_sections != NULL )
+	{
+		libewf_hash_sections_free(
+		 &hash_sections,
+		 NULL );
+	}
+	return( 0 );
+}
+
 #endif /* defined( __GNUC__ ) && !defined( LIBEWF_DLL_IMPORT ) */
 
 /* The main program
@@ -570,7 +817,9 @@ int main(
 	 "libewf_hash_sections_clone",
 	 ewf_test_hash_sections_clone );
 
-	/* TODO: add tests for libewf_hash_sections_set_digest_from_hash_values */
+	EWF_TEST_RUN(
+	 "libewf_hash_sections_set_digest_from_hash_values",
+	 ewf_test_hash_sections_set_digest_from_hash_values );
 
 #endif /* defined( __GNUC__ ) && !defined( LIBEWF_DLL_IMPORT ) */
 
@@ -581,6 +830,6 @@ int main(
 on_error:
 	return( EXIT_FAILURE );
 
-#endif /* defined( __GNUC__ ) && !defined( LIBEWF_DLL_IMPORT ) */
+#endif
 }
 

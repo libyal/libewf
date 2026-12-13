@@ -911,7 +911,7 @@ int libewf_lef_source_read_data(
 		 error,
 		 LIBCERROR_ERROR_DOMAIN_RUNTIME,
 		 LIBCERROR_RUNTIME_ERROR_GET_FAILED,
-		 "%s: unable to retrieve number of types",
+		 "%s: unable to retrieve number of types.",
 		 function );
 
 		goto on_error;
@@ -941,7 +941,7 @@ int libewf_lef_source_read_data(
 		 error,
 		 LIBCERROR_ERROR_DOMAIN_RUNTIME,
 		 LIBCERROR_RUNTIME_ERROR_GET_FAILED,
-		 "%s: unable to retrieve number of values",
+		 "%s: unable to retrieve number of values.",
 		 function );
 
 		goto on_error;
@@ -1415,7 +1415,8 @@ int libewf_lef_source_read_data(
 			else if( ( type_string[ 0 ] == (uint8_t) 's' )
 			      && ( type_string[ 1 ] == (uint8_t) 'i' ) )
 			{
-/* TODO implement */
+/* TODO implement
+ */
 			}
 			else if( ( type_string[ 0 ] == (uint8_t) 't' )
 			      && ( type_string[ 1 ] == (uint8_t) 'b' ) )

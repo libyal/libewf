@@ -22,6 +22,8 @@
 #include <common.h>
 #include <byte_stream.h>
 #include <file_stream.h>
+#include <memory.h>
+#include <narrow_string.h>
 #include <types.h>
 
 #if defined( HAVE_STDLIB_H ) || defined( WINAPI )
@@ -38,6 +40,7 @@
 #include "../libewf/libewf_case_data.h"
 #include "../libewf/libewf_header_values.h"
 #include "../libewf/libewf_media_values.h"
+#include "../libewf/libewf_value_table.h"
 
 uint8_t ewf_test_case_data1[ 272 ] = {
 	0xff, 0xfe, 0x31, 0x00, 0x0a, 0x00, 0x6d, 0x00, 0x61, 0x00, 0x69, 0x00, 0x6e, 0x00, 0x0a, 0x00,
@@ -1727,6 +1730,139 @@ on_error:
 	return( 0 );
 }
 
+/* Tests case_data edge cases (CRLF, populated values, invalid dates, malformed strings)
+ * Returns 1 if successful or 0 if not
+ */
+int ewf_test_case_data_edge_cases(
+     void )
+{
+	const char *bad_case_strings[ 5 ] = {
+		"1\n",
+		"2\nmain\nnm\nx\n\n",
+		"1\nother\nnm\nx\n\n",
+		"1\nmain\nnm\t\nx\ty\n\n",
+		"1\nmain\ntt\t\nbad\n\n" };
+	const char *crlf_case             = "1\r\nmain\r\nnm\tcn\ten\tex\tnt\tav\tos\ttt\tat\ttb\tcp\tsb\tgr\twb\r\nusb\tcase\tevid\texam\tnotes\t7.4\tWin\t1341342491\t1341342445\r\n\r\n";
+
+	libcerror_error_t *error            = NULL;
+	libewf_media_values_t *media_values = NULL;
+	libfvalue_table_t *header_values    = NULL;
+	uint8_t *utf8_string                = NULL;
+	size_t utf8_string_size             = 0;
+	uint8_t format                      = 0;
+	int result                          = 0;
+	int test_index                      = 0;
+
+	result = libewf_media_values_initialize( &media_values, &error );
+	EWF_TEST_ASSERT_EQUAL_INT( "result", result, 1 );
+
+	result = libewf_header_values_initialize( &header_values, &error );
+	EWF_TEST_ASSERT_EQUAL_INT( "result", result, 1 );
+
+	/* Populate header values including invalid dates to exercise fallback & all fields
+	 */
+	result = libewf_value_table_copy_value_from_utf8_string(
+	          header_values, (uint8_t *) "description", 11, (uint8_t *) "Desc", 4, &error );
+	EWF_TEST_ASSERT_EQUAL_INT( "result", result, 1 );
+
+	result = libewf_value_table_copy_value_from_utf8_string(
+	          header_values, (uint8_t *) "case_number", 11, (uint8_t *) "C1", 2, &error );
+	EWF_TEST_ASSERT_EQUAL_INT( "result", result, 1 );
+
+	result = libewf_value_table_copy_value_from_utf8_string(
+	          header_values, (uint8_t *) "evidence_number", 15, (uint8_t *) "E1", 2, &error );
+	EWF_TEST_ASSERT_EQUAL_INT( "result", result, 1 );
+
+	result = libewf_value_table_copy_value_from_utf8_string(
+	          header_values, (uint8_t *) "examiner_name", 13, (uint8_t *) "Ex", 2, &error );
+	EWF_TEST_ASSERT_EQUAL_INT( "result", result, 1 );
+
+	result = libewf_value_table_copy_value_from_utf8_string(
+	          header_values, (uint8_t *) "notes", 5, (uint8_t *) "Nt", 2, &error );
+	EWF_TEST_ASSERT_EQUAL_INT( "result", result, 1 );
+
+	result = libewf_value_table_copy_value_from_utf8_string(
+	          header_values, (uint8_t *) "acquiry_software_version", 24, (uint8_t *) "1.0", 3, &error );
+	EWF_TEST_ASSERT_EQUAL_INT( "result", result, 1 );
+
+	result = libewf_value_table_copy_value_from_utf8_string(
+	          header_values, (uint8_t *) "acquiry_operating_system", 24, (uint8_t *) "Linux", 5, &error );
+	EWF_TEST_ASSERT_EQUAL_INT( "result", result, 1 );
+
+	result = libewf_value_table_copy_value_from_utf8_string(
+	          header_values, (uint8_t *) "acquiry_date", 12, (uint8_t *) "invalid", 7, &error );
+	EWF_TEST_ASSERT_EQUAL_INT( "result", result, 1 );
+
+	result = libewf_value_table_copy_value_from_utf8_string(
+	          header_values, (uint8_t *) "system_date", 11, (uint8_t *) "invalid", 7, &error );
+	EWF_TEST_ASSERT_EQUAL_INT( "result", result, 1 );
+
+	/* Generate with populated header values and invalid dates
+	 */
+	result = libewf_case_data_generate_utf8_string(
+	          &utf8_string,
+	          &utf8_string_size,
+	          media_values,
+	          header_values,
+	          1578288885,
+	          LIBEWF_FORMAT_V2_ENCASE7,
+	          &error );
+	EWF_TEST_ASSERT_EQUAL_INT( "result", result, 1 );
+	memory_free( utf8_string );
+	utf8_string = NULL;
+
+	/* Parse CRLF string with fewer values than types
+	 */
+	result = libewf_case_data_parse_utf8_string(
+	          (uint8_t *) crlf_case,
+	          narrow_string_length( crlf_case ) + 1,
+	          media_values,
+	          header_values,
+	          &format,
+	          &error );
+	EWF_TEST_ASSERT_EQUAL_INT( "result", result, 1 );
+
+	/* Parse malformed strings
+	 */
+	for( test_index = 0;
+	     test_index < 5;
+	     test_index++ )
+	{
+		result = libewf_case_data_parse_utf8_string(
+		          (uint8_t *) bad_case_strings[ test_index ],
+		          narrow_string_length( bad_case_strings[ test_index ] ) + 1,
+		          media_values,
+		          header_values,
+		          &format,
+		          &error );
+		EWF_TEST_ASSERT_EQUAL_INT( "result", result, -1 );
+		libcerror_error_free( &error );
+	}
+	libfvalue_table_free( &header_values, NULL );
+	libewf_media_values_free( &media_values, NULL );
+
+	return( 1 );
+
+on_error:
+	if( error != NULL )
+	{
+		libcerror_error_free( &error );
+	}
+	if( utf8_string != NULL )
+	{
+		memory_free( utf8_string );
+	}
+	if( header_values != NULL )
+	{
+		libfvalue_table_free( &header_values, NULL );
+	}
+	if( media_values != NULL )
+	{
+		libewf_media_values_free( &media_values, NULL );
+	}
+	return( 0 );
+}
+
 #endif /* defined( __GNUC__ ) && !defined( LIBEWF_DLL_IMPORT ) */
 
 /* The main program
@@ -1766,6 +1902,10 @@ int main(
 	 "libewf_case_data_parse",
 	 ewf_test_case_data_parse );
 
+	EWF_TEST_RUN(
+	 "libewf_case_data_edge_cases",
+	 ewf_test_case_data_edge_cases );
+
 #endif /* defined( __GNUC__ ) && !defined( LIBEWF_DLL_IMPORT ) */
 
 	return( EXIT_SUCCESS );
@@ -1775,6 +1915,6 @@ int main(
 on_error:
 	return( EXIT_FAILURE );
 
-#endif /* defined( __GNUC__ ) && !defined( LIBEWF_DLL_IMPORT ) */
+#endif
 }
 

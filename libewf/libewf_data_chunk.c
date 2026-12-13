@@ -416,7 +416,8 @@ ssize_t libewf_data_chunk_read_buffer(
 #endif
 	if( ( internal_data_chunk->chunk_data->range_flags & LIBEWF_RANGE_FLAG_IS_PACKED ) != 0 )
 	{
-/* TODO optimize to unpack directly to buffer */
+/* TODO optimize to unpack directly to buffer
+ */
 		if( libewf_chunk_data_unpack(
 		     internal_data_chunk->chunk_data,
 		     internal_data_chunk->io_handle,

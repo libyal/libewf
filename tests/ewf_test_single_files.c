@@ -21,6 +21,7 @@
 
 #include <common.h>
 #include <file_stream.h>
+#include <memory.h>
 #include <types.h>
 
 #if defined( HAVE_STDLIB_H ) || defined( WINAPI )
@@ -37,7 +38,11 @@
 #include "ewf_test_unused.h"
 
 #include "../libewf/libewf_data_stream.h"
+#include "../libewf/libewf_definitions.h"
+#include "../libewf/libewf_lef_file_entry.h"
+#include "../libewf/libewf_lef_source.h"
 #include "../libewf/libewf_line_reader.h"
+#include "../libewf/libewf_permission_group.h"
 #include "../libewf/libewf_single_files.h"
 
 /* UTF-16 little-endian encoded single files data
@@ -1916,7 +1921,8 @@ int ewf_test_single_files_parse_permission_group(
 
 	/* Test regular cases
 	 */
-/* TODO implement */
+/* TODO implement
+ */
 
 	/* Test error cases
 	 */
@@ -2785,6 +2791,1823 @@ on_error:
 	return( 0 );
 }
 
+/* Helper to create a UTF-16LE data stream and optional line reader from an ASCII string
+ * Returns 1 if successful or 0 if not
+ */
+int ewf_test_single_files_create_stream_from_ascii(
+     const char *ascii_string,
+     uint8_t **utf16_buffer,
+     libfdata_stream_t **data_stream,
+     libewf_line_reader_t **line_reader )
+{
+	libcerror_error_t *error = NULL;
+	size_t ascii_length      = 0;
+	size_t char_index        = 0;
+	size_t utf16_size        = 0;
+	int result               = 0;
+
+	while( ascii_string[ ascii_length ] != 0 )
+	{
+		ascii_length++;
+	}
+	utf16_size = ascii_length * 2;
+
+	if( utf16_size == 0 )
+	{
+		*utf16_buffer = (uint8_t *) memory_allocate(
+		                             2 );
+	}
+	else
+	{
+		*utf16_buffer = (uint8_t *) memory_allocate(
+		                             utf16_size );
+	}
+	EWF_TEST_ASSERT_IS_NOT_NULL(
+	 "utf16_buffer",
+	 *utf16_buffer );
+
+	for( char_index = 0;
+	     char_index < ascii_length;
+	     char_index++ )
+	{
+		( *utf16_buffer )[ char_index * 2 ]     = (uint8_t) ascii_string[ char_index ];
+		( *utf16_buffer )[ char_index * 2 + 1 ] = 0;
+	}
+	result = libewf_data_stream_initialize_from_buffer(
+	          data_stream,
+	          *utf16_buffer,
+	          utf16_size,
+	          &error );
+
+	EWF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	EWF_TEST_ASSERT_IS_NOT_NULL(
+	 "data_stream",
+	 *data_stream );
+
+	EWF_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	if( line_reader != NULL )
+	{
+		result = libewf_line_reader_initialize(
+		          line_reader,
+		          *data_stream,
+		          NULL,
+		          &error );
+
+		EWF_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 1 );
+
+		EWF_TEST_ASSERT_IS_NOT_NULL(
+		 "line_reader",
+		 *line_reader );
+
+		EWF_TEST_ASSERT_IS_NULL(
+		 "error",
+		 error );
+	}
+	return( 1 );
+
+on_error:
+	if( error != NULL )
+	{
+		libcerror_error_free(
+		 &error );
+	}
+	if( ( line_reader != NULL )
+	 && ( *line_reader != NULL ) )
+	{
+		libewf_line_reader_free(
+		 line_reader,
+		 NULL );
+	}
+	if( *data_stream != NULL )
+	{
+		libfdata_stream_free(
+		 data_stream,
+		 NULL );
+	}
+	if( *utf16_buffer != NULL )
+	{
+		memory_free(
+		 *utf16_buffer );
+
+		*utf16_buffer = NULL;
+	}
+	return( 0 );
+}
+
+/* Tests the libewf_single_files_parse_file_entry function
+ * Returns 1 if successful or 0 if not
+ */
+int ewf_test_single_files_parse_file_entry(
+     libewf_single_files_t *single_files )
+{
+	libcdata_tree_node_t *parent_node    = NULL;
+	libcerror_error_t *error             = NULL;
+	libewf_line_reader_t *line_reader    = NULL;
+	libfdata_stream_t *data_stream       = NULL;
+	libfvalue_split_utf8_string_t *types = NULL;
+	uint8_t *utf16_buffer                = NULL;
+	int result                           = 0;
+
+	/* Initialize test
+	 */
+	result = ewf_test_single_files_create_stream_from_ascii(
+	          "26\t1\n"
+	          "1\tRoot\n"
+	          "26\t0\n"
+	          "0\tChild\n",
+	          &utf16_buffer,
+	          &data_stream,
+	          &line_reader );
+
+	EWF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = libfvalue_utf8_string_split(
+	          (uint8_t *) "p\tn",
+	          4,
+	          (uint8_t) '\t',
+	          &types,
+	          &error );
+
+	EWF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	EWF_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libcdata_tree_node_initialize(
+	          &parent_node,
+	          &error );
+
+	EWF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	EWF_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	/* Test regular cases
+	 */
+	result = libewf_single_files_parse_file_entry(
+	          single_files,
+	          line_reader,
+	          parent_node,
+	          types,
+	          0,
+	          &error );
+
+	EWF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	EWF_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	/* Test error cases
+	 */
+	result = libewf_single_files_parse_file_entry(
+	          NULL,
+	          line_reader,
+	          parent_node,
+	          types,
+	          0,
+	          &error );
+
+	EWF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	EWF_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libewf_single_files_parse_file_entry(
+	          single_files,
+	          NULL,
+	          parent_node,
+	          types,
+	          0,
+	          &error );
+
+	EWF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	EWF_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libewf_single_files_parse_file_entry(
+	          single_files,
+	          line_reader,
+	          NULL,
+	          types,
+	          0,
+	          &error );
+
+	EWF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	EWF_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libewf_single_files_parse_file_entry(
+	          single_files,
+	          line_reader,
+	          parent_node,
+	          types,
+	          -1,
+	          &error );
+
+	EWF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	EWF_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libewf_single_files_parse_file_entry(
+	          single_files,
+	          line_reader,
+	          parent_node,
+	          types,
+	          LIBEWF_MAXIMUM_RECURSION_DEPTH + 1,
+	          &error );
+
+	EWF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	EWF_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	/* Test truncated sub-entry and EOF error paths
+	 */
+	result = libewf_single_files_parse_file_entry(
+	          single_files,
+	          line_reader,
+	          parent_node,
+	          types,
+	          0,
+	          &error );
+
+	EWF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	EWF_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	/* Clean up
+	 */
+	result = libcdata_tree_node_free(
+	          &parent_node,
+	          (int (*)(intptr_t **, libcerror_error_t **)) &libewf_lef_file_entry_free,
+	          &error );
+
+	EWF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	EWF_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libfvalue_split_utf8_string_free(
+	          &types,
+	          &error );
+
+	EWF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	EWF_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libewf_line_reader_free(
+	          &line_reader,
+	          &error );
+
+	EWF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	EWF_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libfdata_stream_free(
+	          &data_stream,
+	          &error );
+
+	EWF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	EWF_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	memory_free(
+	 utf16_buffer );
+
+	utf16_buffer = NULL;
+
+	/* Test truncated after number_of_sub_entries, invalid types, and failed sub-entry
+	 */
+	result = ewf_test_single_files_create_stream_from_ascii(
+	          "26\t0\n",
+	          &utf16_buffer,
+	          &data_stream,
+	          &line_reader );
+
+	EWF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = libcdata_tree_node_initialize(
+	          &parent_node,
+	          &error );
+
+	EWF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = libfvalue_utf8_string_split(
+	          (uint8_t *) "p\tn",
+	          4,
+	          (uint8_t) '\t',
+	          &types,
+	          &error );
+
+	EWF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = libewf_single_files_parse_file_entry(
+	          single_files,
+	          line_reader,
+	          parent_node,
+	          types,
+	          0,
+	          &error );
+
+	EWF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	EWF_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	libewf_line_reader_free(
+	 &line_reader,
+	 NULL );
+	libfdata_stream_free(
+	 &data_stream,
+	 NULL );
+	memory_free(
+	 utf16_buffer );
+	utf16_buffer = NULL;
+
+	result = ewf_test_single_files_create_stream_from_ascii(
+	          "26\t1\n1\tRoot\n",
+	          &utf16_buffer,
+	          &data_stream,
+	          &line_reader );
+
+	EWF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = libewf_single_files_parse_file_entry(
+	          single_files,
+	          line_reader,
+	          parent_node,
+	          NULL,
+	          0,
+	          &error );
+
+	EWF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	EWF_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	libewf_line_reader_free(
+	 &line_reader,
+	 NULL );
+	libfdata_stream_free(
+	 &data_stream,
+	 NULL );
+	memory_free(
+	 utf16_buffer );
+	utf16_buffer = NULL;
+
+	result = ewf_test_single_files_create_stream_from_ascii(
+	          "26\t1\n1\tRoot\n",
+	          &utf16_buffer,
+	          &data_stream,
+	          &line_reader );
+
+	EWF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = libewf_single_files_parse_file_entry(
+	          single_files,
+	          line_reader,
+	          parent_node,
+	          types,
+	          0,
+	          &error );
+
+	EWF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	EWF_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	libcdata_tree_node_free(
+	 &parent_node,
+	 (int (*)(intptr_t **, libcerror_error_t **)) &libewf_lef_file_entry_free,
+	 NULL );
+	libfvalue_split_utf8_string_free(
+	 &types,
+	 NULL );
+	libewf_line_reader_free(
+	 &line_reader,
+	 NULL );
+	libfdata_stream_free(
+	 &data_stream,
+	 NULL );
+	memory_free(
+	 utf16_buffer );
+
+	return( 1 );
+
+on_error:
+	if( error != NULL )
+	{
+		libcerror_error_free(
+		 &error );
+	}
+	if( parent_node != NULL )
+	{
+		libcdata_tree_node_free(
+		 &parent_node,
+		 (int (*)(intptr_t **, libcerror_error_t **)) &libewf_lef_file_entry_free,
+		 NULL );
+	}
+	if( types != NULL )
+	{
+		libfvalue_split_utf8_string_free(
+		 &types,
+		 NULL );
+	}
+	if( line_reader != NULL )
+	{
+		libewf_line_reader_free(
+		 &line_reader,
+		 NULL );
+	}
+	if( data_stream != NULL )
+	{
+		libfdata_stream_free(
+		 &data_stream,
+		 NULL );
+	}
+	if( utf16_buffer != NULL )
+	{
+		memory_free(
+		 utf16_buffer );
+	}
+	return( 0 );
+}
+
+/* Tests edge and error cases for single files category parsers
+ * Returns 1 if successful or 0 if not
+ */
+int ewf_test_single_files_parse_edge_cases(
+     void )
+{
+	const char *cat_num_bad_inputs[ 6 ] = {
+		"",
+		"1\n",
+		"abc\t1\n",
+		"3000000000\t1\n",
+		"1\tabc\n",
+		"1\t2\n" };
+	const char *num_bad_inputs[ 6 ]     = {
+		"",
+		"0\n",
+		"abc\t1\n",
+		"1\t1\n",
+		"0\tabc\n",
+		"0\t3000000000\n" };
+	const char *sub_num_bad_inputs[ 8 ] = {
+		"",
+		"0\n",
+		"abc\t0\n",
+		"3000000000\t0\n",
+		"5\t0\n",
+		"26\tabc\n",
+		"26\t3000000000\n",
+		"0\t2\n" };
+	const char *rec_bad_inputs[ 4 ]     = {
+		"",
+		"tb\n",
+		"tb\t\n1\t2\n",
+		"tb\nabc\n" };
+	const char *perm_bad_inputs[ 8 ]    = {
+		"",
+		"1\t1\n",
+		"1\t1\np\tpr\n",
+		"1\t1\np\tpr\n0\t2\n",
+		"1\t1\np\tpr\n0\t1\n",
+		"1\t1\np\tpr\n0\t1\n1\t9\n",
+		"1\t1\np\tpr\n0\t1\n1\t10\n0\t1\n1\t9\n",
+		"1\t1\np\tpr\n0\t1\n1\t10\n0\t1\n1\t10\n0\t1\n" };
+	const char *srce_bad_inputs[ 8 ]    = {
+		"",
+		"1\t1\n",
+		"1\t1\np\tid\n",
+		"1\t1\np\tid\n0\t2\n",
+		"1\t1\np\tid\n0\t1\n",
+		"1\t1\np\tid\n0\t1\n1\t\n0\t1\n",
+		"1\t1\np\tid\n0\t1\n1\t\n0\t0\n",
+		"1\t1\np\tid\n0\t1\n1\t\n0\t0\n1\t99\n" };
+	const char *sub_bad_inputs[ 7 ]     = {
+		"",
+		"1\t1\n",
+		"1\t1\np\tn\n",
+		"1\t1\np\tn\n0\t2\n",
+		"1\t1\np\tn\n0\t1\n",
+		"1\t1\np\tn\n0\t1\n1\troot\n0\t1\n",
+		"1\t1\np\tn\n0\t1\n1\troot\n0\t0\n" };
+	const char *entry_bad_inputs[ 4 ]   = {
+		"",
+		"1\t1\n",
+		"1\t1\np\t\n",
+		"1\t1\np\tn\n" };
+
+	libcerror_error_t *error             = NULL;
+	libewf_line_reader_t *line_reader    = NULL;
+	libewf_single_files_t *single_files  = NULL;
+	libfdata_stream_t *data_stream       = NULL;
+	libfvalue_split_utf8_string_t *types = NULL;
+	uint8_t *utf16_buffer                = NULL;
+	size64_t media_size                  = 0;
+	uint8_t format                       = 0;
+	int number_of_entries                = 0;
+	int result                           = 0;
+	int test_index                       = 0;
+
+	/* Initialize test
+	 */
+	result = libewf_single_files_initialize(
+	          &single_files,
+	          &error );
+
+	EWF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	EWF_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	/* Test parse_category_number_of_entries error inputs
+	 */
+	for( test_index = 0;
+	     test_index < 6;
+	     test_index++ )
+	{
+		result = ewf_test_single_files_create_stream_from_ascii(
+		          cat_num_bad_inputs[ test_index ],
+		          &utf16_buffer,
+		          &data_stream,
+		          &line_reader );
+
+		EWF_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 1 );
+
+		result = libewf_single_files_parse_category_number_of_entries(
+		          single_files,
+		          line_reader,
+		          &number_of_entries,
+		          &error );
+
+		EWF_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 -1 );
+
+		EWF_TEST_ASSERT_IS_NOT_NULL(
+		 "error",
+		 error );
+
+		libcerror_error_free(
+		 &error );
+		libewf_line_reader_free(
+		 &line_reader,
+		 NULL );
+		libfdata_stream_free(
+		 &data_stream,
+		 NULL );
+		memory_free(
+		 utf16_buffer );
+		utf16_buffer = NULL;
+	}
+	/* Test parse_number_of_entries error inputs
+	 */
+	for( test_index = 0;
+	     test_index < 6;
+	     test_index++ )
+	{
+		result = ewf_test_single_files_create_stream_from_ascii(
+		          num_bad_inputs[ test_index ],
+		          &utf16_buffer,
+		          &data_stream,
+		          &line_reader );
+
+		EWF_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 1 );
+
+		result = libewf_single_files_parse_number_of_entries(
+		          single_files,
+		          line_reader,
+		          &number_of_entries,
+		          &error );
+
+		EWF_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 -1 );
+
+		EWF_TEST_ASSERT_IS_NOT_NULL(
+		 "error",
+		 error );
+
+		libcerror_error_free(
+		 &error );
+		libewf_line_reader_free(
+		 &line_reader,
+		 NULL );
+		libfdata_stream_free(
+		 &data_stream,
+		 NULL );
+		memory_free(
+		 utf16_buffer );
+		utf16_buffer = NULL;
+	}
+	/* Test parse_file_entry_number_of_sub_entries edge & error inputs
+	 */
+	for( test_index = 0;
+	     test_index < 8;
+	     test_index++ )
+	{
+		result = ewf_test_single_files_create_stream_from_ascii(
+		          sub_num_bad_inputs[ test_index ],
+		          &utf16_buffer,
+		          &data_stream,
+		          &line_reader );
+
+		EWF_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 1 );
+
+		result = libewf_single_files_parse_file_entry_number_of_sub_entries(
+		          single_files,
+		          line_reader,
+		          &number_of_entries,
+		          &error );
+
+		if( test_index < 7 )
+		{
+			EWF_TEST_ASSERT_EQUAL_INT(
+			 "result",
+			 result,
+			 -1 );
+
+			EWF_TEST_ASSERT_IS_NOT_NULL(
+			 "error",
+			 error );
+
+			libcerror_error_free(
+			 &error );
+		}
+		else
+		{
+			EWF_TEST_ASSERT_EQUAL_INT(
+			 "result",
+			 result,
+			 1 );
+
+			EWF_TEST_ASSERT_EQUAL_INT(
+			 "number_of_entries",
+			 number_of_entries,
+			 2 );
+
+			EWF_TEST_ASSERT_IS_NULL(
+			 "error",
+			 error );
+		}
+		libewf_line_reader_free(
+		 &line_reader,
+		 NULL );
+		libfdata_stream_free(
+		 &data_stream,
+		 NULL );
+		memory_free(
+		 utf16_buffer );
+		utf16_buffer = NULL;
+	}
+	/* Test parse_format for ENCASE5, ENCASE6, ENCASE7, and missing type string
+	 */
+	result = libfvalue_utf8_string_split(
+	          (uint8_t *) "a\tb\tc\td\te\tf\tg\th\ti\tj\tk\tl\tm\tn\to\tp\tq\tr\ts\tbe",
+	          41,
+	          (uint8_t) '\t',
+	          &types,
+	          &error );
+
+	EWF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	format = LIBEWF_FORMAT_UNKNOWN;
+
+	result = libewf_single_files_parse_format(
+	          types,
+	          &format,
+	          &error );
+
+	EWF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	EWF_TEST_ASSERT_EQUAL_UINT8(
+	 "format",
+	 format,
+	 LIBEWF_FORMAT_LOGICAL_ENCASE5 );
+
+	libfvalue_split_utf8_string_free(
+	 &types,
+	 NULL );
+
+	result = libfvalue_utf8_string_split(
+	          (uint8_t *) "a\tb\tc\td\te\tf\tg\th\ti\tj\tk\tl\tm\tn\to\tp\tq\tr\ts\tt\tbe",
+	          43,
+	          (uint8_t) '\t',
+	          &types,
+	          &error );
+
+	EWF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	format = LIBEWF_FORMAT_UNKNOWN;
+
+	result = libewf_single_files_parse_format(
+	          types,
+	          &format,
+	          &error );
+
+	EWF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	EWF_TEST_ASSERT_EQUAL_UINT8(
+	 "format",
+	 format,
+	 LIBEWF_FORMAT_LOGICAL_ENCASE6 );
+
+	libfvalue_split_utf8_string_free(
+	 &types,
+	 NULL );
+
+	result = libfvalue_utf8_string_split(
+	          (uint8_t *) "a\t\tc",
+	          5,
+	          (uint8_t) '\t',
+	          &types,
+	          &error );
+
+	EWF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = libewf_single_files_parse_format(
+	          types,
+	          &format,
+	          &error );
+
+	EWF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	EWF_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+	libfvalue_split_utf8_string_free(
+	 &types,
+	 NULL );
+
+	/* Test parse_record_values with cl value and fewer values than types
+	 */
+	result = ewf_test_single_files_create_stream_from_ascii(
+	          "cl\ttb\tn\n4096\n",
+	          &utf16_buffer,
+	          &data_stream,
+	          &line_reader );
+
+	EWF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = libewf_single_files_parse_record_values(
+	          single_files,
+	          line_reader,
+	          &media_size,
+	          &error );
+
+	EWF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	EWF_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	libewf_line_reader_free(
+	 &line_reader,
+	 NULL );
+	libfdata_stream_free(
+	 &data_stream,
+	 NULL );
+	memory_free(
+	 utf16_buffer );
+	utf16_buffer = NULL;
+
+	for( test_index = 0;
+	     test_index < 4;
+	     test_index++ )
+	{
+		result = ewf_test_single_files_create_stream_from_ascii(
+		          rec_bad_inputs[ test_index ],
+		          &utf16_buffer,
+		          &data_stream,
+		          &line_reader );
+
+		EWF_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 1 );
+
+		result = libewf_single_files_parse_record_values(
+		          single_files,
+		          line_reader,
+		          &media_size,
+		          &error );
+
+		EWF_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 -1 );
+
+		EWF_TEST_ASSERT_IS_NOT_NULL(
+		 "error",
+		 error );
+
+		libcerror_error_free(
+		 &error );
+		libewf_line_reader_free(
+		 &line_reader,
+		 NULL );
+		libfdata_stream_free(
+		 &data_stream,
+		 NULL );
+		memory_free(
+		 utf16_buffer );
+		utf16_buffer = NULL;
+	}
+	/* Test parse_perm_category with actual permission entry and error cases
+	 */
+	result = ewf_test_single_files_create_stream_from_ascii(
+	          "1\t1\n"
+	          "p\tn\ts\tpr\tnta\tnti\n"
+	          "0\t1\n"
+	          "1\t\t\t10\t\t\n"
+	          "0\t1\n"
+	          "1\t\t\t10\t\t\n"
+	          "0\t0\n"
+	          "1\tuser\tsid\t1\t1\t0\n",
+	          &utf16_buffer,
+	          &data_stream,
+	          &line_reader );
+
+	EWF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = libewf_single_files_parse_perm_category(
+	          single_files,
+	          line_reader,
+	          &error );
+
+	EWF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	EWF_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	libewf_line_reader_free(
+	 &line_reader,
+	 NULL );
+	libfdata_stream_free(
+	 &data_stream,
+	 NULL );
+	memory_free(
+	 utf16_buffer );
+	utf16_buffer = NULL;
+
+	for( test_index = 0;
+	     test_index < 8;
+	     test_index++ )
+	{
+		result = ewf_test_single_files_create_stream_from_ascii(
+		          perm_bad_inputs[ test_index ],
+		          &utf16_buffer,
+		          &data_stream,
+		          &line_reader );
+
+		EWF_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 1 );
+
+		result = libewf_single_files_parse_perm_category(
+		          single_files,
+		          line_reader,
+		          &error );
+
+		EWF_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 -1 );
+
+		EWF_TEST_ASSERT_IS_NOT_NULL(
+		 "error",
+		 error );
+
+		libcerror_error_free(
+		 &error );
+		libewf_line_reader_free(
+		 &line_reader,
+		 NULL );
+		libfdata_stream_free(
+		 &data_stream,
+		 NULL );
+		memory_free(
+		 utf16_buffer );
+		utf16_buffer = NULL;
+	}
+	/* Test parse_srce_category error cases
+	 */
+	for( test_index = 0;
+	     test_index < 8;
+	     test_index++ )
+	{
+		result = ewf_test_single_files_create_stream_from_ascii(
+		          srce_bad_inputs[ test_index ],
+		          &utf16_buffer,
+		          &data_stream,
+		          &line_reader );
+
+		EWF_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 1 );
+
+		result = libewf_single_files_parse_srce_category(
+		          single_files,
+		          line_reader,
+		          &error );
+
+		EWF_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 -1 );
+
+		EWF_TEST_ASSERT_IS_NOT_NULL(
+		 "error",
+		 error );
+
+		libcerror_error_free(
+		 &error );
+		libewf_line_reader_free(
+		 &line_reader,
+		 NULL );
+		libfdata_stream_free(
+		 &data_stream,
+		 NULL );
+		memory_free(
+		 utf16_buffer );
+		utf16_buffer = NULL;
+	}
+	/* Test parse_sub_category with 1 actual subject entry and error cases
+	 */
+	result = ewf_test_single_files_create_stream_from_ascii(
+	          "1\t1\n"
+	          "p\tn\tid\tnu\tco\tgu\n"
+	          "0\t1\n"
+	          "\t\t\t\t1 \t00000000000000000000000000000000\n"
+	          "0\t0\n"
+	          "\tsub1\t1\t\t1 \t00000000000000000000000000000000\n",
+	          &utf16_buffer,
+	          &data_stream,
+	          &line_reader );
+
+	EWF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = libewf_single_files_parse_sub_category(
+	          single_files,
+	          line_reader,
+	          &error );
+
+	EWF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	EWF_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	libewf_line_reader_free(
+	 &line_reader,
+	 NULL );
+	libfdata_stream_free(
+	 &data_stream,
+	 NULL );
+	memory_free(
+	 utf16_buffer );
+	utf16_buffer = NULL;
+
+	for( test_index = 0;
+	     test_index < 7;
+	     test_index++ )
+	{
+		result = ewf_test_single_files_create_stream_from_ascii(
+		          sub_bad_inputs[ test_index ],
+		          &utf16_buffer,
+		          &data_stream,
+		          &line_reader );
+
+		EWF_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 1 );
+
+		result = libewf_single_files_parse_sub_category(
+		          single_files,
+		          line_reader,
+		          &error );
+
+		EWF_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 -1 );
+
+		EWF_TEST_ASSERT_IS_NOT_NULL(
+		 "error",
+		 error );
+
+		libcerror_error_free(
+		 &error );
+		libewf_line_reader_free(
+		 &line_reader,
+		 NULL );
+		libfdata_stream_free(
+		 &data_stream,
+		 NULL );
+		memory_free(
+		 utf16_buffer );
+		utf16_buffer = NULL;
+	}
+	/* Test parse_entry_category error cases
+	 */
+	for( test_index = 0;
+	     test_index < 4;
+	     test_index++ )
+	{
+		result = ewf_test_single_files_create_stream_from_ascii(
+		          entry_bad_inputs[ test_index ],
+		          &utf16_buffer,
+		          &data_stream,
+		          &line_reader );
+
+		EWF_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 1 );
+
+		result = libewf_single_files_parse_entry_category(
+		          single_files,
+		          line_reader,
+		          &format,
+		          &error );
+
+		EWF_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 -1 );
+
+		EWF_TEST_ASSERT_IS_NOT_NULL(
+		 "error",
+		 error );
+
+		libcerror_error_free(
+		 &error );
+		libewf_line_reader_free(
+		 &line_reader,
+		 NULL );
+		libfdata_stream_free(
+		 &data_stream,
+		 NULL );
+		memory_free(
+		 utf16_buffer );
+		utf16_buffer = NULL;
+	}
+	/* Clean up
+	 */
+	result = libewf_single_files_free(
+	          &single_files,
+	          &error );
+
+	EWF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	EWF_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	return( 1 );
+
+on_error:
+	if( error != NULL )
+	{
+		libcerror_error_free(
+		 &error );
+	}
+	if( types != NULL )
+	{
+		libfvalue_split_utf8_string_free(
+		 &types,
+		 NULL );
+	}
+	if( line_reader != NULL )
+	{
+		libewf_line_reader_free(
+		 &line_reader,
+		 NULL );
+	}
+	if( data_stream != NULL )
+	{
+		libfdata_stream_free(
+		 &data_stream,
+		 NULL );
+	}
+	if( utf16_buffer != NULL )
+	{
+		memory_free(
+		 utf16_buffer );
+	}
+	if( single_files != NULL )
+	{
+		libewf_single_files_free(
+		 &single_files,
+		 NULL );
+	}
+	return( 0 );
+}
+
+/* Tests edge and error cases for libewf_single_files_read_data_stream
+ * Returns 1 if successful or 0 if not
+ */
+int ewf_test_single_files_read_data_stream_edge_cases(
+     void )
+{
+	const char *bad_streams[ 16 ] = {
+		"",
+		"4\n",
+		"5\n",
+		"5\nunknown\n",
+		"5\nrec\ntb\n1\nnotempty\n",
+		"5\nrec\ntb\n1\n",
+		"5\nrec\ntb\n1\n\nrec\ntb\n1\n\n",
+		"5\nperm\n0\t1\np\tpr\n0\t0\n1\t10\n\nperm\n0\t1\np\tpr\n0\t0\n1\t10\n\n",
+		"5\nsrce\n0\t1\np\tid\n0\t0\n1\t\n\nsrce\n0\t1\np\tid\n0\t0\n1\t\n\n",
+		"5\nsub\n0\t1\np\tn\n0\t0\n1\troot\n\nsub\n0\t1\np\tn\n0\t0\n1\troot\n\n",
+		"5\nentry\n0\t1\np\tn\n26\t0\n1\troot\n\nentry\n0\t1\np\tn\n26\t0\n1\troot\n\n",
+		"5\nperm\n0\t1\np\tpr\n0\t0\n1\t10\n\nsrce\n0\t1\np\tid\n0\t0\n1\t\n\nsub\n0\t1\np\tn\n0\t0\n1\troot\n\nrec\ntb\n1\n\n",
+		"5\nentry\n0\t1\np\tn\n26\t0\n1\troot\n\nsrce\n0\t1\np\tid\n0\t0\n1\t\n\nsub\n0\t1\np\tn\n0\t0\n1\troot\n\nrec\ntb\n1\n\n",
+		"5\nentry\n0\t1\np\tn\n26\t0\n1\troot\n\nperm\n0\t1\np\tpr\n0\t0\n1\t10\n\nsrce\n0\t1\np\tid\n0\t0\n1\t\n\nsub\n0\t1\np\tn\n0\t0\n1\troot\n\n",
+		"5\nentry\n0\t1\np\tn\n26\t0\n1\troot\n\nperm\n0\t1\np\tpr\n0\t0\n1\t10\n\nsub\n0\t1\np\tn\n0\t0\n1\troot\n\nrec\ntb\n1\n\n",
+		"5\nentry\n0\t1\np\tn\n26\t0\n1\troot\n\nperm\n0\t1\np\tpr\n0\t0\n1\t10\n\nsrce\n0\t1\np\tid\n0\t0\n1\t\n\nrec\ntb\n1\n\n" };
+
+	libcerror_error_t *error            = NULL;
+	libewf_single_files_t *single_files = NULL;
+	libfdata_stream_t *data_stream      = NULL;
+	uint8_t *utf16_buffer               = NULL;
+	size64_t media_size                 = 0;
+	uint8_t format                      = 0;
+	int result                          = 0;
+	int test_index                      = 0;
+
+#if defined( HAVE_EWF_TEST_MEMORY )
+	int number_of_malloc_fail_tests     = 100;
+	int test_number                     = 0;
+#endif
+
+	for( test_index = 0;
+	     test_index < 16;
+	     test_index++ )
+	{
+		result = libewf_single_files_initialize(
+		          &single_files,
+		          &error );
+
+		EWF_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 1 );
+
+		result = ewf_test_single_files_create_stream_from_ascii(
+		          bad_streams[ test_index ],
+		          &utf16_buffer,
+		          &data_stream,
+		          NULL );
+
+		EWF_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 1 );
+
+		result = libewf_single_files_read_data_stream(
+		          single_files,
+		          data_stream,
+		          NULL,
+		          &media_size,
+		          &format,
+		          &error );
+
+		EWF_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 -1 );
+
+		EWF_TEST_ASSERT_IS_NOT_NULL(
+		 "error",
+		 error );
+
+		libcerror_error_free(
+		 &error );
+		libfdata_stream_free(
+		 &data_stream,
+		 NULL );
+		memory_free(
+		 utf16_buffer );
+		utf16_buffer = NULL;
+		libewf_single_files_free(
+		 &single_files,
+		 NULL );
+	}
+	/* Test valid stream with trailing data after all 5 categories
+	 */
+	result = libewf_single_files_initialize(
+	          &single_files,
+	          &error );
+
+	EWF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = ewf_test_single_files_create_stream_from_ascii(
+	          "5\n"
+	          "rec\ntb\n1\n\n"
+	          "perm\n0\t1\np\tpr\n0\t0\n1\t10\n\n"
+	          "srce\n0\t1\np\tid\n0\t0\n1\t\n\n"
+	          "sub\n0\t1\np\tn\n0\t0\n1\troot\n\n"
+	          "entry\n0\t1\np\tn\n26\t0\n1\troot\n\n"
+	          "trailing\n",
+	          &utf16_buffer,
+	          &data_stream,
+	          NULL );
+
+	EWF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = libewf_single_files_read_data_stream(
+	          single_files,
+	          data_stream,
+	          NULL,
+	          &media_size,
+	          &format,
+	          &error );
+
+	EWF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	EWF_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	libfdata_stream_free(
+	 &data_stream,
+	 NULL );
+	memory_free(
+	 utf16_buffer );
+	utf16_buffer = NULL;
+	libewf_single_files_free(
+	 &single_files,
+	 NULL );
+
+#if defined( HAVE_EWF_TEST_MEMORY )
+
+	for( test_number = 0;
+	     test_number < number_of_malloc_fail_tests;
+	     test_number++ )
+	{
+		result = libewf_single_files_initialize(
+		          &single_files,
+		          &error );
+
+		EWF_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 1 );
+
+		result = libewf_data_stream_initialize_from_buffer(
+		          &data_stream,
+		          ewf_test_single_files_data1,
+		          5700,
+		          &error );
+
+		EWF_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 1 );
+
+		ewf_test_malloc_attempts_before_fail = test_number;
+
+		result = libewf_single_files_read_data_stream(
+		          single_files,
+		          data_stream,
+		          NULL,
+		          &media_size,
+		          &format,
+		          &error );
+
+		ewf_test_malloc_attempts_before_fail = -1;
+
+		if( result == -1 )
+		{
+			EWF_TEST_ASSERT_IS_NOT_NULL(
+			 "error",
+			 error );
+
+			libcerror_error_free(
+			 &error );
+		}
+		else
+		{
+			EWF_TEST_ASSERT_EQUAL_INT(
+			 "result",
+			 result,
+			 1 );
+
+			EWF_TEST_ASSERT_IS_NULL(
+			 "error",
+			 error );
+		}
+		libfdata_stream_free(
+		 &data_stream,
+		 NULL );
+		libewf_single_files_free(
+		 &single_files,
+		 NULL );
+	}
+#endif /* defined( HAVE_EWF_TEST_MEMORY ) */
+
+	return( 1 );
+
+on_error:
+	if( error != NULL )
+	{
+		libcerror_error_free(
+		 &error );
+	}
+	if( data_stream != NULL )
+	{
+		libfdata_stream_free(
+		 &data_stream,
+		 NULL );
+	}
+	if( utf16_buffer != NULL )
+	{
+		memory_free(
+		 utf16_buffer );
+	}
+	if( single_files != NULL )
+	{
+		libewf_single_files_free(
+		 &single_files,
+		 NULL );
+	}
+	return( 0 );
+}
+
+/* Tests the libewf_single_files_get_number_of_permission_groups function
+ * Returns 1 if successful or 0 if not
+ */
+int ewf_test_single_files_get_number_of_permission_groups(
+     libewf_single_files_t *single_files )
+{
+	libcerror_error_t *error        = NULL;
+	int number_of_permission_groups = 0;
+	int result                      = 0;
+
+	/* Test regular cases
+	 */
+	result = libewf_single_files_get_number_of_permission_groups(
+	          single_files,
+	          &number_of_permission_groups,
+	          &error );
+
+	EWF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	EWF_TEST_ASSERT_EQUAL_INT(
+	 "number_of_permission_groups",
+	 number_of_permission_groups,
+	 1 );
+
+	EWF_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	/* Test error cases
+	 */
+	result = libewf_single_files_get_number_of_permission_groups(
+	          NULL,
+	          &number_of_permission_groups,
+	          &error );
+
+	EWF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	EWF_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libewf_single_files_get_number_of_permission_groups(
+	          single_files,
+	          NULL,
+	          &error );
+
+	EWF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	EWF_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	return( 1 );
+
+on_error:
+	if( error != NULL )
+	{
+		libcerror_error_free(
+		 &error );
+	}
+	return( 0 );
+}
+
+/* Tests the libewf_single_files_get_permission_group_by_index function
+ * Returns 1 if successful or 0 if not
+ */
+int ewf_test_single_files_get_permission_group_by_index(
+     libewf_single_files_t *single_files )
+{
+	libcerror_error_t *error                    = NULL;
+	libewf_permission_group_t *permission_group = NULL;
+	int result                                  = 0;
+
+	/* Test regular cases
+	 */
+	result = libewf_single_files_get_permission_group_by_index(
+	          single_files,
+	          0,
+	          &permission_group,
+	          &error );
+
+	EWF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	EWF_TEST_ASSERT_IS_NOT_NULL(
+	 "permission_group",
+	 permission_group );
+
+	EWF_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	/* Test error cases
+	 */
+	result = libewf_single_files_get_permission_group_by_index(
+	          NULL,
+	          0,
+	          &permission_group,
+	          &error );
+
+	EWF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	EWF_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libewf_single_files_get_permission_group_by_index(
+	          single_files,
+	          -1,
+	          &permission_group,
+	          &error );
+
+	EWF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	EWF_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libewf_single_files_get_permission_group_by_index(
+	          single_files,
+	          0,
+	          NULL,
+	          &error );
+
+	EWF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	EWF_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	return( 1 );
+
+on_error:
+	if( error != NULL )
+	{
+		libcerror_error_free(
+		 &error );
+	}
+	return( 0 );
+}
+
+/* Tests the libewf_single_files_get_source_by_index function
+ * Returns 1 if successful or 0 if not
+ */
+int ewf_test_single_files_get_source_by_index(
+     libewf_single_files_t *single_files )
+{
+	libcerror_error_t *error        = NULL;
+	libewf_lef_source_t *lef_source = NULL;
+	int result                      = 0;
+
+	/* Test regular cases
+	 */
+	result = libewf_single_files_get_source_by_index(
+	          single_files,
+	          0,
+	          &lef_source,
+	          &error );
+
+	EWF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	EWF_TEST_ASSERT_IS_NOT_NULL(
+	 "lef_source",
+	 lef_source );
+
+	EWF_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	/* Test error cases
+	 */
+	result = libewf_single_files_get_source_by_index(
+	          NULL,
+	          0,
+	          &lef_source,
+	          &error );
+
+	EWF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	EWF_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libewf_single_files_get_source_by_index(
+	          single_files,
+	          -1,
+	          &lef_source,
+	          &error );
+
+	EWF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	EWF_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libewf_single_files_get_source_by_index(
+	          single_files,
+	          0,
+	          NULL,
+	          &error );
+
+	EWF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	EWF_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	return( 1 );
+
+on_error:
+	if( error != NULL )
+	{
+		libcerror_error_free(
+		 &error );
+	}
+	return( 0 );
+}
+
 #endif /* defined( __GNUC__ ) && !defined( LIBEWF_DLL_IMPORT ) */
 
 /* The main program
@@ -2955,13 +4778,20 @@ int main(
 	 single_files,
 	 line_reader );
 
-	/* TODO: add tests for libewf_single_files_parse_file_entry */
+	EWF_TEST_RUN_WITH_ARGS(
+	 "libewf_single_files_parse_file_entry",
+	 ewf_test_single_files_parse_file_entry,
+	 single_files );
 
 	EWF_TEST_RUN_WITH_ARGS(
 	 "libewf_single_files_parse_file_entry_number_of_sub_entries",
 	 ewf_test_single_files_parse_file_entry_number_of_sub_entries,
 	 single_files,
 	 line_reader );
+
+	EWF_TEST_RUN(
+	 "libewf_single_files_parse_edge_cases",
+	 ewf_test_single_files_parse_edge_cases );
 
 	/* Clean up
 	 */
@@ -3021,6 +4851,10 @@ int main(
 	EWF_TEST_RUN(
 	 "libewf_single_files_read_data_stream",
 	 ewf_test_single_files_read_data_stream );
+
+	EWF_TEST_RUN(
+	 "libewf_single_files_read_data_stream_edge_cases",
+	 ewf_test_single_files_read_data_stream_edge_cases );
 
 #if !defined( __BORLANDC__ ) || ( __BORLANDC__ >= 0x0560 )
 
@@ -3086,7 +4920,20 @@ int main(
 	 ewf_test_single_files_get_file_entry_tree_root_node,
 	 single_files );
 
-	/* TODO: add tests for libewf_single_files_get_source_by_index */
+	EWF_TEST_RUN_WITH_ARGS(
+	 "libewf_single_files_get_number_of_permission_groups",
+	 ewf_test_single_files_get_number_of_permission_groups,
+	 single_files );
+
+	EWF_TEST_RUN_WITH_ARGS(
+	 "libewf_single_files_get_permission_group_by_index",
+	 ewf_test_single_files_get_permission_group_by_index,
+	 single_files );
+
+	EWF_TEST_RUN_WITH_ARGS(
+	 "libewf_single_files_get_source_by_index",
+	 ewf_test_single_files_get_source_by_index,
+	 single_files );
 
 	/* Clean up
 	 */

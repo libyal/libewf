@@ -517,7 +517,8 @@ int ewf_test_tools_device_handle_open_input(
 
 	/* Test regular cases
 	 */
-/* TODO implement */
+/* TODO implement
+ */
 
 	/* Test error cases
 	 */
@@ -625,7 +626,8 @@ int ewf_test_tools_device_handle_open_smdev_input(
 
 	/* Test regular cases
 	 */
-/* TODO implement */
+/* TODO implement
+ */
 
 	/* Test error cases
 	 */
@@ -773,7 +775,8 @@ int ewf_test_tools_device_handle_open_odraw_input(
 
 	/* Test regular cases
 	 */
-/* TODO implement */
+/* TODO implement
+ */
 
 	/* Test error cases
 	 */
@@ -921,7 +924,8 @@ int ewf_test_tools_device_handle_open_smraw_input(
 
 	/* Test regular cases
 	 */
-/* TODO implement */
+/* TODO implement
+ */
 
 	/* Test error cases
 	 */
@@ -1048,7 +1052,8 @@ int ewf_test_tools_device_handle_close(
 
 	/* Test regular cases
 	 */
-/* TODO implement */
+/* TODO implement
+ */
 
 	/* Test error cases
 	 */
@@ -1671,15 +1676,20 @@ int main(
 	 "device_handle_close",
 	 ewf_test_tools_device_handle_close );
 
-	/* TODO add tests for device_handle_read_storage_media_buffer */
+	/* TODO add tests for device_handle_read_storage_media_buffer
+	 */
 
-	/* TODO add tests for device_handle_seek_offset */
+	/* TODO add tests for device_handle_seek_offset
+	 */
 
-	/* TODO add tests for device_handle_prompt_for_string */
+	/* TODO add tests for device_handle_prompt_for_string
+	 */
 
-	/* TODO add tests for device_handle_prompt_for_number_of_error_retries */
+	/* TODO add tests for device_handle_prompt_for_number_of_error_retries
+	 */
 
-	/* TODO add tests for device_handle_prompt_for_zero_buffer_on_error */
+	/* TODO add tests for device_handle_prompt_for_zero_buffer_on_error
+	 */
 
 	EWF_TEST_RUN_WITH_ARGS(
 	 "device_handle_get_type",
@@ -1701,42 +1711,53 @@ int main(
 	 ewf_test_tools_device_handle_get_bytes_per_sector,
 	 device_handle );
 
-	/* TODO add tests for device_handle_get_information_value */
+	/* TODO add tests for device_handle_get_information_value
+	 */
 
 	EWF_TEST_RUN_WITH_ARGS(
 	 "device_handle_get_number_of_sessions",
 	 ewf_test_tools_device_handle_get_number_of_sessions,
 	 device_handle );
 
-	/* TODO add tests for device_handle_get_session */
+	/* TODO add tests for device_handle_get_session
+	 */
 
 	EWF_TEST_RUN_WITH_ARGS(
 	 "device_handle_get_number_of_tracks",
 	 ewf_test_tools_device_handle_get_number_of_tracks,
 	 device_handle );
 
-	/* TODO add tests for device_handle_get_track */
+	/* TODO add tests for device_handle_get_track
+	 */
 
-	/* TODO add tests for device_handle_set_string */
+	/* TODO add tests for device_handle_set_string
+	 */
 
-	/* TODO add tests for device_handle_set_number_of_error_retries */
+	/* TODO add tests for device_handle_set_number_of_error_retries
+	 */
 
-	/* TODO add tests for device_handle_set_error_values */
+	/* TODO add tests for device_handle_set_error_values
+	 */
 
 	EWF_TEST_RUN_WITH_ARGS(
 	 "device_handle_get_number_of_read_errors",
 	 ewf_test_tools_device_handle_get_number_of_read_errors,
 	 device_handle );
 
-	/* TODO add tests for device_handle_get_read_error */
+	/* TODO add tests for device_handle_get_read_error
+	 */
 
-	/* TODO add tests for device_handle_media_information_fprint */
+	/* TODO add tests for device_handle_media_information_fprint
+	 */
 
-	/* TODO add tests for device_handle_read_errors_fprint */
+	/* TODO add tests for device_handle_read_errors_fprint
+	 */
 
-	/* TODO add tests for device_handle_sessions_fprint */
+	/* TODO add tests for device_handle_sessions_fprint
+	 */
 
-	/* TODO add tests for device_handle_tracks_fprint */
+	/* TODO add tests for device_handle_tracks_fprint
+	 */
 
 	/* Clean up
 	 */

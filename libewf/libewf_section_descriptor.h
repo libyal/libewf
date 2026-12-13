@@ -40,10 +40,10 @@ struct libewf_section_descriptor
 	 */
 	uint32_t type;
 
-        /* The section type string
-         * consists of maximum 16 bytes
-         */
-        uint8_t type_string[ 17 ];
+	/* The section type string
+	 * consists of maximum 16 bytes
+	 */
+	uint8_t type_string[ 17 ];
 
 	/* The section type string length
 	 */

@@ -32,6 +32,15 @@
 extern "C" {
 #endif
 
+int libewf_sector_range_list_empty_value_free(
+     intptr_t **value,
+     libcerror_error_t **error );
+
+int libewf_sector_range_list_empty_value_clone(
+     intptr_t **destination_value,
+     intptr_t *source_value,
+     libcerror_error_t **error );
+
 int libewf_sector_range_list_get_range(
      libcdata_array_t *sector_range_list,
      uint32_t range_index,

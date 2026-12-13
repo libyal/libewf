@@ -35,7 +35,7 @@
 #include <libbfio.h>
 #endif
 
-#ifdef __cplusplus
+#if defined( __cplusplus )
 extern "C" {
 #endif
 
@@ -2775,7 +2775,7 @@ int libewf_subject_free(
      libewf_subject_t **subject,
      libewf_error_t **error );
 
-#ifdef __cplusplus
+#if defined( __cplusplus )
 }
 #endif
 

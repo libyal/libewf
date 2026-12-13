@@ -99,9 +99,9 @@ struct libewf_segment_file
 	 */
 	off64_t last_section_offset;
 
-        /* The the sections list
-         */
-        libfdata_list_t *sections_list;
+	/* The sections list
+	 */
+	libfdata_list_t *sections_list;
 
 	/* The device information section index
 	 */

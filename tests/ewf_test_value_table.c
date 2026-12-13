@@ -627,6 +627,63 @@ int ewf_test_value_table_get_utf8_value_size(
 	libcerror_error_free(
 	 &error );
 
+	result = libewf_value_table_get_utf8_value_size(
+	          value_table,
+	          NULL,
+	          10,
+	          &utf8_value_size,
+	          &error );
+
+	EWF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libewf_value_table_get_utf8_value_size(
+	          value_table,
+	          (uint8_t *) "identifier",
+	          (size_t) SSIZE_MAX + 1,
+	          &utf8_value_size,
+	          &error );
+
+	EWF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libewf_value_table_get_utf8_value_size(
+	          value_table,
+	          (uint8_t *) "identifier",
+	          10,
+	          NULL,
+	          &error );
+
+	EWF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libewf_value_table_get_utf8_value_size(
+	          value_table,
+	          (uint8_t *) "missing_id",
+	          10,
+	          &utf8_value_size,
+	          &error );
+
+	EWF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 0 );
+
 	/* Clean up
 	 */
 	result = libfvalue_table_free(
@@ -758,7 +815,7 @@ int ewf_test_value_table_get_utf8_value(
 	 result,
 	 0 );
 
-	/* Test error cases
+	/* Test error cases: NULL identifier, identifier_length > SSIZE_MAX, NULL value, buffer too small
 	 */
 	result = libewf_value_table_get_utf8_value(
 	          NULL,
@@ -779,6 +836,71 @@ int ewf_test_value_table_get_utf8_value(
 
 	libcerror_error_free(
 	 &error );
+
+	result = libewf_value_table_get_utf8_value(
+	          value_table,
+	          NULL,
+	          10,
+	          value,
+	          16,
+	          &error );
+
+	EWF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libewf_value_table_get_utf8_value(
+	          value_table,
+	          (uint8_t *) "identifier",
+	          (size_t) SSIZE_MAX + 1,
+	          value,
+	          16,
+	          &error );
+
+	EWF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libewf_value_table_get_utf8_value(
+	          value_table,
+	          (uint8_t *) "identifier",
+	          10,
+	          value,
+	          1,
+	          &error );
+
+	EWF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libewf_value_table_get_utf8_value(
+	          value_table,
+	          (uint8_t *) "missing_id",
+	          10,
+	          value,
+	          16,
+	          &error );
+
+	EWF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 0 );
+
+	EWF_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
 
 	/* Clean up
 	 */
@@ -826,6 +948,9 @@ int ewf_test_value_table_copy_value_from_utf8_string(
 	libcerror_error_t *error       = NULL;
 	libfvalue_table_t *value_table = NULL;
 	int result                     = 0;
+#if defined( HAVE_EWF_TEST_MEMORY )
+	int test_number                = 0;
+#endif
 
 	/* Initialize test
 	 */
@@ -943,6 +1068,75 @@ int ewf_test_value_table_copy_value_from_utf8_string(
 
 	libcerror_error_free(
 	 &error );
+
+	/* Test NULL utf8_string (copy fails)
+	 */
+	result = libewf_value_table_copy_value_from_utf8_string(
+	          value_table,
+	          (uint8_t *) "identifier",
+	          10,
+	          NULL,
+	          4,
+	          &error );
+
+	EWF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	/* Test inserting new identifier (not yet in table)
+	 */
+	result = libewf_value_table_copy_value_from_utf8_string(
+	          value_table,
+	          (uint8_t *) "new_ident",
+	          9,
+	          utf8_string,
+	          4,
+	          &error );
+
+	EWF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+#if defined( HAVE_EWF_TEST_MEMORY )
+	for( test_number = 0;
+	     test_number < 8;
+	     test_number++ )
+	{
+		ewf_test_malloc_attempts_before_fail = test_number;
+
+		result = libewf_value_table_copy_value_from_utf8_string(
+		          value_table,
+		          (uint8_t *) "memfail_id",
+		          10,
+		          utf8_string,
+		          4,
+		          &error );
+
+		if( ewf_test_malloc_attempts_before_fail != -1 )
+		{
+			ewf_test_malloc_attempts_before_fail = -1;
+		}
+		else
+		{
+			EWF_TEST_ASSERT_EQUAL_INT(
+			 "result",
+			 result,
+			 -1 );
+
+			EWF_TEST_ASSERT_IS_NOT_NULL(
+			 "error",
+			 error );
+
+			libcerror_error_free(
+			 &error );
+		}
+	}
+#endif /* defined( HAVE_EWF_TEST_MEMORY ) */
 
 	/* Clean up
 	 */
@@ -1097,6 +1291,63 @@ int ewf_test_value_table_get_utf16_value_size(
 	libcerror_error_free(
 	 &error );
 
+	result = libewf_value_table_get_utf16_value_size(
+	          value_table,
+	          NULL,
+	          10,
+	          &utf16_value_size,
+	          &error );
+
+	EWF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libewf_value_table_get_utf16_value_size(
+	          value_table,
+	          (uint8_t *) "identifier",
+	          (size_t) SSIZE_MAX + 1,
+	          &utf16_value_size,
+	          &error );
+
+	EWF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libewf_value_table_get_utf16_value_size(
+	          value_table,
+	          (uint8_t *) "identifier",
+	          10,
+	          NULL,
+	          &error );
+
+	EWF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libewf_value_table_get_utf16_value_size(
+	          value_table,
+	          (uint8_t *) "missing_id",
+	          10,
+	          &utf16_value_size,
+	          &error );
+
+	EWF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 0 );
+
 	/* Clean up
 	 */
 	result = libfvalue_table_free(
@@ -1250,6 +1501,67 @@ int ewf_test_value_table_get_utf16_value(
 	libcerror_error_free(
 	 &error );
 
+	result = libewf_value_table_get_utf16_value(
+	          value_table,
+	          NULL,
+	          10,
+	          value,
+	          16,
+	          &error );
+
+	EWF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libewf_value_table_get_utf16_value(
+	          value_table,
+	          (uint8_t *) "identifier",
+	          (size_t) SSIZE_MAX + 1,
+	          value,
+	          16,
+	          &error );
+
+	EWF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libewf_value_table_get_utf16_value(
+	          value_table,
+	          (uint8_t *) "identifier",
+	          10,
+	          value,
+	          1,
+	          &error );
+
+	EWF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libewf_value_table_get_utf16_value(
+	          value_table,
+	          (uint8_t *) "missing_id",
+	          10,
+	          value,
+	          16,
+	          &error );
+
+	EWF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 0 );
+
 	/* Clean up
 	 */
 	result = libfvalue_table_free(
@@ -1296,6 +1608,9 @@ int ewf_test_value_table_copy_value_from_utf16_string(
 	libcerror_error_t *error       = NULL;
 	libfvalue_table_t *value_table = NULL;
 	int result                     = 0;
+#if defined( HAVE_EWF_TEST_MEMORY )
+	int test_number                = 0;
+#endif
 
 	/* Initialize test
 	 */
@@ -1414,6 +1729,75 @@ int ewf_test_value_table_copy_value_from_utf16_string(
 	libcerror_error_free(
 	 &error );
 
+	/* Test NULL utf16_string (copy fails)
+	 */
+	result = libewf_value_table_copy_value_from_utf16_string(
+	          value_table,
+	          (uint8_t *) "identifier",
+	          10,
+	          NULL,
+	          4,
+	          &error );
+
+	EWF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	/* Test inserting new identifier (not yet in table)
+	 */
+	result = libewf_value_table_copy_value_from_utf16_string(
+	          value_table,
+	          (uint8_t *) "new_ident",
+	          9,
+	          utf16_string,
+	          4,
+	          &error );
+
+	EWF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+#if defined( HAVE_EWF_TEST_MEMORY )
+	for( test_number = 0;
+	     test_number < 8;
+	     test_number++ )
+	{
+		ewf_test_malloc_attempts_before_fail = test_number;
+
+		result = libewf_value_table_copy_value_from_utf16_string(
+		          value_table,
+		          (uint8_t *) "memfail_id",
+		          10,
+		          utf16_string,
+		          4,
+		          &error );
+
+		if( ewf_test_malloc_attempts_before_fail != -1 )
+		{
+			ewf_test_malloc_attempts_before_fail = -1;
+		}
+		else
+		{
+			EWF_TEST_ASSERT_EQUAL_INT(
+			 "result",
+			 result,
+			 -1 );
+
+			EWF_TEST_ASSERT_IS_NOT_NULL(
+			 "error",
+			 error );
+
+			libcerror_error_free(
+			 &error );
+		}
+	}
+#endif /* defined( HAVE_EWF_TEST_MEMORY ) */
+
 	/* Clean up
 	 */
 	result = libfvalue_table_free(
@@ -1514,6 +1898,6 @@ int main(
 on_error:
 	return( EXIT_FAILURE );
 
-#endif /* defined( __GNUC__ ) && !defined( LIBEWF_DLL_IMPORT ) */
+#endif
 }
 

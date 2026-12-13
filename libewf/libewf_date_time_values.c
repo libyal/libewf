@@ -698,7 +698,7 @@ on_error:
 	{
 		libfvalue_split_utf8_string_free(
 		 &date_time_values,
-	         NULL );
+		 NULL );
 	}
 	return( -1 );
 }
@@ -901,36 +901,36 @@ int libewf_utf8_string_day_of_week_copy_to_time_elements(
 	}
 	else if( narrow_string_compare(
 	          utf8_string,
-		  "Tue",
-		  3 ) == 0 )
+	          "Tue",
+	          3 ) == 0 )
 	{
 		time_elements->tm_wday = 2;
 	}
 	else if( narrow_string_compare(
 	          utf8_string,
-		  "Wed",
-		  3 ) == 0 )
+	          "Wed",
+	          3 ) == 0 )
 	{
 		time_elements->tm_wday = 3;
 	}
 	else if( narrow_string_compare(
 	          utf8_string,
-		  "Thu",
-		  3 ) == 0 )
+	          "Thu",
+	          3 ) == 0 )
 	{
 		time_elements->tm_wday = 4;
 	}
 	else if( narrow_string_compare(
 	          utf8_string,
-		  "Fri",
-		  3 ) == 0 )
+	          "Fri",
+	          3 ) == 0 )
 	{
 		time_elements->tm_wday = 5;
 	}
 	else if( narrow_string_compare(
 	          utf8_string,
-		  "Sat",
-		  3 ) == 0 )
+	          "Sat",
+	          3 ) == 0 )
 	{
 		time_elements->tm_wday = 6;
 	}
@@ -1291,79 +1291,79 @@ int libewf_utf8_string_month_copy_to_time_elements(
 			time_elements->tm_mon = 0;
 		}
 		else if( narrow_string_compare(
-			  utf8_string,
-			  "Feb",
-			  3 ) == 0 )
+		          utf8_string,
+		          "Feb",
+		          3 ) == 0 )
 		{
 			time_elements->tm_mon = 1;
 		}
 		else if( narrow_string_compare(
-			  utf8_string,
-			  "Mar",
-			  3 ) == 0 )
+		          utf8_string,
+		          "Mar",
+		          3 ) == 0 )
 		{
 			time_elements->tm_mon = 2;
 		}
 		else if( narrow_string_compare(
-			  utf8_string,
-			  "Apr",
-			  3 ) == 0 )
+		          utf8_string,
+		          "Apr",
+		          3 ) == 0 )
 		{
 			time_elements->tm_mon = 3;
 		}
 		else if( narrow_string_compare(
-			  utf8_string,
-			  "May",
-			  3 ) == 0 )
+		          utf8_string,
+		          "May",
+		          3 ) == 0 )
 		{
 			time_elements->tm_mon = 4;
 		}
 		else if( narrow_string_compare(
-			  utf8_string,
-			  "Jun",
-			  3 ) == 0 )
+		          utf8_string,
+		          "Jun",
+		          3 ) == 0 )
 		{
 			time_elements->tm_mon = 5;
 		}
 		else if( narrow_string_compare(
-			  utf8_string,
-			  "Jul",
-			  3 ) == 0 )
+		          utf8_string,
+		          "Jul",
+		          3 ) == 0 )
 		{
 			time_elements->tm_mon = 6;
 		}
 		else if( narrow_string_compare(
-			  utf8_string,
-			  "Aug",
-			  3 ) == 0 )
+		          utf8_string,
+		          "Aug",
+		          3 ) == 0 )
 		{
 			time_elements->tm_mon = 7;
 		}
 		else if( narrow_string_compare(
-			  utf8_string,
-			  "Sep",
-			  3 ) == 0 )
+		          utf8_string,
+		          "Sep",
+		          3 ) == 0 )
 		{
 			time_elements->tm_mon = 8;
 		}
 		else if( narrow_string_compare(
-			  utf8_string,
-			  "Oct",
-			  3 ) == 0 )
+		          utf8_string,
+		          "Oct",
+		          3 ) == 0 )
 		{
 			time_elements->tm_mon = 9;
 		}
 		else if( narrow_string_compare(
-			  utf8_string,
-			  "Nov",
-			  3 ) == 0 )
+		          utf8_string,
+		          "Nov",
+		          3 ) == 0 )
 		{
 			time_elements->tm_mon = 10;
 		}
 		else if( narrow_string_compare(
-			  utf8_string,
-			  "Dec",
-			  3 ) == 0 )
+		          utf8_string,
+		          "Dec",
+		          3 ) == 0 )
 		{
 			time_elements->tm_mon = 11;
 		}
@@ -1467,7 +1467,7 @@ int libewf_utf8_string_year_copy_to_time_elements(
 
 		return( -1 );
 	}
-	time_elements->tm_year = (int)( value_64bit - 1900 );
+	time_elements->tm_year = (int) ( value_64bit - 1900 );
 
 	return( 1 );
 }

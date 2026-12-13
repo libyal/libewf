@@ -36,11 +36,10 @@
 #include "libewf_chunk_table.h"
 #include "libewf_io_handle.h"
 #include "libewf_libbfio.h"
-#include "libewf_libcerror.h"
 #include "libewf_libcdata.h"
+#include "libewf_libcerror.h"
 #include "libewf_libfdata.h"
 #include "libewf_libfvalue.h"
-#include "libewf_io_handle.h"
 #include "libewf_media_values.h"
 #include "libewf_read_io_handle.h"
 #include "libewf_segment_file.h"
@@ -157,45 +156,45 @@ struct libewf_write_io_handle
 	 */
 	uint32_t chunks_section_padding_size;
 
-        /* The (total) number of chunks written
-         */
-        uint64_t number_of_chunks_written;
+	/* The (total) number of chunks written
+	 */
+	uint64_t number_of_chunks_written;
 
-        /* The current segment file IO pool entry
-         */
-        int current_file_io_pool_entry;
+	/* The current segment file IO pool entry
+	 */
+	int current_file_io_pool_entry;
 
-        /* The current segment number
-         */
-        uint32_t current_segment_number;
+	/* The current segment number
+	 */
+	uint32_t current_segment_number;
 
-        /* The current segment file
-         */
-        libewf_segment_file_t *current_segment_file;
+	/* The current segment file
+	 */
+	libewf_segment_file_t *current_segment_file;
 
-        /* The managed segment file
-         */
-        libewf_segment_file_t *managed_segment_file;
+	/* The managed segment file
+	 */
+	libewf_segment_file_t *managed_segment_file;
 
-        /* The number of chunks written of the current segment file
-         */
-        uint64_t number_of_chunks_written_to_segment_file;
+	/* The number of chunks written of the current segment file
+	 */
+	uint64_t number_of_chunks_written_to_segment_file;
 
-        /* The number of chunks written of the current (chunks) section
-         */
-        uint32_t number_of_chunks_written_to_section;
+	/* The number of chunks written of the current (chunks) section
+	 */
+	uint32_t number_of_chunks_written_to_section;
 
-        /* The determined (estimated) number of chunks per segment file
-         */
-        uint64_t chunks_per_segment_file;
+	/* The determined (estimated) number of chunks per segment file
+	 */
+	uint64_t chunks_per_segment_file;
 
-        /* The determined (estimated) number of chunks per section
-         */
-        uint32_t chunks_per_section;
+	/* The determined (estimated) number of chunks per section
+	 */
+	uint32_t chunks_per_section;
 
-        /* The maximum number of chunks that can be written to a chunks section
-         */
-        uint32_t maximum_chunks_per_section;
+	/* The maximum number of chunks that can be written to a chunks section
+	 */
+	uint32_t maximum_chunks_per_section;
 
 	/* The offset of the chunks section within the current segment file
 	 */

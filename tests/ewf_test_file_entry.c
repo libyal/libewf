@@ -44,6 +44,10 @@
 
 #include "../libewf/libewf_data_stream.h"
 #include "../libewf/libewf_file_entry.h"
+#include "../libewf/libewf_lef_extended_attribute.h"
+#include "../libewf/libewf_lef_file_entry.h"
+#include "../libewf/libewf_lef_permission.h"
+#include "../libewf/libewf_permission_group.h"
 #include "../libewf/libewf_single_files.h"
 
 #define EWF_TEST_FILE_ENTRY_READ_BUFFER_SIZE	4096
@@ -2938,6 +2942,1238 @@ on_error:
 	return( 0 );
 }
 
+/* Tests the libewf_file_entry_seek_offset and libewf_file_entry_get_offset functions
+ * Returns 1 if successful or 0 if not
+ */
+int ewf_test_file_entry_seek_and_get_offset(
+     libewf_file_entry_t *file_entry )
+{
+	uint8_t buffer[ 64 ];
+
+	libcerror_error_t *error = NULL;
+	off64_t offset           = 0;
+	ssize_t read_count       = 0;
+	int result               = 0;
+
+	/* Test regular cases
+	 */
+	result = libewf_file_entry_get_offset(
+	          file_entry,
+	          &offset,
+	          &error );
+
+	EWF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	EWF_TEST_ASSERT_EQUAL_INT64(
+	 "offset",
+	 offset,
+	 (off64_t) 0 );
+
+	EWF_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	offset = libewf_file_entry_seek_offset(
+	          file_entry,
+	          0,
+	          SEEK_SET,
+	          &error );
+
+	EWF_TEST_ASSERT_EQUAL_INT64(
+	 "offset",
+	 offset,
+	 (off64_t) 0 );
+
+	EWF_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	offset = libewf_file_entry_seek_offset(
+	          file_entry,
+	          0,
+	          SEEK_CUR,
+	          &error );
+
+	EWF_TEST_ASSERT_EQUAL_INT64(
+	 "offset",
+	 offset,
+	 (off64_t) 0 );
+
+	offset = libewf_file_entry_seek_offset(
+	          file_entry,
+	          0,
+	          SEEK_END,
+	          &error );
+
+	EWF_TEST_ASSERT_NOT_EQUAL_INT64(
+	 "offset",
+	 offset,
+	 (off64_t) -1 );
+
+	/* Test error cases
+	 */
+	result = libewf_file_entry_get_offset(
+	          NULL,
+	          &offset,
+	          &error );
+
+	EWF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libewf_file_entry_get_offset(
+	          file_entry,
+	          NULL,
+	          &error );
+
+	EWF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	offset = libewf_file_entry_seek_offset(
+	          NULL,
+	          0,
+	          SEEK_SET,
+	          &error );
+
+	EWF_TEST_ASSERT_EQUAL_INT64(
+	 "offset",
+	 offset,
+	 (off64_t) -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	offset = libewf_file_entry_seek_offset(
+	          file_entry,
+	          -1,
+	          SEEK_SET,
+	          &error );
+
+	EWF_TEST_ASSERT_EQUAL_INT64(
+	 "offset",
+	 offset,
+	 (off64_t) -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	offset = libewf_file_entry_seek_offset(
+	          file_entry,
+	          0,
+	          99,
+	          &error );
+
+	EWF_TEST_ASSERT_EQUAL_INT64(
+	 "offset",
+	 offset,
+	 (off64_t) -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	/* Test read_buffer and read_buffer_at_offset error cases
+	 */
+	read_count = libewf_file_entry_read_buffer(
+	              NULL,
+	              buffer,
+	              64,
+	              &error );
+
+	EWF_TEST_ASSERT_EQUAL_SSIZE(
+	 "read_count",
+	 read_count,
+	 (ssize_t) -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	read_count = libewf_file_entry_read_buffer(
+	              file_entry,
+	              NULL,
+	              64,
+	              &error );
+
+	EWF_TEST_ASSERT_EQUAL_SSIZE(
+	 "read_count",
+	 read_count,
+	 (ssize_t) -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	read_count = libewf_file_entry_read_buffer_at_offset(
+	              NULL,
+	              buffer,
+	              64,
+	              0,
+	              &error );
+
+	EWF_TEST_ASSERT_EQUAL_SSIZE(
+	 "read_count",
+	 read_count,
+	 (ssize_t) -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	read_count = libewf_file_entry_read_buffer_at_offset(
+	              file_entry,
+	              buffer,
+	              64,
+	              -1,
+	              &error );
+
+	EWF_TEST_ASSERT_EQUAL_SSIZE(
+	 "read_count",
+	 read_count,
+	 (ssize_t) -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	return( 1 );
+
+on_error:
+	if( error != NULL )
+	{
+		libcerror_error_free(
+		 &error );
+	}
+	return( 0 );
+}
+
+/* Tests sub-file entries, extents, attributes, access control entries, and source functions
+ * Returns 1 if successful or 0 if not
+ */
+int ewf_test_file_entry_hierarchy_and_metadata(
+     libewf_file_entry_t *file_entry )
+{
+	uint8_t utf8_name[ 256 ];
+	uint16_t utf16_name[ 256 ];
+
+	libcerror_error_t *error                            = NULL;
+	libewf_access_control_entry_t *access_control_entry = NULL;
+	libewf_attribute_t *attribute                       = NULL;
+	libewf_extent_t *extent                             = NULL;
+	libewf_file_entry_t *lookup_entry                   = NULL;
+	libewf_file_entry_t *sub_file_entry                 = NULL;
+	libewf_source_t *source                             = NULL;
+	size_t name_size                                    = 0;
+	int entry_index                                     = 0;
+	int number_of_entries                               = 0;
+	int number_of_sub_entries                           = 0;
+	int result                                          = 0;
+	int sub_entry_index                                 = 0;
+	uint8_t utf8_missing[ 8 ]                           = { 'n', 'o', '_', 's', 'u', 'c', 'h', 0 };
+	uint16_t utf16_missing[ 8 ]                         = { 'n', 'o', '_', 's', 'u', 'c', 'h', 0 };
+
+	/* Test sub file entries
+	 */
+	result = libewf_file_entry_get_number_of_sub_file_entries(
+	          file_entry,
+	          &number_of_sub_entries,
+	          &error );
+
+	EWF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	EWF_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	for( sub_entry_index = 0;
+	     sub_entry_index < number_of_sub_entries;
+	     sub_entry_index++ )
+	{
+		result = libewf_file_entry_get_sub_file_entry(
+		          file_entry,
+		          sub_entry_index,
+		          &sub_file_entry,
+		          &error );
+
+		EWF_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 1 );
+
+		EWF_TEST_ASSERT_IS_NOT_NULL(
+		 "sub_file_entry",
+		 sub_file_entry );
+
+		/* Lookup by UTF-8 name and path
+		 */
+		result = libewf_file_entry_get_utf8_name_size(
+		          sub_file_entry,
+		          &name_size,
+		          &error );
+
+		if( ( result == 1 )
+		 && ( name_size > 1 )
+		 && ( name_size <= 256 ) )
+		{
+			result = libewf_file_entry_get_utf8_name(
+			          sub_file_entry,
+			          utf8_name,
+			          256,
+			          &error );
+
+			EWF_TEST_ASSERT_EQUAL_INT(
+			 "result",
+			 result,
+			 1 );
+
+			result = libewf_file_entry_get_sub_file_entry_by_utf8_name(
+			          file_entry,
+			          utf8_name,
+			          name_size - 1,
+			          &lookup_entry,
+			          &error );
+
+			EWF_TEST_ASSERT_EQUAL_INT(
+			 "result",
+			 result,
+			 1 );
+
+			result = libewf_file_entry_free(
+			          &lookup_entry,
+			          &error );
+
+			EWF_TEST_ASSERT_EQUAL_INT(
+			 "result",
+			 result,
+			 1 );
+
+			result = libewf_file_entry_get_sub_file_entry_by_utf8_path(
+			          file_entry,
+			          utf8_name,
+			          name_size - 1,
+			          &lookup_entry,
+			          &error );
+
+			EWF_TEST_ASSERT_EQUAL_INT(
+			 "result",
+			 result,
+			 1 );
+
+			result = libewf_file_entry_free(
+			          &lookup_entry,
+			          &error );
+
+			EWF_TEST_ASSERT_EQUAL_INT(
+			 "result",
+			 result,
+			 1 );
+		}
+		/* Lookup by UTF-16 name and path
+		 */
+		result = libewf_file_entry_get_utf16_name_size(
+		          sub_file_entry,
+		          &name_size,
+		          &error );
+
+		if( ( result == 1 )
+		 && ( name_size > 1 )
+		 && ( name_size <= 256 ) )
+		{
+			result = libewf_file_entry_get_utf16_name(
+			          sub_file_entry,
+			          utf16_name,
+			          256,
+			          &error );
+
+			EWF_TEST_ASSERT_EQUAL_INT(
+			 "result",
+			 result,
+			 1 );
+
+			result = libewf_file_entry_get_sub_file_entry_by_utf16_name(
+			          file_entry,
+			          utf16_name,
+			          name_size - 1,
+			          &lookup_entry,
+			          &error );
+
+			EWF_TEST_ASSERT_EQUAL_INT(
+			 "result",
+			 result,
+			 1 );
+
+			result = libewf_file_entry_free(
+			          &lookup_entry,
+			          &error );
+
+			EWF_TEST_ASSERT_EQUAL_INT(
+			 "result",
+			 result,
+			 1 );
+
+			result = libewf_file_entry_get_sub_file_entry_by_utf16_path(
+			          file_entry,
+			          utf16_name,
+			          name_size - 1,
+			          &lookup_entry,
+			          &error );
+
+			EWF_TEST_ASSERT_EQUAL_INT(
+			 "result",
+			 result,
+			 1 );
+
+			result = libewf_file_entry_free(
+			          &lookup_entry,
+			          &error );
+
+			EWF_TEST_ASSERT_EQUAL_INT(
+			 "result",
+			 result,
+			 1 );
+		}
+		/* Recurse on sub-entry to cover nested extents, attributes, ACLs, and sources
+		 */
+		result = ewf_test_file_entry_hierarchy_and_metadata(
+		          sub_file_entry );
+
+		EWF_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 1 );
+
+		result = libewf_file_entry_free(
+		          &sub_file_entry,
+		          &error );
+
+		EWF_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 1 );
+	}
+	if( number_of_sub_entries > 0 )
+	{
+		/* Test non-existent name/path lookups
+		 */
+		result = libewf_file_entry_get_sub_file_entry_by_utf8_name(
+		          file_entry,
+		          utf8_missing,
+		          7,
+		          &lookup_entry,
+		          &error );
+
+		EWF_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 0 );
+
+		result = libewf_file_entry_get_sub_file_entry_by_utf8_path(
+		          file_entry,
+		          utf8_missing,
+		          7,
+		          &lookup_entry,
+		          &error );
+
+		EWF_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 0 );
+
+		result = libewf_file_entry_get_sub_file_entry_by_utf16_name(
+		          file_entry,
+		          utf16_missing,
+		          7,
+		          &lookup_entry,
+		          &error );
+
+		EWF_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 0 );
+
+		result = libewf_file_entry_get_sub_file_entry_by_utf16_path(
+		          file_entry,
+		          utf16_missing,
+		          7,
+		          &lookup_entry,
+		          &error );
+
+		EWF_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 0 );
+	}
+
+	/* Test extents
+	 */
+	result = libewf_file_entry_get_number_of_extents(
+	          file_entry,
+	          &number_of_entries,
+	          &error );
+
+	EWF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	for( entry_index = 0;
+	     entry_index < number_of_entries;
+	     entry_index++ )
+	{
+		result = libewf_file_entry_get_extent(
+		          file_entry,
+		          entry_index,
+		          &extent,
+		          &error );
+
+		EWF_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 1 );
+
+		result = libewf_extent_free(
+		          &extent,
+		          &error );
+
+		EWF_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 1 );
+	}
+	/* Test attributes
+	 */
+	result = libewf_file_entry_get_number_of_attributes(
+	          file_entry,
+	          &number_of_entries,
+	          &error );
+
+	EWF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	for( entry_index = 0;
+	     entry_index < number_of_entries;
+	     entry_index++ )
+	{
+		result = libewf_file_entry_get_attribute(
+		          file_entry,
+		          entry_index,
+		          &attribute,
+		          &error );
+
+		EWF_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 1 );
+
+		result = libewf_attribute_free(
+		          &attribute,
+		          &error );
+
+		EWF_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 1 );
+	}
+	/* Test access control entries
+	 */
+	result = libewf_file_entry_get_number_of_access_control_entries(
+	          file_entry,
+	          &number_of_entries,
+	          &error );
+
+	EWF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	for( entry_index = 0;
+	     entry_index < number_of_entries;
+	     entry_index++ )
+	{
+		result = libewf_file_entry_get_access_control_entry(
+		          file_entry,
+		          entry_index,
+		          &access_control_entry,
+		          &error );
+
+		EWF_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 1 );
+
+		result = libewf_access_control_entry_free(
+		          &access_control_entry,
+		          &error );
+
+		EWF_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 1 );
+	}
+	/* Test source
+	 */
+	result = libewf_file_entry_get_source(
+	          file_entry,
+	          &source,
+	          &error );
+
+	EWF_TEST_ASSERT_NOT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	if( source != NULL )
+	{
+		result = libewf_source_free(
+		          &source,
+		          &error );
+
+		EWF_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 1 );
+	}
+	/* Test error cases
+	 */
+	result = libewf_file_entry_get_number_of_sub_file_entries(
+	          NULL,
+	          &number_of_sub_entries,
+	          &error );
+
+	EWF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libewf_file_entry_get_sub_file_entry(
+	          NULL,
+	          0,
+	          &sub_file_entry,
+	          &error );
+
+	EWF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libewf_file_entry_get_number_of_extents(
+	          NULL,
+	          &number_of_entries,
+	          &error );
+
+	EWF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libewf_file_entry_get_extent(
+	          NULL,
+	          0,
+	          &extent,
+	          &error );
+
+	EWF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libewf_file_entry_get_number_of_attributes(
+	          NULL,
+	          &number_of_entries,
+	          &error );
+
+	EWF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libewf_file_entry_get_attribute(
+	          NULL,
+	          0,
+	          &attribute,
+	          &error );
+
+	EWF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libewf_file_entry_get_number_of_access_control_entries(
+	          NULL,
+	          &number_of_entries,
+	          &error );
+
+	EWF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libewf_file_entry_get_access_control_entry(
+	          NULL,
+	          0,
+	          &access_control_entry,
+	          &error );
+
+	EWF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libewf_file_entry_get_source(
+	          NULL,
+	          &source,
+	          &error );
+
+	EWF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	return( 1 );
+
+on_error:
+	if( error != NULL )
+	{
+		libcerror_error_free(
+		 &error );
+	}
+	if( source != NULL )
+	{
+		libewf_source_free(
+		 &source,
+		 NULL );
+	}
+	if( access_control_entry != NULL )
+	{
+		libewf_access_control_entry_free(
+		 &access_control_entry,
+		 NULL );
+	}
+	if( attribute != NULL )
+	{
+		libewf_attribute_free(
+		 &attribute,
+		 NULL );
+	}
+	if( extent != NULL )
+	{
+		libewf_extent_free(
+		 &extent,
+		 NULL );
+	}
+	if( lookup_entry != NULL )
+	{
+		libewf_file_entry_free(
+		 &lookup_entry,
+		 NULL );
+	}
+	if( sub_file_entry != NULL )
+	{
+		libewf_file_entry_free(
+		 &sub_file_entry,
+		 NULL );
+	}
+	return( 0 );
+}
+
+/* Tests file_entry methods on a populated child file entry with extents, hashes, attributes, and ACLs
+ * Returns 1 if successful or 0 if not
+ */
+int ewf_test_file_entry_populated_entry_and_errors(
+     libewf_single_files_t *single_files,
+     libewf_file_entry_t *root_file_entry )
+{
+	uint16_t utf16_path_root[ 2 ]  = { LIBEWF_SEPARATOR, 0 };
+	uint16_t utf16_path_sub[ 16 ]  = { LIBEWF_SEPARATOR, 't', 'e', 's', 't', 'f', 'i', 'l', 'e', '.', 't', 'x', 't', 0, 0, 0 };
+	uint16_t utf16_path_miss[ 16 ] = { LIBEWF_SEPARATOR, 'n', 'o', 's', 'u', 'c', 'h', LIBEWF_SEPARATOR, 'f', 'i', 'l', 'e', 0, 0, 0, 0 };
+	uint16_t utf16_path_bad[ 4 ]   = { LIBEWF_SEPARATOR, LIBEWF_SEPARATOR, 'a', 0 };
+	uint8_t md5_utf8[ 64 ];
+	uint16_t md5_utf16[ 64 ];
+	uint8_t sha1_utf8[ 64 ];
+	uint16_t sha1_utf16[ 64 ];
+
+	libcdata_tree_node_t *child_node              = NULL;
+	libcdata_tree_node_t *root_node               = NULL;
+	libcerror_error_t *error                      = NULL;
+	libewf_access_control_entry_t *ace            = NULL;
+	libewf_attribute_t *attribute                 = NULL;
+	libewf_extent_t *extent                       = NULL;
+	libewf_file_entry_t *child_entry              = NULL;
+	libewf_file_entry_t *lookup_entry             = NULL;
+	libewf_lef_extended_attribute_t *lef_ext_attr = NULL;
+	libewf_lef_file_entry_t *lef_file_entry       = NULL;
+	libewf_lef_permission_t *lef_permission       = NULL;
+	libewf_permission_group_t *permission_group   = NULL;
+	libewf_source_t *source                       = NULL;
+	off64_t media_data_offset                     = 0;
+	size64_t media_data_size                      = 0;
+	int entry_index                               = 0;
+	int number_of_entries                         = 0;
+	int result                                    = 0;
+
+	/* Get child file entry (testfile.txt) via path with leading separator
+	 */
+	result = libewf_file_entry_get_sub_file_entry_by_utf8_path(
+	          root_file_entry,
+	          (uint8_t *) "\ttestfile.txt",
+	          13,
+	          &child_entry,
+	          &error );
+	EWF_TEST_ASSERT_EQUAL_INT( "result", result, 1 );
+	EWF_TEST_ASSERT_IS_NOT_NULL( "child_entry", child_entry );
+
+	/* Test root path, non-existent path, and empty-segment error for UTF-8 and UTF-16 path lookup
+	 */
+	result = libewf_file_entry_get_sub_file_entry_by_utf8_path(
+	          root_file_entry,
+	          (uint8_t *) "\t",
+	          1,
+	          &lookup_entry,
+	          &error );
+	EWF_TEST_ASSERT_EQUAL_INT( "result", result, -1 );
+	libcerror_error_free( &error );
+	result = libewf_file_entry_get_sub_file_entry_by_utf8_path(
+	          root_file_entry,
+	          (uint8_t *) "\tnosuch\tfile",
+	          12,
+	          &lookup_entry,
+	          &error );
+	EWF_TEST_ASSERT_EQUAL_INT( "result", result, 0 );
+
+	result = libewf_file_entry_get_sub_file_entry_by_utf8_path(
+	          root_file_entry,
+	          (uint8_t *) "\t\ta",
+	          3,
+	          &lookup_entry,
+	          &error );
+	EWF_TEST_ASSERT_EQUAL_INT( "result", result, -1 );
+	libcerror_error_free( &error );
+
+	result = libewf_file_entry_get_sub_file_entry_by_utf16_path(
+	          root_file_entry,
+	          utf16_path_root,
+	          1,
+	          &lookup_entry,
+	          &error );
+	EWF_TEST_ASSERT_EQUAL_INT( "result", result, -1 );
+	libcerror_error_free( &error );
+	result = libewf_file_entry_get_sub_file_entry_by_utf16_path(
+	          root_file_entry,
+	          utf16_path_sub,
+	          13,
+	          &lookup_entry,
+	          &error );
+	EWF_TEST_ASSERT_EQUAL_INT( "result", result, 1 );
+	libewf_file_entry_free( &lookup_entry, NULL );
+
+	result = libewf_file_entry_get_sub_file_entry_by_utf16_path(
+	          root_file_entry,
+	          utf16_path_miss,
+	          12,
+	          &lookup_entry,
+	          &error );
+	EWF_TEST_ASSERT_EQUAL_INT( "result", result, 0 );
+
+	result = libewf_file_entry_get_sub_file_entry_by_utf16_path(
+	          root_file_entry,
+	          utf16_path_bad,
+	          3,
+	          &lookup_entry,
+	          &error );
+	EWF_TEST_ASSERT_EQUAL_INT( "result", result, -1 );
+	libcerror_error_free( &error );
+
+	/* Test media_data_offset & media_data_size on child_entry (has extent!)
+	 */
+	result = libewf_file_entry_get_media_data_offset(
+	          child_entry,
+	          &media_data_offset,
+	          &error );
+	EWF_TEST_ASSERT_EQUAL_INT( "result", result, 1 );
+
+	result = libewf_file_entry_get_media_data_size(
+	          child_entry,
+	          &media_data_size,
+	          &error );
+	EWF_TEST_ASSERT_EQUAL_INT( "result", result, 1 );
+
+	/* Test MD5 / SHA1 getters and error paths on child_entry
+	 */
+	result = libewf_file_entry_get_utf8_hash_value_md5( child_entry, md5_utf8, 64, &error );
+	EWF_TEST_ASSERT_NOT_EQUAL_INT( "result", result, -1 );
+
+	if( result == 1 )
+	{
+		result = libewf_file_entry_get_utf8_hash_value_md5( child_entry, NULL, 64, &error );
+		EWF_TEST_ASSERT_EQUAL_INT( "result", result, -1 );
+		libcerror_error_free( &error );
+
+		result = libewf_file_entry_get_utf8_hash_value_md5( child_entry, md5_utf8, 4, &error );
+		EWF_TEST_ASSERT_EQUAL_INT( "result", result, -1 );
+		libcerror_error_free( &error );
+	}
+	result = libewf_file_entry_get_utf16_hash_value_md5( child_entry, md5_utf16, 64, &error );
+	EWF_TEST_ASSERT_NOT_EQUAL_INT( "result", result, -1 );
+
+	if( result == 1 )
+	{
+		result = libewf_file_entry_get_utf16_hash_value_md5( child_entry, NULL, 64, &error );
+		EWF_TEST_ASSERT_EQUAL_INT( "result", result, -1 );
+		libcerror_error_free( &error );
+
+		result = libewf_file_entry_get_utf16_hash_value_md5( child_entry, md5_utf16, 4, &error );
+		EWF_TEST_ASSERT_EQUAL_INT( "result", result, -1 );
+		libcerror_error_free( &error );
+	}
+	result = libewf_file_entry_get_utf8_hash_value_sha1( child_entry, sha1_utf8, 64, &error );
+	EWF_TEST_ASSERT_NOT_EQUAL_INT( "result", result, -1 );
+
+	if( result == 1 )
+	{
+		result = libewf_file_entry_get_utf8_hash_value_sha1( child_entry, NULL, 64, &error );
+		EWF_TEST_ASSERT_EQUAL_INT( "result", result, -1 );
+		libcerror_error_free( &error );
+	}
+	result = libewf_file_entry_get_utf16_hash_value_sha1( child_entry, sha1_utf16, 64, &error );
+	EWF_TEST_ASSERT_NOT_EQUAL_INT( "result", result, -1 );
+
+	if( result == 1 )
+	{
+		result = libewf_file_entry_get_utf16_hash_value_sha1( child_entry, NULL, 64, &error );
+		EWF_TEST_ASSERT_EQUAL_INT( "result", result, -1 );
+		libcerror_error_free( &error );
+	}
+	/* Attach a synthetic extended attribute and permission entry to child_node's lef_file_entry
+	 */
+	result = libewf_single_files_get_file_entry_tree_root_node(
+	          single_files,
+	          &root_node,
+	          &error );
+	EWF_TEST_ASSERT_EQUAL_INT( "result", result, 1 );
+
+	result = libcdata_tree_node_get_sub_node_by_index(
+	          root_node,
+	          1,
+	          &child_node,
+	          &error );
+	EWF_TEST_ASSERT_EQUAL_INT( "result", result, 1 );
+
+	result = libcdata_tree_node_get_value(
+	          child_node,
+	          (intptr_t **) &lef_file_entry,
+	          &error );
+	EWF_TEST_ASSERT_EQUAL_INT( "result", result, 1 );
+
+	result = libewf_lef_extended_attribute_initialize(
+	          &lef_ext_attr,
+	          &error );
+	EWF_TEST_ASSERT_EQUAL_INT( "result", result, 1 );
+
+	result = libcdata_array_append_entry(
+	          lef_file_entry->extended_attributes,
+	          &entry_index,
+	          (intptr_t *) lef_ext_attr,
+	          &error );
+	EWF_TEST_ASSERT_EQUAL_INT( "result", result, 1 );
+	lef_ext_attr = NULL;
+
+	result = libewf_single_files_get_permission_group_by_index(
+	          single_files,
+	          0,
+	          &permission_group,
+	          &error );
+	EWF_TEST_ASSERT_EQUAL_INT( "result", result, 1 );
+
+	result = libewf_lef_permission_initialize(
+	          &lef_permission,
+	          &error );
+	EWF_TEST_ASSERT_EQUAL_INT( "result", result, 1 );
+
+	result = libewf_permission_group_append_permission(
+	          permission_group,
+	          lef_permission,
+	          &error );
+	EWF_TEST_ASSERT_EQUAL_INT( "result", result, 1 );
+	lef_permission = NULL;
+
+	lef_file_entry->permission_group_index = 0;
+
+	/* Recreate child_entry from child_node so it picks up permission_group_index = 0
+	 */
+	libewf_file_entry_free( &child_entry, NULL );
+
+	result = libewf_file_entry_initialize(
+	          &child_entry,
+	          NULL,
+	          single_files,
+	          child_node,
+	          &error );
+	EWF_TEST_ASSERT_EQUAL_INT( "result", result, 1 );
+
+	/* Test get_number_of_attributes & get_attribute (regular + error cases)
+	 */
+	result = libewf_file_entry_get_number_of_attributes(
+	          child_entry,
+	          &number_of_entries,
+	          &error );
+	EWF_TEST_ASSERT_EQUAL_INT( "result", result, 1 );
+	EWF_TEST_ASSERT_EQUAL_INT( "number_of_entries", number_of_entries, 1 );
+
+	result = libewf_file_entry_get_number_of_attributes(
+	          child_entry,
+	          NULL,
+	          &error );
+	EWF_TEST_ASSERT_EQUAL_INT( "result", result, -1 );
+	libcerror_error_free( &error );
+
+	result = libewf_file_entry_get_attribute(
+	          child_entry,
+	          0,
+	          &attribute,
+	          &error );
+	EWF_TEST_ASSERT_EQUAL_INT( "result", result, 1 );
+	EWF_TEST_ASSERT_IS_NOT_NULL( "attribute", attribute );
+
+	result = libewf_file_entry_get_attribute(
+	          child_entry,
+	          0,
+	          &attribute,
+	          &error );
+	EWF_TEST_ASSERT_EQUAL_INT( "result", result, -1 );
+	libcerror_error_free( &error );
+
+	libewf_attribute_free( &attribute, NULL );
+
+	result = libewf_file_entry_get_attribute(
+	          child_entry,
+	          0,
+	          NULL,
+	          &error );
+	EWF_TEST_ASSERT_EQUAL_INT( "result", result, -1 );
+	libcerror_error_free( &error );
+
+	result = libewf_file_entry_get_attribute(
+	          child_entry,
+	          99,
+	          &attribute,
+	          &error );
+	EWF_TEST_ASSERT_EQUAL_INT( "result", result, -1 );
+	libcerror_error_free( &error );
+
+	/* Test get_number_of_access_control_entries & get_access_control_entry (regular + error cases)
+	 */
+	result = libewf_file_entry_get_number_of_access_control_entries(
+	          child_entry,
+	          &number_of_entries,
+	          &error );
+	EWF_TEST_ASSERT_EQUAL_INT( "result", result, 1 );
+	EWF_TEST_ASSERT_EQUAL_INT( "number_of_entries", number_of_entries, 1 );
+
+	result = libewf_file_entry_get_number_of_access_control_entries(
+	          child_entry,
+	          NULL,
+	          &error );
+	EWF_TEST_ASSERT_EQUAL_INT( "result", result, -1 );
+	libcerror_error_free( &error );
+
+	result = libewf_file_entry_get_access_control_entry(
+	          child_entry,
+	          0,
+	          &ace,
+	          &error );
+	EWF_TEST_ASSERT_EQUAL_INT( "result", result, 1 );
+	EWF_TEST_ASSERT_IS_NOT_NULL( "ace", ace );
+
+	result = libewf_file_entry_get_access_control_entry(
+	          child_entry,
+	          0,
+	          &ace,
+	          &error );
+	EWF_TEST_ASSERT_EQUAL_INT( "result", result, -1 );
+	libcerror_error_free( &error );
+
+	libewf_access_control_entry_free( &ace, NULL );
+
+	result = libewf_file_entry_get_access_control_entry(
+	          child_entry,
+	          0,
+	          NULL,
+	          &error );
+	EWF_TEST_ASSERT_EQUAL_INT( "result", result, -1 );
+	libcerror_error_free( &error );
+
+	result = libewf_file_entry_get_access_control_entry(
+	          child_entry,
+	          99,
+	          &ace,
+	          &error );
+	EWF_TEST_ASSERT_EQUAL_INT( "result", result, -1 );
+	libcerror_error_free( &error );
+
+	/* Test error cases on get_extent, get_source, get_sub_file_entry*, get_number_of_extents/sub_file_entries
+	 */
+	result = libewf_file_entry_get_number_of_extents( child_entry, NULL, &error );
+	EWF_TEST_ASSERT_EQUAL_INT( "result", result, -1 );
+	libcerror_error_free( &error );
+
+	result = libewf_file_entry_get_extent( child_entry, 0, NULL, &error );
+	EWF_TEST_ASSERT_EQUAL_INT( "result", result, -1 );
+	libcerror_error_free( &error );
+
+	result = libewf_file_entry_get_extent( child_entry, 99, &extent, &error );
+	EWF_TEST_ASSERT_EQUAL_INT( "result", result, -1 );
+	libcerror_error_free( &error );
+
+	result = libewf_file_entry_get_extent( child_entry, 0, &extent, &error );
+	EWF_TEST_ASSERT_EQUAL_INT( "result", result, 1 );
+
+	result = libewf_file_entry_get_extent( child_entry, 0, &extent, &error );
+	EWF_TEST_ASSERT_EQUAL_INT( "result", result, -1 );
+	libcerror_error_free( &error );
+
+	libewf_extent_free( &extent, NULL );
+
+	result = libewf_file_entry_get_source( child_entry, NULL, &error );
+	EWF_TEST_ASSERT_EQUAL_INT( "result", result, -1 );
+	libcerror_error_free( &error );
+
+	result = libewf_file_entry_get_source( child_entry, &source, &error );
+	EWF_TEST_ASSERT_NOT_EQUAL_INT( "result", result, -1 );
+
+	if( source != NULL )
+	{
+		result = libewf_file_entry_get_source( child_entry, &source, &error );
+		EWF_TEST_ASSERT_EQUAL_INT( "result", result, -1 );
+		libcerror_error_free( &error );
+		libewf_source_free( &source, NULL );
+	}
+	result = libewf_file_entry_get_number_of_sub_file_entries( root_file_entry, NULL, &error );
+	EWF_TEST_ASSERT_EQUAL_INT( "result", result, -1 );
+	libcerror_error_free( &error );
+
+	result = libewf_file_entry_get_sub_file_entry( root_file_entry, 0, NULL, &error );
+	EWF_TEST_ASSERT_EQUAL_INT( "result", result, -1 );
+	libcerror_error_free( &error );
+
+	result = libewf_file_entry_get_sub_file_entry( root_file_entry, 99, &lookup_entry, &error );
+	EWF_TEST_ASSERT_EQUAL_INT( "result", result, -1 );
+	libcerror_error_free( &error );
+
+	result = libewf_file_entry_get_sub_file_entry_by_utf8_name( root_file_entry, NULL, 1, &lookup_entry, &error );
+	EWF_TEST_ASSERT_EQUAL_INT( "result", result, -1 );
+	libcerror_error_free( &error );
+
+	result = libewf_file_entry_get_sub_file_entry_by_utf8_name( root_file_entry, (uint8_t *) "x", 1, NULL, &error );
+	EWF_TEST_ASSERT_EQUAL_INT( "result", result, -1 );
+	libcerror_error_free( &error );
+
+	result = libewf_file_entry_get_sub_file_entry_by_utf16_name( root_file_entry, NULL, 1, &lookup_entry, &error );
+	EWF_TEST_ASSERT_EQUAL_INT( "result", result, -1 );
+	libcerror_error_free( &error );
+
+	result = libewf_file_entry_get_sub_file_entry_by_utf16_name( root_file_entry, utf16_path_root, 1, NULL, &error );
+	EWF_TEST_ASSERT_EQUAL_INT( "result", result, -1 );
+	libcerror_error_free( &error );
+
+	result = libewf_file_entry_get_sub_file_entry_by_utf8_path( root_file_entry, NULL, 1, &lookup_entry, &error );
+	EWF_TEST_ASSERT_EQUAL_INT( "result", result, -1 );
+	libcerror_error_free( &error );
+
+	result = libewf_file_entry_get_sub_file_entry_by_utf8_path( root_file_entry, (uint8_t *) "/", 1, NULL, &error );
+	EWF_TEST_ASSERT_EQUAL_INT( "result", result, -1 );
+	libcerror_error_free( &error );
+
+	result = libewf_file_entry_get_sub_file_entry_by_utf16_path( root_file_entry, NULL, 1, &lookup_entry, &error );
+	EWF_TEST_ASSERT_EQUAL_INT( "result", result, -1 );
+	libcerror_error_free( &error );
+
+	result = libewf_file_entry_get_sub_file_entry_by_utf16_path( root_file_entry, utf16_path_root, 1, NULL, &error );
+	EWF_TEST_ASSERT_EQUAL_INT( "result", result, -1 );
+	libcerror_error_free( &error );
+
+	libewf_file_entry_free( &child_entry, NULL );
+
+	return( 1 );
+
+on_error:
+	if( error != NULL )
+	{
+		libcerror_error_free( &error );
+	}
+	if( lef_ext_attr != NULL )
+	{
+		libewf_lef_extended_attribute_free( &lef_ext_attr, NULL );
+	}
+	if( lef_permission != NULL )
+	{
+		libewf_lef_permission_free( &lef_permission, NULL );
+	}
+	if( source != NULL )
+	{
+		libewf_source_free( &source, NULL );
+	}
+	if( ace != NULL )
+	{
+		libewf_access_control_entry_free( &ace, NULL );
+	}
+	if( attribute != NULL )
+	{
+		libewf_attribute_free( &attribute, NULL );
+	}
+	if( extent != NULL )
+	{
+		libewf_extent_free( &extent, NULL );
+	}
+	if( lookup_entry != NULL )
+	{
+		libewf_file_entry_free( &lookup_entry, NULL );
+	}
+	if( child_entry != NULL )
+	{
+		libewf_file_entry_free( &child_entry, NULL );
+	}
+	return( 0 );
+}
+
 #endif /* defined( __GNUC__ ) && !defined( LIBEWF_DLL_IMPORT ) */
 
 /* The main program
@@ -3215,39 +4451,21 @@ int main(
 	 ewf_test_file_entry_get_utf16_hash_value_sha1,
 	 file_entry );
 
-	/* TODO: add tests for libewf_internal_file_entry_read_buffer */
+	EWF_TEST_RUN_WITH_ARGS(
+	 "libewf_file_entry_seek_and_get_offset",
+	 ewf_test_file_entry_seek_and_get_offset,
+	 file_entry );
 
-	/* TODO: add tests for libewf_file_entry_read_buffer */
+	EWF_TEST_RUN_WITH_ARGS(
+	 "libewf_file_entry_hierarchy_and_metadata",
+	 ewf_test_file_entry_hierarchy_and_metadata,
+	 file_entry );
 
-	/* TODO: add tests for libewf_file_entry_read_buffer_at_offset */
-
-	/* TODO: add tests for libewf_internal_file_entry_seek_offset */
-
-	/* TODO: add tests for libewf_file_entry_seek_offset */
-
-	/* TODO: add tests for libewf_file_entry_get_offset */
-
-	/* TODO: add tests for libewf_file_entry_get_number_of_sub_file_entries */
-
-	/* TODO: add tests for libewf_file_entry_get_sub_file_entry */
-
-	/* TODO: add tests for libewf_file_entry_get_sub_file_entry_by_utf8_name */
-
-	/* TODO: add tests for libewf_file_entry_get_sub_file_entry_by_utf8_path */
-
-	/* TODO: add tests for libewf_file_entry_get_sub_file_entry_by_utf16_name */
-
-	/* TODO: add tests for libewf_file_entry_get_sub_file_entry_by_utf16_path */
-
-	/* TODO: add tests for libewf_file_entry_get_number_of_attributes */
-
-	/* TODO: add tests for libewf_file_entry_get_attribute */
-
-	/* TODO: add tests for libewf_file_entry_get_number_of_access_control_entries */
-
-	/* TODO: add tests for libewf_file_entry_get_access_control_entry */
-
-	/* TODO: add tests for libewf_file_entry_get_source */
+	EWF_TEST_RUN_WITH_ARGS(
+	 "libewf_file_entry_populated_entry_and_errors",
+	 ewf_test_file_entry_populated_entry_and_errors,
+	 single_files,
+	 file_entry );
 
 	/* Clean up
 	 */

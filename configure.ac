@@ -2,7 +2,7 @@ AC_PREREQ([2.71])
 
 AC_INIT(
   [libewf],
-  [20261110],
+  [20261211],
   [https://github.com/libyal/libewf/issues])
 
 AC_CONFIG_SRCDIR(
@@ -28,10 +28,10 @@ AC_PROG_MAKE_SET
 AC_PROG_INSTALL
 
 dnl Check for libtool
-AC_SUBST(LIBTOOL_DEPS)
+AC_SUBST([LIBTOOL_DEPS])
 
 dnl Check for pkg-config
-AC_PATH_PROG(PKGCONFIG,[pkg-config])
+AC_PATH_PROG([PKGCONFIG], [pkg-config])
 
 dnl Support of internationalization (i18n)
 AM_GNU_GETTEXT([external])

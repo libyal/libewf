@@ -463,7 +463,8 @@ int ewf_test_digest_section_read_file_io_pool(
 	 "error",
 	 error );
 
-/* TODO test with libewf_section_read_data failing */
+/* TODO test with libewf_section_read_data failing
+ */
 
 	/* Initialize file IO pool
 	 */
@@ -1208,6 +1209,6 @@ int main(
 on_error:
 	return( EXIT_FAILURE );
 
-#endif /* defined( __GNUC__ ) && !defined( LIBEWF_DLL_IMPORT ) */
+#endif
 }
 

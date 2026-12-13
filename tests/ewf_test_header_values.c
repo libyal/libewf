@@ -43,6 +43,7 @@
 #include "ewf_test_unused.h"
 
 #include "../libewf/libewf_header_values.h"
+#include "../libewf/libewf_value_table.h"
 
 #if defined( __GNUC__ ) && !defined( LIBEWF_DLL_IMPORT )
 
@@ -484,7 +485,8 @@ int ewf_test_convert_date_header_value(
 
 #if defined( HAVE_EWF_TEST_MEMORY )
 
-/* TODO fix test currently fails in libfvalue_utf8_string_split */
+/* TODO fix test currently fails in libfvalue_utf8_string_split
+ */
 
 	/* Test libewf_convert_date_header_value with malloc failing
 	 */
@@ -1258,7 +1260,8 @@ int ewf_test_header_values_parse_utf8_header_string(
 	 "error",
 	 error );
 
-/* TODO test with LIBEWF_FORMAT_LINEN5 header string */
+/* TODO test with LIBEWF_FORMAT_LINEN5 header string
+ */
 
 	/* Clean up
 	 */
@@ -1595,7 +1598,8 @@ int ewf_test_header_values_parse_utf8_header_string_value(
 
 	/* Test regular cases
 	 */
-/* TODO: add test for "ext" */
+/* TODO: add test for "ext"
+ */
 
 	result = libewf_header_values_parse_utf8_header_string_value(
 	          header_values,
@@ -1641,7 +1645,8 @@ int ewf_test_header_values_parse_utf8_header_string_value(
 	 "error",
 	 error );
 
-/* TODO: add test for "dc" */
+/* TODO: add test for "dc"
+ */
 
 	result = libewf_header_values_parse_utf8_header_string_value(
 	          header_values,
@@ -1797,9 +1802,11 @@ int ewf_test_header_values_parse_utf8_header_string_value(
 	 "error",
 	 error );
 
-/* TODO: add test for "m" */
+/* TODO: add test for "m"
+ */
 
-/* TODO: add test for "u" */
+/* TODO: add test for "u"
+ */
 
 	result = libewf_header_values_parse_utf8_header_string_value(
 	          header_values,
@@ -4462,7 +4469,8 @@ int ewf_test_generate_date_xheader_value(
 	 "date_time_values_string",
 	 date_time_values_string );
 
-	/* Note libewf_generate_date_xheader_value libewf_generate_date_header_value allocates a string of size 64 */
+	/* Note libewf_generate_date_xheader_value libewf_generate_date_header_value allocates a string of size 64
+	 */
 
 	EWF_TEST_ASSERT_EQUAL_SIZE(
 	 "date_time_values_string_size",
@@ -6086,6 +6094,480 @@ on_error:
 	return( 0 );
 }
 
+/* Tests populated header values generation, xheader, date conversions, parsing, copy, and getter edge cases
+ * Returns 1 if successful or 0 if not
+ */
+int ewf_test_header_values_edge_cases(
+     void )
+{
+	const char *field_names[ 17 ]      = {
+		"case_number",
+		"description",
+		"examiner_name",
+		"evidence_number",
+		"notes",
+		"acquiry_date",
+		"system_date",
+		"acquiry_operating_system",
+		"acquiry_software_version",
+		"password",
+		"compression_level",
+		"model",
+		"serial_number",
+		"device_label",
+		"process_identifier",
+		"unknown_dc",
+		"extents" };
+	const char *field_values[ 17 ]     = {
+		"CASE01",
+		"Test Desc",
+		"Examiner",
+		"EV01",
+		"Some notes",
+		"2020 1 6 6 34 45",
+		"2020 1 6 6 34 45",
+		"Linux",
+		"1.0",
+		"secret",
+		"f",
+		"ModelX",
+		"SN1234",
+		"Label1",
+		"42",
+		"dcval",
+		"0 100" };
+	const char *bad_xheader_dates[ 8 ] = {
+		"Wed Sep 01",
+		"Xxx Sep 01 12:00:00 2010",
+		"Wed Xxx 01 12:00:00 2010",
+		"Wed Sep xx 12:00:00 2010",
+		"Wed Sep 01 12:00 2010",
+		"Wed Sep 01 xx:00:00 2010",
+		"Wed Sep 01 12:xx:00 2010",
+		"Wed Sep 01 12:00:00 xxxx" };
+	const char *bad_header_dates[ 6 ]  = {
+		"2020 1",
+		"xxxx 1 6 6 34 45",
+		"2020 xx 6 6 34 45",
+		"2020 1 xx 6 34 45",
+		"2020 1 6 xx 34 45",
+		"2020 1 6 6 xx 45" };
+	uint8_t utf8_buffer[ 128 ];
+	uint16_t utf16_buffer[ 128 ];
+
+	libcerror_error_t *error             = NULL;
+	libfvalue_table_t *copy_values       = NULL;
+	libfvalue_table_t *header_values     = NULL;
+	uint8_t *date_string                 = NULL;
+	uint8_t *output_data                 = NULL;
+	size_t date_string_size              = 0;
+	size_t output_size                   = 0;
+	size_t value_size                    = 0;
+	uint8_t format                       = 0;
+	int field_index                      = 0;
+	int result                           = 0;
+	int test_index                       = 0;
+
+#if defined( HAVE_EWF_TEST_MEMORY )
+	int number_of_malloc_fail_tests      = 8;
+	int test_number                      = 0;
+#endif
+
+	/* Initialize and populate all header values + a custom field
+	 */
+	result = libewf_header_values_initialize(
+	          &header_values,
+	          &error );
+	EWF_TEST_ASSERT_EQUAL_INT( "result", result, 1 );
+
+	for( field_index = 0;
+	     field_index < 17;
+	     field_index++ )
+	{
+		result = libewf_value_table_copy_value_from_utf8_string(
+		          header_values,
+		          (uint8_t *) field_names[ field_index ],
+		          narrow_string_length( field_names[ field_index ] ),
+		          (uint8_t *) field_values[ field_index ],
+		          narrow_string_length( field_values[ field_index ] ),
+		          &error );
+		EWF_TEST_ASSERT_EQUAL_INT( "result", result, 1 );
+	}
+	/* 1. Generate UTF-8 header strings with ALL fields populated & NONE/BEST/FAST compression
+	 */
+	result = libewf_header_values_generate_header_ewf(
+	          header_values,
+	          1578288885,
+	          LIBEWF_COMPRESSION_NONE,
+	          &output_data,
+	          &output_size,
+	          LIBEWF_CODEPAGE_ASCII,
+	          &error );
+	EWF_TEST_ASSERT_EQUAL_INT( "result", result, 1 );
+	memory_free( output_data );
+	output_data = NULL;
+
+	result = libewf_header_values_generate_header_encase4(
+	          header_values,
+	          1578288885,
+	          LIBEWF_COMPRESSION_BEST,
+	          &output_data,
+	          &output_size,
+	          LIBEWF_CODEPAGE_ASCII,
+	          &error );
+	EWF_TEST_ASSERT_EQUAL_INT( "result", result, 1 );
+	memory_free( output_data );
+	output_data = NULL;
+
+	result = libewf_header_values_generate_header_linen(
+	          header_values,
+	          LIBEWF_FORMAT_LINEN5,
+	          1578288885,
+	          LIBEWF_COMPRESSION_FAST,
+	          &output_data,
+	          &output_size,
+	          LIBEWF_CODEPAGE_ASCII,
+	          &error );
+	EWF_TEST_ASSERT_EQUAL_INT( "result", result, 1 );
+	memory_free( output_data );
+	output_data = NULL;
+
+	result = libewf_header_values_generate_header_linen(
+	          header_values,
+	          LIBEWF_FORMAT_LINEN6,
+	          1578288885,
+	          LIBEWF_COMPRESSION_FAST,
+	          &output_data,
+	          &output_size,
+	          LIBEWF_CODEPAGE_ASCII,
+	          &error );
+	EWF_TEST_ASSERT_EQUAL_INT( "result", result, 1 );
+	memory_free( output_data );
+	output_data = NULL;
+
+	result = libewf_header_values_generate_header_linen(
+	          header_values,
+	          LIBEWF_FORMAT_LINEN7,
+	          1578288885,
+	          LIBEWF_COMPRESSION_FAST,
+	          &output_data,
+	          &output_size,
+	          LIBEWF_CODEPAGE_ASCII,
+	          &error );
+	EWF_TEST_ASSERT_EQUAL_INT( "result", result, 1 );
+	memory_free( output_data );
+	output_data = NULL;
+
+	result = libewf_header_values_generate_header2(
+	          header_values,
+	          LIBEWF_FORMAT_ENCASE7,
+	          1578288885,
+	          LIBEWF_COMPRESSION_FAST,
+	          &output_data,
+	          &output_size,
+	          &error );
+	EWF_TEST_ASSERT_EQUAL_INT( "result", result, 1 );
+	memory_free( output_data );
+	output_data = NULL;
+
+	/* 2. Generate xheader with ALL fields populated (plus malloc fail loop)
+	 */
+	result = libewf_header_values_generate_xheader(
+	          header_values,
+	          1578288885,
+	          &output_data,
+	          &output_size,
+	          &error );
+	EWF_TEST_ASSERT_EQUAL_INT( "result", result, 1 );
+	memory_free( output_data );
+	output_data = NULL;
+
+#if defined( HAVE_EWF_TEST_MEMORY )
+	for( test_number = 0;
+	     test_number < number_of_malloc_fail_tests;
+	     test_number++ )
+	{
+		ewf_test_malloc_attempts_before_fail = test_number;
+
+		result = libewf_header_values_generate_xheader(
+		          header_values,
+		          1578288885,
+		          &output_data,
+		          &output_size,
+		          &error );
+
+		ewf_test_malloc_attempts_before_fail = -1;
+
+		if( result == -1 )
+		{
+			EWF_TEST_ASSERT_IS_NOT_NULL( "error", error );
+			libcerror_error_free( &error );
+		}
+		else if( output_data != NULL )
+		{
+			memory_free( output_data );
+			output_data = NULL;
+		}
+	}
+#endif /* defined( HAVE_EWF_TEST_MEMORY ) */
+
+	/* 3. Test convert_date_xheader_value with double-space single-digit day, timezone, and malformed dates
+	 */
+	result = libewf_convert_date_xheader_value(
+	          (uint8_t *) "Wed Sep  1 12:00:00 2010",
+	          24,
+	          &date_string,
+	          &date_string_size,
+	          &error );
+	EWF_TEST_ASSERT_EQUAL_INT( "result", result, 1 );
+	memory_free( date_string );
+	date_string = NULL;
+
+	result = libewf_convert_date_xheader_value(
+	          (uint8_t *) "Wed Sep 01 12:00:00 2010 UTC",
+	          28,
+	          &date_string,
+	          &date_string_size,
+	          &error );
+	EWF_TEST_ASSERT_EQUAL_INT( "result", result, 1 );
+	memory_free( date_string );
+	date_string = NULL;
+
+	for( test_index = 0;
+	     test_index < 8;
+	     test_index++ )
+	{
+		result = libewf_convert_date_xheader_value(
+		          (uint8_t *) bad_xheader_dates[ test_index ],
+		          narrow_string_length( bad_xheader_dates[ test_index ] ),
+		          &date_string,
+		          &date_string_size,
+		          &error );
+
+		if( result == -1 )
+		{
+			EWF_TEST_ASSERT_IS_NOT_NULL( "error", error );
+			libcerror_error_free( &error );
+		}
+		else
+		{
+			EWF_TEST_ASSERT_EQUAL_INT( "result", result, 0 );
+			EWF_TEST_ASSERT_IS_NULL( "error", error );
+		}
+	}
+	/* 4. Test convert_date_header_value with malformed dates
+	 */
+	for( test_index = 0;
+	     test_index < 6;
+	     test_index++ )
+	{
+		result = libewf_convert_date_header_value(
+		          (uint8_t *) bad_header_dates[ test_index ],
+		          narrow_string_length( bad_header_dates[ test_index ] ) + 1,
+		          &date_string,
+		          &date_string_size,
+		          &error );
+
+		if( result == -1 )
+		{
+			EWF_TEST_ASSERT_IS_NOT_NULL( "error", error );
+			libcerror_error_free( &error );
+		}
+		else
+		{
+			EWF_TEST_ASSERT_EQUAL_INT( "result", result, 0 );
+			EWF_TEST_ASSERT_IS_NULL( "error", error );
+		}
+	}
+	/* 5. Test parse_utf8_header_string edge cases (ext, p, 3 sections, section_number 2, fewer values than types)
+	 */
+	result = libewf_header_values_parse_utf8_header_string(
+	          header_values,
+	          (uint8_t *) "3\nmain\nc\tn\ta\te\tt\tav\tov\tm\tu\tp\tr\text\nC\tN\tA\tE\tT\t1\tL\t2020 1 6 6 34 45\t2020 1 6 6 34 45\t0\tf\t0 10\n\n",
+	          93,
+	          2,
+	          &format,
+	          &error );
+	EWF_TEST_ASSERT_EQUAL_INT( "result", result, 1 );
+
+	result = libewf_header_values_parse_utf8_header_string(
+	          header_values,
+	          (uint8_t *) "1\nmain\nc\tn\ta\nC\n\n",
+	          16,
+	          1,
+	          &format,
+	          &error );
+	EWF_TEST_ASSERT_EQUAL_INT( "result", result, 1 );
+
+	/* 6. Test get_utf8/16_value(_size) for date fields, regular fields, and missing identifier
+	 */
+	result = libewf_header_values_get_utf8_value_size(
+	          header_values,
+	          (uint8_t *) "acquiry_date",
+	          12,
+	          LIBEWF_DATE_FORMAT_ISO8601,
+	          &value_size,
+	          &error );
+	EWF_TEST_ASSERT_EQUAL_INT( "result", result, 1 );
+
+	result = libewf_header_values_get_utf8_value(
+	          header_values,
+	          (uint8_t *) "acquiry_date",
+	          12,
+	          LIBEWF_DATE_FORMAT_ISO8601,
+	          utf8_buffer,
+	          128,
+	          &error );
+	EWF_TEST_ASSERT_EQUAL_INT( "result", result, 1 );
+
+	result = libewf_header_values_get_utf8_value_size(
+	          header_values,
+	          (uint8_t *) "system_date",
+	          11,
+	          LIBEWF_DATE_FORMAT_CTIME,
+	          &value_size,
+	          &error );
+	EWF_TEST_ASSERT_EQUAL_INT( "result", result, 1 );
+
+	result = libewf_header_values_get_utf8_value(
+	          header_values,
+	          (uint8_t *) "system_date",
+	          11,
+	          LIBEWF_DATE_FORMAT_CTIME,
+	          utf8_buffer,
+	          128,
+	          &error );
+	EWF_TEST_ASSERT_EQUAL_INT( "result", result, 1 );
+
+	result = libewf_header_values_get_utf8_value(
+	          header_values,
+	          (uint8_t *) "missing_key",
+	          11,
+	          LIBEWF_DATE_FORMAT_CTIME,
+	          utf8_buffer,
+	          128,
+	          &error );
+	EWF_TEST_ASSERT_EQUAL_INT( "result", result, 0 );
+
+	result = libewf_header_values_get_utf16_value_size(
+	          header_values,
+	          (uint8_t *) "acquiry_date",
+	          12,
+	          LIBEWF_DATE_FORMAT_ISO8601,
+	          &value_size,
+	          &error );
+	EWF_TEST_ASSERT_EQUAL_INT( "result", result, 1 );
+
+	result = libewf_header_values_get_utf16_value(
+	          header_values,
+	          (uint8_t *) "acquiry_date",
+	          12,
+	          LIBEWF_DATE_FORMAT_ISO8601,
+	          utf16_buffer,
+	          128,
+	          &error );
+	EWF_TEST_ASSERT_EQUAL_INT( "result", result, 1 );
+
+	result = libewf_header_values_get_utf16_value_size(
+	          header_values,
+	          (uint8_t *) "system_date",
+	          11,
+	          LIBEWF_DATE_FORMAT_CTIME,
+	          &value_size,
+	          &error );
+	EWF_TEST_ASSERT_EQUAL_INT( "result", result, 1 );
+
+	result = libewf_header_values_get_utf16_value(
+	          header_values,
+	          (uint8_t *) "system_date",
+	          11,
+	          LIBEWF_DATE_FORMAT_CTIME,
+	          utf16_buffer,
+	          128,
+	          &error );
+	EWF_TEST_ASSERT_EQUAL_INT( "result", result, 1 );
+
+	result = libewf_header_values_get_utf16_value(
+	          header_values,
+	          (uint8_t *) "missing_key",
+	          11,
+	          LIBEWF_DATE_FORMAT_CTIME,
+	          utf16_buffer,
+	          128,
+	          &error );
+	EWF_TEST_ASSERT_EQUAL_INT( "result", result, 0 );
+
+	/* 7. Test header_values_copy on populated table (plus malloc fail loop)
+	 */
+	result = libewf_header_values_initialize(
+	          &copy_values,
+	          &error );
+	EWF_TEST_ASSERT_EQUAL_INT( "result", result, 1 );
+
+	result = libewf_header_values_copy(
+	          copy_values,
+	          header_values,
+	          &error );
+	EWF_TEST_ASSERT_EQUAL_INT( "result", result, 1 );
+
+	libfvalue_table_free( &copy_values, NULL );
+
+#if defined( HAVE_EWF_TEST_MEMORY )
+	for( test_number = 0;
+	     test_number < number_of_malloc_fail_tests;
+	     test_number++ )
+	{
+		result = libewf_header_values_initialize(
+		          &copy_values,
+		          &error );
+		EWF_TEST_ASSERT_EQUAL_INT( "result", result, 1 );
+
+		ewf_test_malloc_attempts_before_fail = test_number;
+
+		result = libewf_header_values_copy(
+		          copy_values,
+		          header_values,
+		          &error );
+
+		ewf_test_malloc_attempts_before_fail = -1;
+
+		if( result == -1 )
+		{
+			EWF_TEST_ASSERT_IS_NOT_NULL( "error", error );
+			libcerror_error_free( &error );
+		}
+		libfvalue_table_free( &copy_values, NULL );
+	}
+#endif /* defined( HAVE_EWF_TEST_MEMORY ) */
+
+	libfvalue_table_free( &header_values, NULL );
+
+	return( 1 );
+
+on_error:
+	if( error != NULL )
+	{
+		libcerror_error_free( &error );
+	}
+	if( date_string != NULL )
+	{
+		memory_free( date_string );
+	}
+	if( output_data != NULL )
+	{
+		memory_free( output_data );
+	}
+	if( copy_values != NULL )
+	{
+		libfvalue_table_free( &copy_values, NULL );
+	}
+	if( header_values != NULL )
+	{
+		libfvalue_table_free( &header_values, NULL );
+	}
+	return( 0 );
+}
+
 #endif /* defined( __GNUC__ ) && !defined( LIBEWF_DLL_IMPORT ) */
 
 /* The main program
@@ -6121,24 +6603,25 @@ int main(
 	result = setenv(
 	          "TZ",
 	          "Europe/Amsterdam",
-		  1 );
+	          1 );
 
 	tzset();
 
 	/* If the Europe/Amsterdam time zone is not available skip this test
 	 */
 	if( ( narrow_string_compare(
-	       tzname[0],
+	       tzname[ 0 ],
 	       "UTC",
 	       3 ) == 0 )
 	 || ( narrow_string_compare(
-	       tzname[0],
+	       tzname[ 0 ],
 	       "GMT",
 	       3 ) == 0 ) )
-	 {
-		 return( 77 );
-	 }
-#endif
+	{
+		return( 77 );
+	}
+#endif /* defined( _MSC_VER ) || defined( __MINGW32__ ) */
+
 	EWF_TEST_ASSERT_EQUAL_INT(
 	 "result",
 	 result,
@@ -6270,10 +6753,14 @@ int main(
 	 "libewf_header_values_get_utf16_value",
 	 ewf_test_header_values_get_utf16_value );
 
+	EWF_TEST_RUN(
+	 "libewf_header_values_edge_cases",
+	 ewf_test_header_values_edge_cases );
+
 #if defined( _MSC_VER ) || defined( __MINGW32__ )
 	result = _putenv_s(
 	          "TZ",
-		  "" );
+	          "" );
 
 	_tzset();
 #else

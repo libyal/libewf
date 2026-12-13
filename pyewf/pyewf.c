@@ -181,7 +181,7 @@ PyObject *pyewf_check_file_signature(
 	if( result == -1 )
 	{
 		pyewf_error_fetch_and_raise(
-	         PyExc_RuntimeError,
+		 PyExc_RuntimeError,
 		 "%s: unable to determine if string object is of type Unicode.",
 		 function );
 
@@ -284,7 +284,7 @@ PyObject *pyewf_check_file_signature(
 	if( result == -1 )
 	{
 		pyewf_error_fetch_and_raise(
-	         PyExc_RuntimeError,
+		 PyExc_RuntimeError,
 		 "%s: unable to determine if string object is of type string.",
 		 function );
 
@@ -495,7 +495,7 @@ PyObject *pyewf_glob(
 	if( result == -1 )
 	{
 		pyewf_error_fetch_and_raise(
-	         PyExc_RuntimeError,
+		 PyExc_RuntimeError,
 		 "%s: unable to determine if string object is of type Unicode.",
 		 function );
 
@@ -520,12 +520,12 @@ PyObject *pyewf_glob(
 		Py_BEGIN_ALLOW_THREADS
 
 		result = libewf_glob_wide(
-			  filename_wide,
-			  filename_length,
-			  LIBEWF_FORMAT_UNKNOWN,
-			  &filenames_wide,
-			  &number_of_filenames,
-			  &error );
+		          filename_wide,
+		          filename_length,
+		          LIBEWF_FORMAT_UNKNOWN,
+		          &filenames_wide,
+		          &number_of_filenames,
+		          &error );
 
 		Py_END_ALLOW_THREADS
 
@@ -559,18 +559,19 @@ PyObject *pyewf_glob(
 		Py_BEGIN_ALLOW_THREADS
 
 		result = libewf_glob(
-			  filename_narrow,
-			  filename_length,
-			  LIBEWF_FORMAT_UNKNOWN,
-			  &filenames_narrow,
-			  &number_of_filenames,
-			  &error );
+		          filename_narrow,
+		          filename_length,
+		          LIBEWF_FORMAT_UNKNOWN,
+		          &filenames_narrow,
+		          &number_of_filenames,
+		          &error );
 
 		Py_END_ALLOW_THREADS
 
 		Py_DecRef(
 		 utf8_string_object );
-#endif
+#endif /* defined( HAVE_WIDE_SYSTEM_CHARACTER ) */
+
 		if( result != 1 )
 		{
 			pyewf_error_raise(
@@ -585,7 +586,7 @@ PyObject *pyewf_glob(
 			goto on_error;
 		}
 		list_object = PyList_New(
-			       (Py_ssize_t) number_of_filenames );
+		               (Py_ssize_t) number_of_filenames );
 
 		for( filename_index = 0;
 		     filename_index < number_of_filenames;
@@ -593,11 +594,11 @@ PyObject *pyewf_glob(
 		{
 #if defined( HAVE_WIDE_SYSTEM_CHARACTER )
 			filename_length = wide_string_length(
-					   filenames_wide[ filename_index ] );
+			                   filenames_wide[ filename_index ] );
 
 			filename_string_object = PyUnicode_FromWideChar(
-						  filenames_wide[ filename_index ],
-						  filename_length );
+			                          filenames_wide[ filename_index ],
+			                          filename_length );
 #else
 			filename_length = narrow_string_length(
 			                   filenames_narrow[ filename_index ] );
@@ -640,14 +641,14 @@ PyObject *pyewf_glob(
 
 #if defined( HAVE_WIDE_SYSTEM_CHARACTER )
 		result = libewf_glob_wide_free(
-			  filenames_wide,
-			  number_of_filenames,
-			  &error );
+		          filenames_wide,
+		          number_of_filenames,
+		          &error );
 #else
 		result = libewf_glob_free(
-			  filenames_narrow,
-			  number_of_filenames,
-			  &error );
+		          filenames_narrow,
+		          number_of_filenames,
+		          &error );
 #endif
 		Py_END_ALLOW_THREADS
 
@@ -680,7 +681,7 @@ PyObject *pyewf_glob(
 	if( result == -1 )
 	{
 		pyewf_error_fetch_and_raise(
-	         PyExc_RuntimeError,
+		 PyExc_RuntimeError,
 		 "%s: unable to determine if string object is of type string.",
 		 function );
 
@@ -692,10 +693,10 @@ PyObject *pyewf_glob(
 
 #if PY_MAJOR_VERSION >= 3
 		filename_narrow = PyBytes_AsString(
-				   string_object );
+		                   string_object );
 #else
 		filename_narrow = PyString_AsString(
-				   string_object );
+		                   string_object );
 #endif
 		filename_length = narrow_string_length(
 		                   filename_narrow );
@@ -703,12 +704,12 @@ PyObject *pyewf_glob(
 		Py_BEGIN_ALLOW_THREADS
 
 		result = libewf_glob(
-			  filename_narrow,
-			  filename_length,
-			  LIBEWF_FORMAT_UNKNOWN,
-			  &filenames_narrow,
-			  &number_of_filenames,
-			  &error );
+		          filename_narrow,
+		          filename_length,
+		          LIBEWF_FORMAT_UNKNOWN,
+		          &filenames_narrow,
+		          &number_of_filenames,
+		          &error );
 
 		Py_END_ALLOW_THREADS
 
@@ -726,20 +727,20 @@ PyObject *pyewf_glob(
 			goto on_error;
 		}
 		list_object = PyList_New(
-			       (Py_ssize_t) number_of_filenames );
+		               (Py_ssize_t) number_of_filenames );
 
 		for( filename_index = 0;
 		     filename_index < number_of_filenames;
 		     filename_index++ )
 		{
 			filename_length = narrow_string_length(
-					   filenames_narrow[ filename_index ] );
+			                   filenames_narrow[ filename_index ] );
 
 			filename_string_object = PyUnicode_Decode(
-						  filenames_narrow[ filename_index ],
-						  filename_length,
-						  PyUnicode_GetDefaultEncoding(),
-						  NULL );
+			                          filenames_narrow[ filename_index ],
+			                          filename_length,
+			                          PyUnicode_GetDefaultEncoding(),
+			                          NULL );
 
 			if( filename_string_object == NULL )
 			{
@@ -769,9 +770,9 @@ PyObject *pyewf_glob(
 		Py_BEGIN_ALLOW_THREADS
 
 		result = libewf_glob_free(
-			  filenames_narrow,
-			  number_of_filenames,
-			  &error );
+		          filenames_narrow,
+		          number_of_filenames,
+		          &error );
 
 		Py_END_ALLOW_THREADS
 
@@ -849,8 +850,8 @@ PyObject *pyewf_open_new_handle(
 	/* PyObject_New does not invoke tp_init
 	 */
 	pyewf_handle = PyObject_New(
-	              struct pyewf_handle,
-	              &pyewf_handle_type_object );
+	                struct pyewf_handle,
+	                &pyewf_handle_type_object );
 
 	if( pyewf_handle == NULL )
 	{

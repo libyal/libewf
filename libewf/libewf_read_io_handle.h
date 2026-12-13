@@ -62,9 +62,9 @@ struct libewf_read_io_handle
 	 */
 	size64_t storage_media_size_read;
 
-        /* The (total) number of chunks read
-         */
-        uint64_t number_of_chunks_read;
+	/* The (total) number of chunks read
+	 */
+	uint64_t number_of_chunks_read;
 };
 
 int libewf_read_io_handle_initialize(

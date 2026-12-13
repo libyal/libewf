@@ -44,13 +44,13 @@ uint8_t ewf_test_lef_permission_types_data1[ 17 ] = {
  * 		 99:		1
  */
 uint8_t ewf_test_lef_permission_values_data1[ 12 ] = {
-        0x09, 0x09, 0x20, 0x39, 0x39, 0x3a, 0x20, 0x09, 0x31, 0x09, 0x09, 0x0d };
+	0x09, 0x09, 0x20, 0x39, 0x39, 0x3a, 0x20, 0x09, 0x31, 0x09, 0x09, 0x0d };
 
 /* p	n	s		pr	nta	nti
  * 				6	1
  */
 uint8_t ewf_test_lef_permission_values_data2[ 8 ] = {
-        0x09, 0x09, 0x09, 0x36, 0x09, 0x31, 0x09, 0x0d };
+	0x09, 0x09, 0x09, 0x36, 0x09, 0x31, 0x09, 0x0d };
 
 /* p	n	s		pr	nta	nti
  * 	System	S-1-5-18	2	2032127	16
@@ -940,8 +940,9 @@ int ewf_test_lef_permission_read_data(
 
 	/* Test number_of_types != number_of_values
 	 */
-#ifdef TODO
-/* TODO fix test */
+#if defined( TODO )
+/* TODO fix test
+ */
 	result = libewf_lef_permission_read_data(
 	          lef_permission,
 	          types,
@@ -960,9 +961,10 @@ int ewf_test_lef_permission_read_data(
 
 	libcerror_error_free(
 	 &error );
-#endif
+#endif /* defined( TODO ) */
 
-	/* TODO: test with invalid data */
+	/* TODO: test with invalid data
+	 */
 
 	/* Clean up
 	 */

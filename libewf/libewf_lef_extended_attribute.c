@@ -88,7 +88,12 @@ int libewf_lef_extended_attribute_initialize(
 		 "%s: unable to clear extended attribute.",
 		 function );
 
-		goto on_error;
+		memory_free(
+		 *lef_extended_attribute );
+
+		*lef_extended_attribute = NULL;
+
+		return( -1 );
 	}
 	return( 1 );
 
@@ -415,7 +420,7 @@ ssize_t libewf_lef_extended_attribute_read_data(
 	if( libcnotify_verbose != 0 )
 	{
 		libcnotify_printf(
-	 	 "%s: extended attribute data:\n",
+		 "%s: extended attribute data:\n",
 		 function );
 		libcnotify_print_data(
 		 data,
@@ -519,7 +524,8 @@ ssize_t libewf_lef_extended_attribute_read_data(
 				goto on_error;
 			}
 		}
-#endif
+#endif /* defined( HAVE_DEBUG_OUTPUT ) */
+
 		data_offset += name_size;
 	}
 	if( value_size > 0 )
@@ -586,7 +592,8 @@ ssize_t libewf_lef_extended_attribute_read_data(
 				goto on_error;
 			}
 		}
-#endif
+#endif /* defined( HAVE_DEBUG_OUTPUT ) */
+
 		data_offset += value_size;
 	}
 #if defined( HAVE_DEBUG_OUTPUT )

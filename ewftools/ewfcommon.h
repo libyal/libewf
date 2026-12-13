@@ -38,5 +38,5 @@
 #define EWFCOMMON_PROCESS_BUFFER_SIZE			0
 #endif
 
-#endif
+#endif /* !defined( _EWFCOMMON_H ) */
 

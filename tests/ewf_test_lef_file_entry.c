@@ -2103,7 +2103,8 @@ int ewf_test_lef_file_entry_read_data(
 	libcerror_error_free(
 	 &error );
 
-	/* TODO: test with invalid data */
+	/* TODO: test with invalid data
+	 */
 
 	/* Clean up
 	 */
@@ -4827,6 +4828,193 @@ on_error:
 	return( 0 );
 }
 
+/* Tests the libewf_lef_file_entry_get_number_of_extents, get_extent_by_index,
+ * get_number_of_extended_attributes, and get_extended_attribute_by_index functions
+ * Returns 1 if successful or 0 if not
+ */
+int ewf_test_lef_file_entry_extents_and_extended_attributes(
+     libewf_lef_file_entry_t *lef_file_entry )
+{
+	libcerror_error_t *error                                 = NULL;
+	libewf_lef_extended_attribute_t *lef_extended_attribute  = NULL;
+	libewf_lef_extent_t *lef_extent                          = NULL;
+	int entry_index                                          = 0;
+	int number_of_entries                                    = 0;
+	int result                                               = 0;
+
+	/* Test extents
+	 */
+	result = libewf_lef_file_entry_get_number_of_extents(
+	          lef_file_entry,
+	          &number_of_entries,
+	          &error );
+
+	EWF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	EWF_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	for( entry_index = 0;
+	     entry_index < number_of_entries;
+	     entry_index++ )
+	{
+		result = libewf_lef_file_entry_get_extent_by_index(
+		          lef_file_entry,
+		          entry_index,
+		          &lef_extent,
+		          &error );
+
+		EWF_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 1 );
+
+		EWF_TEST_ASSERT_IS_NOT_NULL(
+		 "lef_extent",
+		 lef_extent );
+
+		EWF_TEST_ASSERT_IS_NULL(
+		 "error",
+		 error );
+	}
+	/* Test extended attributes
+	 */
+	result = libewf_lef_file_entry_get_number_of_extended_attributes(
+	          lef_file_entry,
+	          &number_of_entries,
+	          &error );
+
+	EWF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	EWF_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	for( entry_index = 0;
+	     entry_index < number_of_entries;
+	     entry_index++ )
+	{
+		result = libewf_lef_file_entry_get_extended_attribute_by_index(
+		          lef_file_entry,
+		          entry_index,
+		          &lef_extended_attribute,
+		          &error );
+
+		EWF_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 1 );
+
+		EWF_TEST_ASSERT_IS_NOT_NULL(
+		 "lef_extended_attribute",
+		 lef_extended_attribute );
+
+		EWF_TEST_ASSERT_IS_NULL(
+		 "error",
+		 error );
+	}
+	/* Test error cases
+	 */
+	result = libewf_lef_file_entry_get_number_of_extents(
+	          NULL,
+	          &number_of_entries,
+	          &error );
+
+	EWF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libewf_lef_file_entry_get_extent_by_index(
+	          NULL,
+	          0,
+	          &lef_extent,
+	          &error );
+
+	EWF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libewf_lef_file_entry_get_extent_by_index(
+	          lef_file_entry,
+	          -1,
+	          &lef_extent,
+	          &error );
+
+	EWF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libewf_lef_file_entry_get_number_of_extended_attributes(
+	          NULL,
+	          &number_of_entries,
+	          &error );
+
+	EWF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libewf_lef_file_entry_get_extended_attribute_by_index(
+	          NULL,
+	          0,
+	          &lef_extended_attribute,
+	          &error );
+
+	EWF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libewf_lef_file_entry_get_extended_attribute_by_index(
+	          lef_file_entry,
+	          -1,
+	          &lef_extended_attribute,
+	          &error );
+
+	EWF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	return( 1 );
+
+on_error:
+	if( error != NULL )
+	{
+		libcerror_error_free(
+		 &error );
+	}
+	return( 0 );
+}
+
 #endif /* defined( __GNUC__ ) && !defined( LIBEWF_DLL_IMPORT ) */
 
 /* The main program
@@ -5095,6 +5283,11 @@ int main(
 	EWF_TEST_RUN_WITH_ARGS(
 	 "libewf_lef_file_entry_get_utf16_hash_value_sha1",
 	 ewf_test_lef_file_entry_get_utf16_hash_value_sha1,
+	 lef_file_entry );
+
+	EWF_TEST_RUN_WITH_ARGS(
+	 "libewf_lef_file_entry_extents_and_extended_attributes",
+	 ewf_test_lef_file_entry_extents_and_extended_attributes,
 	 lef_file_entry );
 
 	/* Clean up

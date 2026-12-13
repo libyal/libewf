@@ -20,8 +20,8 @@
  */
 
 #include <common.h>
-#include <memory.h>
 #include <file_stream.h>
+#include <memory.h>
 #include <types.h>
 
 #if defined( HAVE_STDLIB_H ) || defined( WINAPI )
@@ -607,7 +607,7 @@ int ewf_test_bit_stream_get_value(
 	 &error );
 
 	bit_stream->byte_stream_offset = 16;
-        bit_stream->bit_buffer_size    = 0;
+	bit_stream->bit_buffer_size    = 0;
 
 	result = libewf_bit_stream_get_value(
 	          bit_stream,
@@ -704,6 +704,6 @@ int main(
 on_error:
 	return( EXIT_FAILURE );
 
-#endif /* defined( __GNUC__ ) && !defined( LIBEWF_DLL_IMPORT ) */
+#endif
 }
 

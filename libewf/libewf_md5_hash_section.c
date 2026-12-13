@@ -25,7 +25,6 @@
 #include <narrow_string.h>
 #include <types.h>
 
-#include "libewf_md5_hash_section.h"
 #include "libewf_checksum.h"
 #include "libewf_definitions.h"
 #include "libewf_hash_sections.h"
@@ -33,6 +32,7 @@
 #include "libewf_libbfio.h"
 #include "libewf_libcerror.h"
 #include "libewf_libcnotify.h"
+#include "libewf_md5_hash_section.h"
 #include "libewf_section.h"
 #include "libewf_section_descriptor.h"
 
@@ -110,7 +110,7 @@ int libewf_md5_hash_section_read_data(
 	if( libcnotify_verbose != 0 )
 	{
 		libcnotify_printf(
-	 	 "%s: MD5 hash data:\n",
+		 "%s: MD5 hash data:\n",
 		 function );
 		libcnotify_print_data(
 		 data,
@@ -208,9 +208,9 @@ int libewf_md5_hash_section_read_data(
 		return( -1 );
 	}
 	result = libewf_section_test_zero(
-		  data,
-		  16,
-		  error );
+	          data,
+	          16,
+	          error );
 
 	if( result == -1 )
 	{
@@ -609,11 +609,11 @@ ssize_t libewf_md5_hash_section_write_file_io_pool(
 	if( format_version == 1 )
 	{
 		write_count = libewf_section_descriptor_write_file_io_pool(
-			       section_descriptor,
-			       file_io_pool,
-			       file_io_pool_entry,
-			       format_version,
-			       error );
+		               section_descriptor,
+		               file_io_pool,
+		               file_io_pool_entry,
+		               format_version,
+		               error );
 
 		if( write_count != (ssize_t) section_descriptor_data_size )
 		{
@@ -688,11 +688,11 @@ ssize_t libewf_md5_hash_section_write_file_io_pool(
 	if( format_version == 2 )
 	{
 		write_count = libewf_section_descriptor_write_file_io_pool(
-			       section_descriptor,
-			       file_io_pool,
-			       file_io_pool_entry,
-			       format_version,
-			       error );
+		               section_descriptor,
+		               file_io_pool,
+		               file_io_pool_entry,
+		               format_version,
+		               error );
 
 		if( write_count != (ssize_t) section_descriptor_data_size )
 		{

@@ -85,14 +85,14 @@ ssize_t libewf_case_data_section_read_file_io_pool(
 		return( -1 );
 	}
 	read_count = libewf_section_compressed_string_read(
-		      section_descriptor,
-		      io_handle,
-		      file_io_pool,
-		      file_io_pool_entry,
-		      io_handle->compression_method,
-		      &string_data,
-		      &string_data_size,
-		      error );
+	              section_descriptor,
+	              io_handle,
+	              file_io_pool,
+	              file_io_pool_entry,
+	              io_handle->compression_method,
+	              &string_data,
+	              &string_data_size,
+	              error );
 
 	if( read_count == -1 )
 	{

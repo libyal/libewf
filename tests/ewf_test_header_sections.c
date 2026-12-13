@@ -29,11 +29,17 @@
 
 #include "ewf_test_libcerror.h"
 #include "ewf_test_libewf.h"
+#include "ewf_test_libfvalue.h"
 #include "ewf_test_macros.h"
 #include "ewf_test_memory.h"
 #include "ewf_test_unused.h"
 
+#include "../libewf/libewf_codepage.h"
+#include "../libewf/libewf_definitions.h"
 #include "../libewf/libewf_header_sections.h"
+#include "../libewf/libewf_header_values.h"
+#include "../libewf/libewf_io_handle.h"
+#include "../libewf/libewf_value_table.h"
 
 #if defined( __GNUC__ ) && !defined( LIBEWF_DLL_IMPORT )
 
@@ -279,14 +285,15 @@ int ewf_test_header_sections_clone(
 	libcerror_error_t *error                              = NULL;
 	libewf_header_sections_t *destination_header_sections = NULL;
 	libewf_header_sections_t *source_header_sections      = NULL;
+	libfvalue_table_t *header_values                      = NULL;
 	int result                                            = 0;
 
 #if defined( HAVE_EWF_TEST_MEMORY )
-	int number_of_malloc_fail_tests                       = 1;
+	int number_of_malloc_fail_tests                       = 4;
 	int test_number                                       = 0;
 
 #if defined( OPTIMIZATION_DISABLED )
-	int number_of_memcpy_fail_tests                       = 1;
+	int number_of_memcpy_fail_tests                       = 3;
 #endif
 #endif /* defined( HAVE_EWF_TEST_MEMORY ) */
 
@@ -308,6 +315,38 @@ int ewf_test_header_sections_clone(
 	EWF_TEST_ASSERT_IS_NULL(
 	 "error",
 	 error );
+
+	result = libewf_header_values_initialize(
+	          &header_values,
+	          &error );
+
+	EWF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = libewf_header_sections_generate(
+	          source_header_sections,
+	          header_values,
+	          (time_t) 1142165868,
+	          LIBEWF_COMPRESSION_LEVEL_FAST,
+	          LIBEWF_FORMAT_EWFX,
+	          LIBEWF_CODEPAGE_ASCII,
+	          &error );
+
+	EWF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = libfvalue_table_free(
+	          &header_values,
+	          &error );
+
+	EWF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
 
 	/* Test regular cases
 	 */
@@ -536,6 +575,570 @@ on_error:
 		 &source_header_sections,
 		 NULL );
 	}
+	if( header_values != NULL )
+	{
+		libfvalue_table_free(
+		 &header_values,
+		 NULL );
+	}
+	return( 0 );
+}
+
+/* Tests the libewf_header_sections_generate and libewf_header_sections_parse functions
+ * Returns 1 if successful or 0 if not
+ */
+int ewf_test_header_sections_generate_and_parse(
+     void )
+{
+	libcerror_error_t *error                              = NULL;
+	libewf_header_sections_t *cloned_header_sections      = NULL;
+	libewf_header_sections_t *header_sections             = NULL;
+	libewf_io_handle_t *io_handle                         = NULL;
+	libfvalue_table_t *header_values                      = NULL;
+	libfvalue_table_t *parsed_header_values               = NULL;
+	int format_index                                      = 0;
+	int result                                            = 0;
+	uint8_t format                                        = LIBEWF_FORMAT_UNKNOWN;
+	uint8_t formats[ 9 ]                                  = {
+		LIBEWF_FORMAT_EWF,
+		LIBEWF_FORMAT_SMART,
+		LIBEWF_FORMAT_FTK_IMAGER,
+		LIBEWF_FORMAT_ENCASE1,
+		LIBEWF_FORMAT_ENCASE2,
+		LIBEWF_FORMAT_ENCASE4,
+		LIBEWF_FORMAT_ENCASE6,
+		LIBEWF_FORMAT_LINEN6,
+		LIBEWF_FORMAT_EWFX };
+#if defined( HAVE_EWF_TEST_MEMORY )
+	int test_number                                       = 0;
+#endif
+
+	/* Initialize test
+	 */
+	result = libewf_io_handle_initialize(
+	          &io_handle,
+	          &error );
+
+	EWF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = libewf_header_values_initialize(
+	          &header_values,
+	          &error );
+
+	EWF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = libewf_value_table_copy_value_from_utf8_string(
+	          header_values,
+	          (uint8_t *) "description",
+	          11,
+	          (uint8_t *) "Test image",
+	          10,
+	          &error );
+
+	EWF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	for( format_index = 0;
+	     format_index < 9;
+	     format_index++ )
+	{
+		result = libewf_header_sections_initialize(
+		          &header_sections,
+		          &error );
+
+		EWF_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 1 );
+
+		result = libewf_header_sections_generate(
+		          header_sections,
+		          header_values,
+		          (time_t) 1142165868,
+		          LIBEWF_COMPRESSION_LEVEL_FAST,
+		          formats[ format_index ],
+		          LIBEWF_CODEPAGE_ASCII,
+		          &error );
+
+		EWF_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 1 );
+
+		EWF_TEST_ASSERT_IS_NULL(
+		 "error",
+		 error );
+
+		/* Clone populated header_sections (covers header/header2/xheader clone paths)
+		 */
+		result = libewf_header_sections_clone(
+		          &cloned_header_sections,
+		          header_sections,
+		          &error );
+
+		EWF_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 1 );
+
+		result = libewf_header_values_initialize(
+		          &parsed_header_values,
+		          &error );
+
+		EWF_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 1 );
+
+		format = LIBEWF_FORMAT_UNKNOWN;
+
+		result = libewf_header_sections_parse(
+		          cloned_header_sections,
+		          io_handle,
+		          parsed_header_values,
+		          &format,
+		          &error );
+
+		EWF_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 1 );
+
+		EWF_TEST_ASSERT_IS_NULL(
+		 "error",
+		 error );
+
+		result = libfvalue_table_free(
+		          &parsed_header_values,
+		          &error );
+
+		EWF_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 1 );
+
+		result = libewf_header_sections_free(
+		          &cloned_header_sections,
+		          &error );
+
+		EWF_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 1 );
+
+		result = libewf_header_sections_free(
+		          &header_sections,
+		          &error );
+
+		EWF_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 1 );
+	}
+	/* Test error cases: generate with NULL header_values for each format
+	 */
+	for( format_index = 0;
+	     format_index < 9;
+	     format_index++ )
+	{
+		result = libewf_header_sections_initialize(
+		          &header_sections,
+		          &error );
+
+		EWF_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 1 );
+
+		result = libewf_header_sections_generate(
+		          header_sections,
+		          NULL,
+		          (time_t) 1142165868,
+		          LIBEWF_COMPRESSION_LEVEL_FAST,
+		          formats[ format_index ],
+		          LIBEWF_CODEPAGE_ASCII,
+		          &error );
+
+		EWF_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 -1 );
+
+		EWF_TEST_ASSERT_IS_NOT_NULL(
+		 "error",
+		 error );
+
+		libcerror_error_free(
+		 &error );
+
+		result = libewf_header_sections_free(
+		          &header_sections,
+		          &error );
+
+		EWF_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 1 );
+	}
+#if defined( HAVE_EWF_TEST_MEMORY )
+	/* Test libewf_header_sections_generate with malloc failing on EWFX and ENCASE6 (header2/xheader failure + on_error cleanup)
+	 */
+	for( test_number = 0;
+	     test_number < 40;
+	     test_number++ )
+	{
+		result = libewf_header_sections_initialize(
+		          &header_sections,
+		          &error );
+
+		EWF_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 1 );
+
+		ewf_test_malloc_attempts_before_fail = test_number;
+
+		result = libewf_header_sections_generate(
+		          header_sections,
+		          header_values,
+		          (time_t) 1142165868,
+		          LIBEWF_COMPRESSION_LEVEL_FAST,
+		          LIBEWF_FORMAT_EWFX,
+		          LIBEWF_CODEPAGE_ASCII,
+		          &error );
+
+		ewf_test_malloc_attempts_before_fail = -1;
+
+		if( result == -1 )
+		{
+			EWF_TEST_ASSERT_IS_NOT_NULL(
+			 "error",
+			 error );
+
+			libcerror_error_free(
+			 &error );
+		}
+		else
+		{
+			EWF_TEST_ASSERT_EQUAL_INT(
+			 "result",
+			 result,
+			 1 );
+
+			EWF_TEST_ASSERT_IS_NULL(
+			 "error",
+			 error );
+		}
+		result = libewf_header_sections_free(
+		          &header_sections,
+		          &error );
+
+		EWF_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 1 );
+	}
+	for( test_number = 0;
+	     test_number < 25;
+	     test_number++ )
+	{
+		result = libewf_header_sections_initialize(
+		          &header_sections,
+		          &error );
+
+		EWF_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 1 );
+
+		ewf_test_malloc_attempts_before_fail = test_number;
+
+		result = libewf_header_sections_generate(
+		          header_sections,
+		          header_values,
+		          (time_t) 1142165868,
+		          LIBEWF_COMPRESSION_LEVEL_FAST,
+		          LIBEWF_FORMAT_ENCASE6,
+		          LIBEWF_CODEPAGE_ASCII,
+		          &error );
+
+		ewf_test_malloc_attempts_before_fail = -1;
+
+		if( result == -1 )
+		{
+			EWF_TEST_ASSERT_IS_NOT_NULL(
+			 "error",
+			 error );
+
+			libcerror_error_free(
+			 &error );
+		}
+		else
+		{
+			EWF_TEST_ASSERT_EQUAL_INT(
+			 "result",
+			 result,
+			 1 );
+
+			EWF_TEST_ASSERT_IS_NULL(
+			 "error",
+			 error );
+		}
+		result = libewf_header_sections_free(
+		          &header_sections,
+		          &error );
+
+		EWF_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 1 );
+	}
+#endif /* defined( HAVE_EWF_TEST_MEMORY ) */
+
+	/* Test parse with partial and total corrupt header/header2/xheader
+	 */
+	result = libewf_header_sections_initialize(
+	          &header_sections,
+	          &error );
+
+	EWF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = libewf_header_sections_generate(
+	          header_sections,
+	          header_values,
+	          (time_t) 1142165868,
+	          LIBEWF_COMPRESSION_LEVEL_FAST,
+	          LIBEWF_FORMAT_EWFX,
+	          LIBEWF_CODEPAGE_ASCII,
+	          &error );
+
+	EWF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	/* Corrupt header only -> header2 + xheader still succeed, parse returns 1
+	 */
+	header_sections->header_size = 0;
+
+	result = libewf_header_values_initialize(
+	          &parsed_header_values,
+	          &error );
+
+	EWF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = libewf_header_sections_parse(
+	          header_sections,
+	          io_handle,
+	          parsed_header_values,
+	          &format,
+	          &error );
+
+	EWF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	EWF_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	/* Corrupt header2 and xheader too -> all 3 fail, parse returns -1
+	 */
+	header_sections->header2_size = 0;
+	header_sections->xheader_size = 0;
+
+	result = libewf_header_sections_parse(
+	          header_sections,
+	          io_handle,
+	          parsed_header_values,
+	          &format,
+	          &error );
+
+	EWF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	EWF_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libfvalue_table_free(
+	          &parsed_header_values,
+	          &error );
+
+	EWF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = libewf_header_sections_free(
+	          &header_sections,
+	          &error );
+
+	EWF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	/* Test error cases
+	 */
+	result = libewf_header_sections_generate(
+	          NULL,
+	          header_values,
+	          0,
+	          LIBEWF_COMPRESSION_LEVEL_FAST,
+	          LIBEWF_FORMAT_ENCASE6,
+	          LIBEWF_CODEPAGE_ASCII,
+	          &error );
+
+	EWF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libewf_header_sections_parse(
+	          NULL,
+	          io_handle,
+	          header_values,
+	          &format,
+	          &error );
+
+	EWF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libewf_header_sections_initialize(
+	          &header_sections,
+	          &error );
+
+	EWF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = libewf_header_sections_parse(
+	          header_sections,
+	          NULL,
+	          header_values,
+	          &format,
+	          &error );
+
+	EWF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libewf_header_sections_parse(
+	          header_sections,
+	          io_handle,
+	          header_values,
+	          NULL,
+	          &error );
+
+	EWF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	/* Clean up
+	 */
+	result = libewf_header_sections_free(
+	          &header_sections,
+	          &error );
+
+	EWF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = libfvalue_table_free(
+	          &header_values,
+	          &error );
+
+	EWF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = libewf_io_handle_free(
+	          &io_handle,
+	          &error );
+
+	EWF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	return( 1 );
+
+on_error:
+	if( error != NULL )
+	{
+		libcerror_error_free(
+		 &error );
+	}
+	if( parsed_header_values != NULL )
+	{
+		libfvalue_table_free(
+		 &parsed_header_values,
+		 NULL );
+	}
+	if( cloned_header_sections != NULL )
+	{
+		libewf_header_sections_free(
+		 &cloned_header_sections,
+		 NULL );
+	}
+	if( header_sections != NULL )
+	{
+		libewf_header_sections_free(
+		 &header_sections,
+		 NULL );
+	}
+	if( header_values != NULL )
+	{
+		libfvalue_table_free(
+		 &header_values,
+		 NULL );
+	}
+	if( io_handle != NULL )
+	{
+		libewf_io_handle_free(
+		 &io_handle,
+		 NULL );
+	}
 	return( 0 );
 }
 
@@ -570,9 +1173,9 @@ int main(
 	 "libewf_header_sections_clone",
 	 ewf_test_header_sections_clone );
 
-	/* TODO: add tests for libewf_header_sections_generate */
-
-	/* TODO: add tests for libewf_header_sections_parse */
+	EWF_TEST_RUN(
+	 "libewf_header_sections_generate_and_parse",
+	 ewf_test_header_sections_generate_and_parse );
 
 #endif /* defined( __GNUC__ ) && !defined( LIBEWF_DLL_IMPORT ) */
 
@@ -583,6 +1186,6 @@ int main(
 on_error:
 	return( EXIT_FAILURE );
 
-#endif /* defined( __GNUC__ ) && !defined( LIBEWF_DLL_IMPORT ) */
+#endif
 }
 

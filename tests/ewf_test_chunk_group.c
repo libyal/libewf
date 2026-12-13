@@ -20,7 +20,9 @@
  */
 
 #include <common.h>
+#include <byte_stream.h>
 #include <file_stream.h>
+#include <memory.h>
 #include <types.h>
 
 #if defined( HAVE_STDLIB_H ) || defined( WINAPI )
@@ -35,6 +37,7 @@
 #include "ewf_test_unused.h"
 
 #include "../libewf/libewf_chunk_group.h"
+#include "../libewf/libewf_definitions.h"
 #include "../libewf/libewf_section_descriptor.h"
 
 #if defined( __GNUC__ ) && !defined( LIBEWF_DLL_IMPORT )
@@ -796,6 +799,7 @@ on_error:
 int ewf_test_chunk_group_fill_v1(
      void )
 {
+	uint8_t overflow_entries_data[ 16 ];
 	uint8_t table_entries_data[ 16 ];
 
 	libcerror_error_t *error                   = NULL;
@@ -858,9 +862,235 @@ int ewf_test_chunk_group_fill_v1(
 	 "error",
 	 error );
 
-	/* Test regular cases
+	/* Test regular cases: normal table, compressed + uncompressed entries
 	 */
-/* TODO implement */
+	byte_stream_copy_from_uint32_little_endian(
+	 &( table_entries_data[ 0 ] ),
+	 (uint32_t) 0x80000100UL );
+	byte_stream_copy_from_uint32_little_endian(
+	 &( table_entries_data[ 4 ] ),
+	 (uint32_t) 0x00000200UL );
+	byte_stream_copy_from_uint32_little_endian(
+	 &( table_entries_data[ 8 ] ),
+	 (uint32_t) 0x80000300UL );
+	byte_stream_copy_from_uint32_little_endian(
+	 &( table_entries_data[ 12 ] ),
+	 (uint32_t) 0x00000400UL );
+
+	table_section->start_offset = 0x00000500;
+	table_section->end_offset   = 0x00000600;
+	table_section->size         = 0x00000100;
+
+	result = libewf_chunk_group_fill_v1(
+	          chunk_group,
+	          0,
+	          32768,
+	          0,
+	          table_section,
+	          0,
+	          4,
+	          table_entries_data,
+	          16,
+	          0,
+	          &error );
+
+	EWF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	EWF_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	/* Test table2 section with tainted flag
+	 */
+	result = libewf_chunk_group_empty(
+	          chunk_group,
+	          &error );
+
+	EWF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	if( memory_copy(
+	     table_section->type_string,
+	     "table2",
+	     6 ) == NULL )
+	{
+		goto on_error;
+	}
+	table_section->type_string_length = 6;
+	table_section->start_offset       = 0x00000700;
+	table_section->end_offset         = 0x00000800;
+	table_section->size               = 0x00000100;
+
+	result = libewf_chunk_group_fill_v1(
+	          chunk_group,
+	          0,
+	          32768,
+	          0,
+	          table_section,
+	          0,
+	          4,
+	          table_entries_data,
+	          16,
+	          1,
+	          &error );
+
+	EWF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	EWF_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	/* Test overflow (> 2 GiB EnCase 6.7) and corrupted entry paths
+	 */
+	result = libewf_chunk_group_empty(
+	          chunk_group,
+	          &error );
+
+	EWF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	table_section->type_string_length = 5;
+	if( memory_copy(
+	     table_section->type_string,
+	     "table",
+	     5 ) == NULL )
+	{
+		goto on_error;
+	}
+	table_section->start_offset = 0x80005000LL;
+	table_section->end_offset   = 0x80006000LL;
+	table_section->size         = 0x00001000;
+
+	byte_stream_copy_from_uint32_little_endian(
+	 &( overflow_entries_data[ 0 ] ),
+	 (uint32_t) 0x7ffff000UL );
+	byte_stream_copy_from_uint32_little_endian(
+	 &( overflow_entries_data[ 4 ] ),
+	 (uint32_t) 0x80001000UL );
+	byte_stream_copy_from_uint32_little_endian(
+	 &( overflow_entries_data[ 8 ] ),
+	 (uint32_t) 0x80002000UL );
+	byte_stream_copy_from_uint32_little_endian(
+	 &( overflow_entries_data[ 12 ] ),
+	 (uint32_t) 0x80003000UL );
+
+	result = libewf_chunk_group_fill_v1(
+	          chunk_group,
+	          0,
+	          32768,
+	          0,
+	          table_section,
+	          0,
+	          4,
+	          overflow_entries_data,
+	          16,
+	          0,
+	          &error );
+
+	EWF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	EWF_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	/* Test corrupted entries: stored_offset < current_offset, zero size, > INT32_MAX, last chunk > end_offset
+	 */
+	result = libewf_chunk_group_empty(
+	          chunk_group,
+	          &error );
+
+	EWF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	byte_stream_copy_from_uint32_little_endian(
+	 &( overflow_entries_data[ 0 ] ),
+	 (uint32_t) 0x00000400UL );
+	byte_stream_copy_from_uint32_little_endian(
+	 &( overflow_entries_data[ 4 ] ),
+	 (uint32_t) 0x00000200UL );
+	byte_stream_copy_from_uint32_little_endian(
+	 &( overflow_entries_data[ 8 ] ),
+	 (uint32_t) 0x00000200UL );
+	byte_stream_copy_from_uint32_little_endian(
+	 &( overflow_entries_data[ 12 ] ),
+	 (uint32_t) 0x00000900UL );
+
+	table_section->start_offset = 0x00000500;
+	table_section->end_offset   = 0x00000600;
+	table_section->size         = 0x00000100;
+
+	result = libewf_chunk_group_fill_v1(
+	          chunk_group,
+	          0,
+	          32768,
+	          0,
+	          table_section,
+	          0,
+	          4,
+	          overflow_entries_data,
+	          16,
+	          1,
+	          &error );
+
+	EWF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	EWF_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	/* Test last chunk size > INT32_MAX
+	 */
+	result = libewf_chunk_group_empty(
+	          chunk_group,
+	          &error );
+
+	EWF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	table_section->start_offset = (off64_t) INT32_MAX + 0x10000;
+	table_section->end_offset   = (off64_t) INT32_MAX + 0x20000;
+
+	result = libewf_chunk_group_fill_v1(
+	          chunk_group,
+	          0,
+	          32768,
+	          0,
+	          table_section,
+	          0,
+	          4,
+	          table_entries_data,
+	          16,
+	          0,
+	          &error );
+
+	EWF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	EWF_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
 
 	/* Test error cases
 	 */
@@ -1077,7 +1307,7 @@ on_error:
 int ewf_test_chunk_group_fill_v2(
      void )
 {
-	uint8_t table_entries_data[ 16 ];
+	uint8_t table_entries_data[ 48 ];
 
 	libcerror_error_t *error                   = NULL;
 	libewf_chunk_group_t *chunk_group          = NULL;
@@ -1139,9 +1369,74 @@ int ewf_test_chunk_group_fill_v2(
 	 "error",
 	 error );
 
-	/* Test regular cases
+	/* Test regular cases: compressed, checksum, and pattern fill entries with tainted flag
 	 */
-/* TODO implement */
+	if( memory_set(
+	     table_entries_data,
+	     0,
+	     48 ) == NULL )
+	{
+		goto on_error;
+	}
+
+	/* Entry 0: compressed
+	 */
+	byte_stream_copy_from_uint64_little_endian(
+	 &( table_entries_data[ 0 ] ),
+	 (uint64_t) 0x00000100UL );
+	byte_stream_copy_from_uint32_little_endian(
+	 &( table_entries_data[ 8 ] ),
+	 (uint32_t) 512 );
+	byte_stream_copy_from_uint32_little_endian(
+	 &( table_entries_data[ 12 ] ),
+	 (uint32_t) LIBEWF_CHUNK_DATA_FLAG_IS_COMPRESSED );
+
+	/* Entry 1: uncompressed with checksum
+	 */
+	byte_stream_copy_from_uint64_little_endian(
+	 &( table_entries_data[ 16 ] ),
+	 (uint64_t) 0x00000300UL );
+	byte_stream_copy_from_uint32_little_endian(
+	 &( table_entries_data[ 24 ] ),
+	 (uint32_t) 32772 );
+	byte_stream_copy_from_uint32_little_endian(
+	 &( table_entries_data[ 28 ] ),
+	 (uint32_t) LIBEWF_CHUNK_DATA_FLAG_HAS_CHECKSUM );
+
+	/* Entry 2: compressed pattern fill
+	 */
+	byte_stream_copy_from_uint64_little_endian(
+	 &( table_entries_data[ 32 ] ),
+	 (uint64_t) 0x0000000000000000ULL );
+	byte_stream_copy_from_uint32_little_endian(
+	 &( table_entries_data[ 40 ] ),
+	 (uint32_t) 8 );
+	byte_stream_copy_from_uint32_little_endian(
+	 &( table_entries_data[ 44 ] ),
+	 (uint32_t) ( LIBEWF_CHUNK_DATA_FLAG_IS_COMPRESSED | LIBEWF_CHUNK_DATA_FLAG_USES_PATTERN_FILL ) );
+
+	table_section->start_offset = 0x00001000;
+
+	result = libewf_chunk_group_fill_v2(
+	          chunk_group,
+	          0,
+	          32768,
+	          0,
+	          table_section,
+	          3,
+	          table_entries_data,
+	          48,
+	          1,
+	          &error );
+
+	EWF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	EWF_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
 
 	/* Test error cases
 	 */
@@ -1329,6 +1624,7 @@ on_error:
 int ewf_test_chunk_group_correct_v1(
      void )
 {
+	uint8_t corrected_entries_data[ 16 ];
 	uint8_t table_entries_data[ 16 ];
 
 	libcerror_error_t *error                   = NULL;
@@ -1391,9 +1687,260 @@ int ewf_test_chunk_group_correct_v1(
 	 "error",
 	 error );
 
-	/* Test regular cases
+	/* Test regular cases: fill tainted table then correct with matching entries
 	 */
-/* TODO implement */
+	byte_stream_copy_from_uint32_little_endian(
+	 &( table_entries_data[ 0 ] ),
+	 (uint32_t) 0x80000100UL );
+	byte_stream_copy_from_uint32_little_endian(
+	 &( table_entries_data[ 4 ] ),
+	 (uint32_t) 0x00000200UL );
+	byte_stream_copy_from_uint32_little_endian(
+	 &( table_entries_data[ 8 ] ),
+	 (uint32_t) 0x80000300UL );
+	byte_stream_copy_from_uint32_little_endian(
+	 &( table_entries_data[ 12 ] ),
+	 (uint32_t) 0x00000400UL );
+
+	table_section->start_offset = 0x00000600;
+	table_section->end_offset   = 0x00000700;
+	table_section->size         = 0x00000100;
+
+	result = libewf_chunk_group_fill_v1(
+	          chunk_group,
+	          0,
+	          32768,
+	          0,
+	          table_section,
+	          0,
+	          4,
+	          table_entries_data,
+	          16,
+	          1,
+	          &error );
+
+	EWF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = libewf_chunk_group_correct_v1(
+	          chunk_group,
+	          0,
+	          32768,
+	          0,
+	          table_section,
+	          0,
+	          4,
+	          table_entries_data,
+	          16,
+	          0,
+	          &error );
+
+	EWF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	EWF_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	/* Test offset mismatch, size mismatch, and compression flag mismatch (both untainted and tainted)
+	 */
+	byte_stream_copy_from_uint32_little_endian(
+	 &( corrected_entries_data[ 0 ] ),
+	 (uint32_t) 0x00000100UL );
+	byte_stream_copy_from_uint32_little_endian(
+	 &( corrected_entries_data[ 4 ] ),
+	 (uint32_t) 0x00000240UL );
+	byte_stream_copy_from_uint32_little_endian(
+	 &( corrected_entries_data[ 8 ] ),
+	 (uint32_t) 0x80000320UL );
+	byte_stream_copy_from_uint32_little_endian(
+	 &( corrected_entries_data[ 12 ] ),
+	 (uint32_t) 0x80000400UL );
+
+	result = libewf_chunk_group_correct_v1(
+	          chunk_group,
+	          0,
+	          32768,
+	          0,
+	          table_section,
+	          0,
+	          4,
+	          corrected_entries_data,
+	          16,
+	          0,
+	          &error );
+
+	EWF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	/* Test last chunk with last_chunk_data_offset between start_offset and end_offset, and > end_offset
+	 */
+	byte_stream_copy_from_uint32_little_endian(
+	 &( corrected_entries_data[ 12 ] ),
+	 (uint32_t) 0x00000620UL );
+
+	result = libewf_chunk_group_correct_v1(
+	          chunk_group,
+	          0,
+	          32768,
+	          0,
+	          table_section,
+	          0,
+	          4,
+	          corrected_entries_data,
+	          16,
+	          0,
+	          &error );
+
+	EWF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	/* Test overflow (> 2 GiB EnCase 6.7) and corrupted entries + tainted repair of corrupted previous entry
+	 */
+	result = libewf_chunk_group_empty(
+	          chunk_group,
+	          &error );
+
+	EWF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	byte_stream_copy_from_uint32_little_endian(
+	 &( table_entries_data[ 0 ] ),
+	 (uint32_t) 0x00000400UL );
+	byte_stream_copy_from_uint32_little_endian(
+	 &( table_entries_data[ 4 ] ),
+	 (uint32_t) 0x00000200UL );
+	byte_stream_copy_from_uint32_little_endian(
+	 &( table_entries_data[ 8 ] ),
+	 (uint32_t) 0x00000200UL );
+	byte_stream_copy_from_uint32_little_endian(
+	 &( table_entries_data[ 12 ] ),
+	 (uint32_t) 0x00000900UL );
+
+	result = libewf_chunk_group_fill_v1(
+	          chunk_group,
+	          0,
+	          32768,
+	          0,
+	          table_section,
+	          0,
+	          4,
+	          table_entries_data,
+	          16,
+	          1,
+	          &error );
+
+	EWF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	/* Correct corrupted entries with tainted=1 and valid offsets
+	 */
+	byte_stream_copy_from_uint32_little_endian(
+	 &( corrected_entries_data[ 0 ] ),
+	 (uint32_t) 0x7ffff000UL );
+	byte_stream_copy_from_uint32_little_endian(
+	 &( corrected_entries_data[ 4 ] ),
+	 (uint32_t) 0x80001000UL );
+	byte_stream_copy_from_uint32_little_endian(
+	 &( corrected_entries_data[ 8 ] ),
+	 (uint32_t) 0x80002000UL );
+	byte_stream_copy_from_uint32_little_endian(
+	 &( corrected_entries_data[ 12 ] ),
+	 (uint32_t) 0x80003000UL );
+
+	table_section->start_offset = 0x80005000LL;
+	table_section->end_offset   = 0x80006000LL;
+	table_section->size         = 0x00001000;
+
+	result = libewf_chunk_group_correct_v1(
+	          chunk_group,
+	          0,
+	          32768,
+	          0,
+	          table_section,
+	          0,
+	          4,
+	          corrected_entries_data,
+	          16,
+	          1,
+	          &error );
+
+	EWF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	/* Correct with corrupted entries (stored_offset < current_offset, zero size, last chunk > INT32_MAX)
+	 */
+	table_section->start_offset = (off64_t) INT32_MAX + 0x10000;
+	table_section->end_offset   = (off64_t) INT32_MAX + 0x20000;
+	table_section->size         = 0x00000100;
+
+	result = libewf_chunk_group_correct_v1(
+	          chunk_group,
+	          0,
+	          32768,
+	          0,
+	          table_section,
+	          0,
+	          4,
+	          table_entries_data,
+	          16,
+	          1,
+	          &error );
+
+	EWF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	/* Test error case: chunks_list empty while number_of_entries > 0
+	 */
+	result = libewf_chunk_group_empty(
+	          chunk_group,
+	          &error );
+
+	EWF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = libewf_chunk_group_correct_v1(
+	          chunk_group,
+	          0,
+	          32768,
+	          0,
+	          table_section,
+	          0,
+	          4,
+	          table_entries_data,
+	          16,
+	          0,
+	          &error );
+
+	EWF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	EWF_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
 
 	/* Test error cases
 	 */
@@ -1660,6 +2207,6 @@ int main(
 on_error:
 	return( EXIT_FAILURE );
 
-#endif /* defined( __GNUC__ ) && !defined( LIBEWF_DLL_IMPORT ) */
+#endif
 }
 

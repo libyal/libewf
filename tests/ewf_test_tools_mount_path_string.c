@@ -204,7 +204,7 @@ int ewf_test_tools_mount_path_string_copy_from_file_entry_path(
 	system_character_t expected_path4[ 8 ]   = { 't', 'e', ESCAPE_CHARACTER, 'x', '2', 'f', 't', 0 };
 #endif
 	system_character_t expected_path5[ 6 ]   = { 't', 'e', ESCAPE_CHARACTER, ESCAPE_CHARACTER, 't', 0 };
-#endif
+#endif /* defined( HAVE_WIDE_SYSTEM_CHARACTER ) */
 
 	system_character_t file_entry_path1[ 5 ] = { 't', 'e', 's', 't', 0 };
 	system_character_t file_entry_path2[ 5 ] = { 't', 'e', 0x03, 't', 0 };

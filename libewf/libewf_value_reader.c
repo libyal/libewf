@@ -217,7 +217,8 @@ int libewf_value_reader_set_buffer(
 	value_reader->buffer_size   = buffer_size;
 	value_reader->buffer_offset = 0;
 
-/* TODO remove after refactor */
+/* TODO remove after refactor
+ */
 	value_reader->data_type = data_type;
 
 	return( 1 );
@@ -276,7 +277,8 @@ int libewf_value_reader_read_data(
 	{
 		safe_value_index = value_reader->value_index;
 
-/* TODO remove after refactor */
+/* TODO remove after refactor
+ */
 		if( value_reader->data_type == LIBEWF_VALUE_DATA_TYPE_UTF8 )
 		{
 			for( end_of_value_offset = value_reader->buffer_offset;

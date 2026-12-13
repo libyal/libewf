@@ -690,79 +690,116 @@ int main(
 	 ewf_test_tools_info_handle_signal_abort,
 	 info_handle );
 
-	/* TODO add tests for info_handle_set_bodyfile */
+	/* TODO add tests for info_handle_set_bodyfile
+	 */
 
-	/* TODO add tests for info_handle_set_maximum_number_of_open_handles */
+	/* TODO add tests for info_handle_set_maximum_number_of_open_handles
+	 */
 
-	/* TODO add tests for info_handle_open_input */
+	/* TODO add tests for info_handle_open_input
+	 */
 
-	/* TODO add tests for info_handle_close */
+	/* TODO add tests for info_handle_close
+	 */
 
-	/* TODO add tests for info_handle_set_output_format */
+	/* TODO add tests for info_handle_set_output_format
+	 */
 
-	/* TODO add tests for info_handle_set_date_format */
+	/* TODO add tests for info_handle_set_date_format
+	 */
 
-	/* TODO add tests for info_handle_set_header_codepage */
+	/* TODO add tests for info_handle_set_header_codepage
+	 */
 
-	/* TODO add tests for info_handle_posix_time_value_fprint */
+	/* TODO add tests for info_handle_posix_time_value_fprint
+	 */
 
-	/* TODO add tests for info_handle_section_header_fprint */
+	/* TODO add tests for info_handle_section_header_fprint
+	 */
 
-	/* TODO add tests for info_handle_section_footer_fprint */
+	/* TODO add tests for info_handle_section_footer_fprint
+	 */
 
-	/* TODO add tests for info_handle_section_value_string_fprint */
+	/* TODO add tests for info_handle_section_value_string_fprint
+	 */
 
-	/* TODO add tests for info_handle_section_value_32bit_fprint */
+	/* TODO add tests for info_handle_section_value_32bit_fprint
+	 */
 
-	/* TODO add tests for info_handle_section_value_64bit_fprint */
+	/* TODO add tests for info_handle_section_value_64bit_fprint
+	 */
 
-	/* TODO add tests for info_handle_section_value_size_fprint */
+	/* TODO add tests for info_handle_section_value_size_fprint
+	 */
 
-	/* TODO add tests for info_handle_section_value_boolean_fprint */
+	/* TODO add tests for info_handle_section_value_boolean_fprint
+	 */
 
-	/* TODO add tests for info_handle_sub_section_header_fprint */
+	/* TODO add tests for info_handle_sub_section_header_fprint
+	 */
 
-	/* TODO add tests for info_handle_sub_section_footer_fprint */
+	/* TODO add tests for info_handle_sub_section_footer_fprint
+	 */
 
-	/* TODO add tests for info_handle_header_value_fprint */
+	/* TODO add tests for info_handle_header_value_fprint
+	 */
 
-	/* TODO add tests for info_handle_header_values_fprint */
+	/* TODO add tests for info_handle_header_values_fprint
+	 */
 
-	/* TODO add tests for info_handle_header_value_password_fprint */
+	/* TODO add tests for info_handle_header_value_password_fprint
+	 */
 
-	/* TODO add tests for info_handle_header_value_compression_level_fprint */
+	/* TODO add tests for info_handle_header_value_compression_level_fprint
+	 */
 
-	/* TODO add tests for info_handle_header_value_extents_fprint */
+	/* TODO add tests for info_handle_header_value_extents_fprint
+	 */
 
-	/* TODO add tests for info_handle_media_information_fprint */
+	/* TODO add tests for info_handle_media_information_fprint
+	 */
 
-	/* TODO add tests for info_handle_hash_value_fprint */
+	/* TODO add tests for info_handle_hash_value_fprint
+	 */
 
-	/* TODO add tests for info_handle_hash_values_fprint */
+	/* TODO add tests for info_handle_hash_values_fprint
+	 */
 
-	/* TODO add tests for info_handle_acquiry_errors_fprint */
+	/* TODO add tests for info_handle_acquiry_errors_fprint
+	 */
 
-	/* TODO add tests for info_handle_sessions_fprint */
+	/* TODO add tests for info_handle_sessions_fprint
+	 */
 
-	/* TODO add tests for info_handle_tracks_fprint */
+	/* TODO add tests for info_handle_tracks_fprint
+	 */
 
-	/* TODO add tests for info_handle_access_control_entry_value_fprint */
+	/* TODO add tests for info_handle_access_control_entry_value_fprint
+	 */
 
-	/* TODO add tests for info_handle_attribute_value_fprint */
+	/* TODO add tests for info_handle_attribute_value_fprint
+	 */
 
-	/* TODO add tests for info_handle_source_value_fprint */
+	/* TODO add tests for info_handle_source_value_fprint
+	 */
 
-	/* TODO add tests for info_handle_file_entry_value_fprint */
+	/* TODO add tests for info_handle_file_entry_value_fprint
+	 */
 
-	/* TODO add tests for info_handle_logical_files_hierarchy_fprint_file_entry */
+	/* TODO add tests for info_handle_logical_files_hierarchy_fprint_file_entry
+	 */
 
-	/* TODO add tests for info_handle_file_entry_fprint_by_path */
+	/* TODO add tests for info_handle_file_entry_fprint_by_path
+	 */
 
-	/* TODO add tests for info_handle_logical_files_hierarchy_fprint */
+	/* TODO add tests for info_handle_logical_files_hierarchy_fprint
+	 */
 
-	/* TODO add tests for info_handle_file_entry_fprint */
+	/* TODO add tests for info_handle_file_entry_fprint
+	 */
 
-	/* TODO add tests for info_handle_image_fprint */
+	/* TODO add tests for info_handle_image_fprint
+	 */
 
 	EWF_TEST_RUN(
 	 "info_handle_dfxml_header_fprint",

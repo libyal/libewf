@@ -41,5 +41,5 @@ SectorRange::SectorRange( System::UInt64 start_sector,
 	this->number_of_sectors = number_of_sectors;
 }
 
-} // namespace EWF
+} /* namespace EWF */
 

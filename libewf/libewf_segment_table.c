@@ -308,6 +308,7 @@ int libewf_segment_table_clone(
      libcerror_error_t **error )
 {
 	static char *function = "libewf_segment_table_clone";
+	off64_t mapped_offset = 0;
 
 	if( destination_segment_table == NULL )
 	{
@@ -373,15 +374,15 @@ int libewf_segment_table_clone(
 	if( source_segment_table->basename != NULL )
 	{
 		( *destination_segment_table )->basename = system_string_allocate(
-					                    source_segment_table->basename_size );
+		                                            source_segment_table->basename_size );
 
-		if( *destination_segment_table == NULL )
+		if( ( *destination_segment_table )->basename == NULL )
 		{
 			libcerror_error_set(
 			 error,
 			 LIBCERROR_ERROR_DOMAIN_MEMORY,
 			 LIBCERROR_MEMORY_ERROR_INSUFFICIENT,
-			 "%s: unable to create destination segment table.",
+			 "%s: unable to create destination basename.",
 			 function );
 
 			goto on_error;
@@ -416,6 +417,34 @@ int libewf_segment_table_clone(
 
 		goto on_error;
 	}
+	if( libfdata_list_get_mapped_offset(
+	     source_segment_table->segment_files_list,
+	     &mapped_offset,
+	     error ) == -1 )
+	{
+		libcerror_error_set(
+		 error,
+		 LIBCERROR_ERROR_DOMAIN_RUNTIME,
+		 LIBCERROR_RUNTIME_ERROR_GET_FAILED,
+		 "%s: unable to retrieve source segment files list mapped offset.",
+		 function );
+
+		goto on_error;
+	}
+	if( libfdata_list_set_mapped_offset(
+	     ( *destination_segment_table )->segment_files_list,
+	     mapped_offset,
+	     error ) != 1 )
+	{
+		libcerror_error_set(
+		 error,
+		 LIBCERROR_ERROR_DOMAIN_RUNTIME,
+		 LIBCERROR_RUNTIME_ERROR_SET_FAILED,
+		 "%s: unable to set destination segment files list mapped offset.",
+		 function );
+
+		goto on_error;
+	}
 	if( libfcache_cache_clone(
 	     &( ( *destination_segment_table )->segment_files_cache ),
 	     source_segment_table->segment_files_cache,
@@ -431,6 +460,8 @@ int libewf_segment_table_clone(
 		goto on_error;
 	}
 	( *destination_segment_table )->maximum_segment_size = source_segment_table->maximum_segment_size;
+	( *destination_segment_table )->number_of_segments   = source_segment_table->number_of_segments;
+	( *destination_segment_table )->flags                = source_segment_table->flags;
 
 	return( 1 );
 
@@ -833,7 +864,8 @@ int libewf_segment_table_set_basename(
 	}
 #else
 	segment_table->basename_size = basename_length + 1;
-#endif
+#endif /* defined( HAVE_WIDE_SYSTEM_CHARACTER ) */
+
 	segment_table->basename = system_string_allocate(
 	                           segment_table->basename_size );
 
@@ -1033,6 +1065,7 @@ int libewf_segment_table_get_basename_size_wide(
 		return( -1 );
 	}
 #endif /* defined( HAVE_WIDE_SYSTEM_CHARACTER ) */
+
 	return( 1 );
 }
 
@@ -1131,6 +1164,7 @@ int libewf_segment_table_get_basename_wide(
 		return( -1 );
 	}
 #endif /* defined( HAVE_WIDE_SYSTEM_CHARACTER ) */
+
 	if( basename_size < wide_basename_size )
 	{
 		libcerror_error_set(
@@ -1213,6 +1247,7 @@ int libewf_segment_table_get_basename_wide(
 		return( -1 );
 	}
 #endif /* defined( HAVE_WIDE_SYSTEM_CHARACTER ) */
+
 	return( 1 );
 }
 
@@ -1314,6 +1349,7 @@ int libewf_segment_table_set_basename_wide(
 		return( -1 );
 	}
 #endif /* defined( HAVE_WIDE_SYSTEM_CHARACTER ) */
+
 	segment_table->basename = system_string_allocate(
 	                           segment_table->basename_size );
 

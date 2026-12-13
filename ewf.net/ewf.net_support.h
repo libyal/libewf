@@ -33,10 +33,11 @@ public ref class Support sealed
 	public:
 		static System::String^ GetVersion( void );
 
-		/* TODO add codepage functions ? */
+		/* TODO add codepage functions ?
+		 */
 };
 
-} // namespace EWF
+} /* namespace EWF */
 
-#endif
+#endif /* !defined( _EWF_NET_SUPPORT_H ) */
 

@@ -554,7 +554,8 @@ int libewf_filename_create(
 	     segment_file_type,
 	     format,
 	     error ) != 1 )
-#endif
+#endif /* defined( HAVE_WIDE_SYSTEM_CHARACTER ) */
+
 	{
 		libcerror_error_set(
 		 error,

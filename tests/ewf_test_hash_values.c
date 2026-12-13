@@ -269,7 +269,8 @@ int ewf_test_hash_values_parse_md5_hash(
 	 "error",
 	 error );
 
-/* TODO compare hash value */
+/* TODO compare hash value
+ */
 
 	/* Test error cases
 	 */
@@ -477,7 +478,8 @@ int ewf_test_hash_values_parse_sha1_hash(
 	 "error",
 	 error );
 
-/* TODO compare hash value */
+/* TODO compare hash value
+ */
 
 	/* Test error cases
 	 */
@@ -677,7 +679,8 @@ int ewf_test_hash_values_parse_xhash(
 	 "error",
 	 error );
 
-/* TODO compare hash value */
+/* TODO compare hash value
+ */
 
 	/* Test error cases
 	 */
@@ -1041,7 +1044,8 @@ int ewf_test_hash_values_generate_md5_hash(
 	 "error",
 	 error );
 
-/* TODO compare MD5 hash */
+/* TODO compare MD5 hash
+ */
 
 	/* Test error cases
 	 */
@@ -1224,7 +1228,8 @@ int ewf_test_hash_values_generate_sha1_hash(
 	 "error",
 	 error );
 
-/* TODO compare MD5 hash */
+/* TODO compare MD5 hash
+ */
 
 	/* Test error cases
 	 */
@@ -1607,6 +1612,228 @@ on_error:
 	return( 0 );
 }
 
+/* Tests edge and error cases for hash_values generation, xhash, and identifier functions
+ * Returns 1 if successful or 0 if not
+ */
+int ewf_test_hash_values_edge_cases(
+     void )
+{
+	uint8_t md5_hash[ 16 ];
+	uint8_t sha1_hash[ 20 ];
+	uint8_t identifier[ 16 ];
+
+	libcerror_error_t *error        = NULL;
+	libfvalue_table_t *hash_values  = NULL;
+	uint8_t *xhash                  = NULL;
+	size_t identifier_size          = 0;
+	size_t xhash_size               = 0;
+	uint8_t hash_set                = 0;
+	int result                      = 0;
+
+#if defined( HAVE_EWF_TEST_MEMORY )
+	int number_of_malloc_fail_tests = 8;
+	int test_number                 = 0;
+#endif
+
+	result = libewf_hash_values_initialize( &hash_values, &error );
+	EWF_TEST_ASSERT_EQUAL_INT( "result", result, 1 );
+
+	/* Test generate_md5_hash with uppercase hex, short hex, odd hex, invalid hex
+	 */
+	result = libewf_value_table_copy_value_from_utf8_string(
+	          hash_values,
+	          (uint8_t *) "MD5",
+	          3,
+	          (uint8_t *) "0123456789ABCDEF0123456789ABCDEF",
+	          32,
+	          &error );
+	EWF_TEST_ASSERT_EQUAL_INT( "result", result, 1 );
+
+	result = libewf_hash_values_generate_md5_hash( hash_values, md5_hash, 16, &hash_set, &error );
+	EWF_TEST_ASSERT_EQUAL_INT( "result", result, 1 );
+	EWF_TEST_ASSERT_EQUAL_UINT8( "hash_set", hash_set, 1 );
+
+	/* Short hex string (zero-padded after NUL)
+	 */
+	result = libewf_value_table_copy_value_from_utf8_string(
+	          hash_values,
+	          (uint8_t *) "MD5",
+	          3,
+	          (uint8_t *) "AB",
+	          2,
+	          &error );
+	EWF_TEST_ASSERT_EQUAL_INT( "result", result, 1 );
+
+	result = libewf_hash_values_generate_md5_hash( hash_values, md5_hash, 16, &hash_set, &error );
+	EWF_TEST_ASSERT_EQUAL_INT( "result", result, 1 );
+	EWF_TEST_ASSERT_EQUAL_UINT8( "hash_set", hash_set, 1 );
+	EWF_TEST_ASSERT_EQUAL_UINT8( "md5_hash[ 0 ]", md5_hash[ 0 ], 0xab );
+	EWF_TEST_ASSERT_EQUAL_UINT8( "md5_hash[ 1 ]", md5_hash[ 1 ], 0x00 );
+
+	/* Invalid first nibble and invalid second nibble
+	 */
+	result = libewf_value_table_copy_value_from_utf8_string(
+	          hash_values,
+	          (uint8_t *) "MD5",
+	          3,
+	          (uint8_t *) "z123456789abcdef0123456789abcdef",
+	          32,
+	          &error );
+	EWF_TEST_ASSERT_EQUAL_INT( "result", result, 1 );
+
+	result = libewf_hash_values_generate_md5_hash( hash_values, md5_hash, 16, &hash_set, &error );
+	EWF_TEST_ASSERT_EQUAL_INT( "result", result, -1 );
+	libcerror_error_free( &error );
+
+	result = libewf_value_table_copy_value_from_utf8_string(
+	          hash_values,
+	          (uint8_t *) "MD5",
+	          3,
+	          (uint8_t *) "0z23456789abcdef0123456789abcdef",
+	          32,
+	          &error );
+	EWF_TEST_ASSERT_EQUAL_INT( "result", result, 1 );
+
+	result = libewf_hash_values_generate_md5_hash( hash_values, md5_hash, 16, &hash_set, &error );
+	EWF_TEST_ASSERT_EQUAL_INT( "result", result, -1 );
+	libcerror_error_free( &error );
+
+	/* Test generate_sha1_hash with uppercase hex, short hex, invalid hex
+	 */
+	result = libewf_value_table_copy_value_from_utf8_string(
+	          hash_values,
+	          (uint8_t *) "SHA1",
+	          4,
+	          (uint8_t *) "DA39A3EE5E6B4B0D3255BFEF95601890AFD80709",
+	          40,
+	          &error );
+	EWF_TEST_ASSERT_EQUAL_INT( "result", result, 1 );
+
+	result = libewf_hash_values_generate_sha1_hash( hash_values, sha1_hash, 20, &hash_set, &error );
+	EWF_TEST_ASSERT_EQUAL_INT( "result", result, 1 );
+	EWF_TEST_ASSERT_EQUAL_UINT8( "hash_set", hash_set, 1 );
+
+	result = libewf_value_table_copy_value_from_utf8_string(
+	          hash_values,
+	          (uint8_t *) "SHA1",
+	          4,
+	          (uint8_t *) "AB",
+	          2,
+	          &error );
+	EWF_TEST_ASSERT_EQUAL_INT( "result", result, 1 );
+
+	result = libewf_hash_values_generate_sha1_hash( hash_values, sha1_hash, 20, &hash_set, &error );
+	EWF_TEST_ASSERT_EQUAL_INT( "result", result, 1 );
+	EWF_TEST_ASSERT_EQUAL_UINT8( "hash_set", hash_set, 1 );
+	EWF_TEST_ASSERT_EQUAL_UINT8( "sha1_hash[ 0 ]", sha1_hash[ 0 ], 0xab );
+	EWF_TEST_ASSERT_EQUAL_UINT8( "sha1_hash[ 1 ]", sha1_hash[ 1 ], 0x00 );
+
+	result = libewf_value_table_copy_value_from_utf8_string(
+	          hash_values,
+	          (uint8_t *) "SHA1",
+	          4,
+	          (uint8_t *) "z123456789abcdef0123456789abcdef01234567",
+	          40,
+	          &error );
+	EWF_TEST_ASSERT_EQUAL_INT( "result", result, 1 );
+
+	result = libewf_hash_values_generate_sha1_hash( hash_values, sha1_hash, 20, &hash_set, &error );
+	EWF_TEST_ASSERT_EQUAL_INT( "result", result, -1 );
+	libcerror_error_free( &error );
+
+	result = libewf_value_table_copy_value_from_utf8_string(
+	          hash_values,
+	          (uint8_t *) "SHA1",
+	          4,
+	          (uint8_t *) "0z23456789abcdef0123456789abcdef01234567",
+	          40,
+	          &error );
+	EWF_TEST_ASSERT_EQUAL_INT( "result", result, 1 );
+
+	result = libewf_hash_values_generate_sha1_hash( hash_values, sha1_hash, 20, &hash_set, &error );
+	EWF_TEST_ASSERT_EQUAL_INT( "result", result, -1 );
+	libcerror_error_free( &error );
+
+	/* Test generate_xhash with unset value in table + malloc fail loop
+	 */
+	libfvalue_table_free( &hash_values, NULL );
+
+	result = libewf_hash_values_initialize( &hash_values, &error );
+	EWF_TEST_ASSERT_EQUAL_INT( "result", result, 1 );
+
+	result = libewf_value_table_copy_value_from_utf8_string(
+	          hash_values,
+	          (uint8_t *) "MD5",
+	          3,
+	          (uint8_t *) "0123456789abcdef0123456789abcdef",
+	          32,
+	          &error );
+	EWF_TEST_ASSERT_EQUAL_INT( "result", result, 1 );
+
+	result = libewf_hash_values_generate_xhash( hash_values, &xhash, &xhash_size, &error );
+	EWF_TEST_ASSERT_EQUAL_INT( "result", result, 1 );
+	memory_free( xhash );
+	xhash = NULL;
+
+#if defined( HAVE_EWF_TEST_MEMORY )
+	for( test_number = 0;
+	     test_number < number_of_malloc_fail_tests;
+	     test_number++ )
+	{
+		ewf_test_malloc_attempts_before_fail = test_number;
+
+		result = libewf_hash_values_generate_xhash( hash_values, &xhash, &xhash_size, &error );
+
+		ewf_test_malloc_attempts_before_fail = -1;
+
+		if( result == -1 )
+		{
+			EWF_TEST_ASSERT_IS_NULL( "xhash", xhash );
+			EWF_TEST_ASSERT_IS_NOT_NULL( "error", error );
+			libcerror_error_free( &error );
+		}
+		else if( xhash != NULL )
+		{
+			memory_free( xhash );
+			xhash = NULL;
+		}
+	}
+#endif /* defined( HAVE_EWF_TEST_MEMORY ) */
+
+	/* Test get_identifier_size & get_identifier error cases
+	 */
+	result = libewf_hash_values_get_identifier_size( hash_values, 99, &identifier_size, &error );
+	EWF_TEST_ASSERT_EQUAL_INT( "result", result, -1 );
+	libcerror_error_free( &error );
+
+	result = libewf_hash_values_get_identifier( hash_values, 99, identifier, 16, &error );
+	EWF_TEST_ASSERT_EQUAL_INT( "result", result, -1 );
+	libcerror_error_free( &error );
+
+	result = libewf_hash_values_get_identifier( hash_values, 0, identifier, 1, &error );
+	EWF_TEST_ASSERT_EQUAL_INT( "result", result, -1 );
+	libcerror_error_free( &error );
+
+	libfvalue_table_free( &hash_values, NULL );
+
+	return( 1 );
+
+on_error:
+	if( error != NULL )
+	{
+		libcerror_error_free( &error );
+	}
+	if( xhash != NULL )
+	{
+		memory_free( xhash );
+	}
+	if( hash_values != NULL )
+	{
+		libfvalue_table_free( &hash_values, NULL );
+	}
+	return( 0 );
+}
+
 #endif /* defined( __GNUC__ ) && !defined( LIBEWF_DLL_IMPORT ) */
 
 /* The main program
@@ -1662,6 +1889,10 @@ int main(
 	 "libewf_hash_values_get_identifier",
 	 ewf_test_hash_values_get_identifier );
 
+	EWF_TEST_RUN(
+	 "libewf_hash_values_edge_cases",
+	 ewf_test_hash_values_edge_cases );
+
 #endif /* defined( __GNUC__ ) && !defined( LIBEWF_DLL_IMPORT ) */
 
 	return( EXIT_SUCCESS );
@@ -1671,6 +1902,6 @@ int main(
 on_error:
 	return( EXIT_FAILURE );
 
-#endif /* defined( __GNUC__ ) && !defined( LIBEWF_DLL_IMPORT ) */
+#endif
 }
 

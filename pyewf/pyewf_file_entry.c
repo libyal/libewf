@@ -38,7 +38,8 @@
 
 PyMethodDef pyewf_file_entry_object_methods[] = {
 
-	/* Functions to access the file entry data */
+	/* Functions to access the file entry data
+	 */
 
 	{ "read_buffer",
 	  (PyCFunction) pyewf_file_entry_read_buffer,
@@ -68,7 +69,8 @@ PyMethodDef pyewf_file_entry_object_methods[] = {
 	  "\n"
 	  "Returns the current offset within the file entry data." },
 
-	/* Some Pythonesque aliases */
+	/* Some Pythonesque aliases
+	 */
 
 	{ "read",
 	  (PyCFunction) pyewf_file_entry_read_buffer,
@@ -91,7 +93,8 @@ PyMethodDef pyewf_file_entry_object_methods[] = {
 	  "\n"
 	  "Returns the current offset within the file entry data." },
 
-	/* Functions to access the metadata */
+	/* Functions to access the metadata
+	 */
 
 	{ "get_size",
 	  (PyCFunction) pyewf_file_entry_get_size,
@@ -177,7 +180,8 @@ PyMethodDef pyewf_file_entry_object_methods[] = {
 	  "\n"
 	  "Retrieves the SHA1 hash of the file entry data." },
 
-	/* Functions to access the sub file entries */
+	/* Functions to access the sub file entries
+	 */
 
 	{ "get_number_of_sub_file_entries",
 	  (PyCFunction) pyewf_file_entry_get_number_of_sub_file_entries,
@@ -1441,10 +1445,10 @@ PyObject *pyewf_file_entry_get_name(
 	Py_BEGIN_ALLOW_THREADS
 
 	result = libewf_file_entry_get_utf8_name(
-		  pyewf_file_entry->file_entry,
-		  name,
-		  name_size,
-		  &error );
+	          pyewf_file_entry->file_entry,
+	          name,
+	          name_size,
+	          &error );
 
 	Py_END_ALLOW_THREADS
 
@@ -1466,9 +1470,9 @@ PyObject *pyewf_file_entry_get_name(
 	 * of the string
 	 */
 	string_object = PyUnicode_DecodeUTF8(
-			 (char *) name,
-			 (Py_ssize_t) name_size - 1,
-			 NULL );
+	                 (char *) name,
+	                 (Py_ssize_t) name_size - 1,
+	                 NULL );
 
 	PyMem_Free(
 	 name );
@@ -1524,10 +1528,10 @@ PyObject *pyewf_file_entry_get_hash_value_md5(
 	Py_BEGIN_ALLOW_THREADS
 
 	result = libewf_file_entry_get_utf8_hash_value_md5(
-		  pyewf_file_entry->file_entry,
-		  hash_value,
-		  hash_value_size,
-		  &error );
+	          pyewf_file_entry->file_entry,
+	          hash_value,
+	          hash_value_size,
+	          &error );
 
 	Py_END_ALLOW_THREADS
 
@@ -1549,9 +1553,9 @@ PyObject *pyewf_file_entry_get_hash_value_md5(
 	 * of the string
 	 */
 	string_object = PyUnicode_DecodeUTF8(
-			 (char *) hash_value,
-			 (Py_ssize_t) hash_value_size - 1,
-			 NULL );
+	                 (char *) hash_value,
+	                 (Py_ssize_t) hash_value_size - 1,
+	                 NULL );
 
 	PyMem_Free(
 	 hash_value );
@@ -1607,10 +1611,10 @@ PyObject *pyewf_file_entry_get_hash_value_sha1(
 	Py_BEGIN_ALLOW_THREADS
 
 	result = libewf_file_entry_get_utf8_hash_value_sha1(
-		  pyewf_file_entry->file_entry,
-		  hash_value,
-		  hash_value_size,
-		  &error );
+	          pyewf_file_entry->file_entry,
+	          hash_value,
+	          hash_value_size,
+	          &error );
 
 	Py_END_ALLOW_THREADS
 
@@ -1632,9 +1636,9 @@ PyObject *pyewf_file_entry_get_hash_value_sha1(
 	 * of the string
 	 */
 	string_object = PyUnicode_DecodeUTF8(
-			 (char *) hash_value,
-			 (Py_ssize_t) hash_value_size - 1,
-			 NULL );
+	                 (char *) hash_value,
+	                 (Py_ssize_t) hash_value_size - 1,
+	                 NULL );
 
 	PyMem_Free(
 	 hash_value );

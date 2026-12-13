@@ -100,7 +100,8 @@ int libewf_hash_values_parse_md5_hash(
 
 		return( -1 );
 	}
-/* TODO replace by libfvalue_table_has_value_with_identifier */
+/* TODO replace by libfvalue_table_has_value_with_identifier
+ */
 	result = libfvalue_table_get_value_by_identifier(
 	          hash_values,
 	          (uint8_t *) "MD5",
@@ -222,7 +223,8 @@ int libewf_hash_values_parse_sha1_hash(
 
 		return( -1 );
 	}
-/* TODO replace by libfvalue_table_has_value_with_identifier */
+/* TODO replace by libfvalue_table_has_value_with_identifier
+ */
 	result = libfvalue_table_get_value_by_identifier(
 	          hash_values,
 	          (uint8_t *) "SHA1",
@@ -816,6 +818,20 @@ int libewf_hash_values_generate_md5_hash(
 
 		return( 1 );
 	}
+	if( memory_set(
+	     md5_hash_string,
+	     0,
+	     33 ) == NULL )
+	{
+		libcerror_error_set(
+		 error,
+		 LIBCERROR_ERROR_DOMAIN_MEMORY,
+		 LIBCERROR_MEMORY_ERROR_SET_FAILED,
+		 "%s: unable to clear MD5 hash string.",
+		 function );
+
+		return( -1 );
+	}
 	if( libfvalue_value_copy_to_utf8_string(
 	     hash_value,
 	     0,
@@ -994,6 +1010,20 @@ int libewf_hash_values_generate_sha1_hash(
 		*sha1_hash_set = 0;
 
 		return( 1 );
+	}
+	if( memory_set(
+	     sha1_hash_string,
+	     0,
+	     41 ) == NULL )
+	{
+		libcerror_error_set(
+		 error,
+		 LIBCERROR_ERROR_DOMAIN_MEMORY,
+		 LIBCERROR_MEMORY_ERROR_SET_FAILED,
+		 "%s: unable to clear SHA1 hash string.",
+		 function );
+
+		return( -1 );
 	}
 	if( libfvalue_value_copy_to_utf8_string(
 	     hash_value,

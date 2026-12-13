@@ -87,7 +87,12 @@ int libewf_serialized_string_initialize(
 		 "%s: unable to clear serialized string.",
 		 function );
 
-		goto on_error;
+		memory_free(
+		 *serialized_string );
+
+		*serialized_string = NULL;
+
+		return( -1 );
 	}
 	return( 1 );
 

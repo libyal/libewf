@@ -88,7 +88,12 @@ int libewf_chunk_descriptor_initialize(
 		 "%s: unable to clear chunk descriptor.",
 		 function );
 
-		goto on_error;
+		memory_free(
+		 *chunk_descriptor );
+
+		*chunk_descriptor = NULL;
+
+		return( -1 );
 	}
 	return( 1 );
 

@@ -49,7 +49,7 @@ public ref class FileEntry sealed
 
 #if _MSC_VER >= 1600
 		System::String^ GetName( void );
-#endif /* _MSC_VER >= 1600 */
+#endif
 
 		System::UInt64 GetSize( void );
 
@@ -63,7 +63,7 @@ public ref class FileEntry sealed
 
 #if _MSC_VER >= 1600
 		System::String^ GetHashValueMD5( void );
-#endif /* _MSC_VER >= 1600 */
+#endif
 
 		int GetNumberOfSubFileEntries( void );
 
@@ -83,7 +83,7 @@ public ref class FileEntry sealed
 
 };
 
-} // namespace EWF
+} /* namespace EWF */
 
-#endif
+#endif /* !defined( _EWF_NET_FILE_ENTRY_H ) */
 

@@ -48,20 +48,21 @@ static void get_file_entry_values(
 {
 	uint8_t buffer[ 512 ];
 	uint8_t string[ 64 ];
-	libewf_extent_t *extent = NULL;
-	int64_t posix_time            = 0;
-	size64_t extent_size           = 0;
-	size64_t size64_value          = 0;
-	size_t string_size             = 0;
-	uint64_t identifier            = 0;
-	off64_t extent_offset          = 0;
-	off64_t duplicate_offset       = 0;
-	uint8_t type_8bit              = 0;
-	uint32_t extent_flags          = 0;
-	uint32_t flags                 = 0;
-	int number_of_sub_file_entries = 0;
-	int number_of_extents          = 0;
-	int number_of_attributes       = 0;
+
+	libewf_extent_t *extent              = NULL;
+	int64_t posix_time                   = 0;
+	size64_t extent_size                 = 0;
+	size64_t size64_value                = 0;
+	size_t string_size                   = 0;
+	uint64_t identifier                  = 0;
+	off64_t extent_offset                = 0;
+	off64_t duplicate_offset             = 0;
+	uint8_t type_8bit                    = 0;
+	uint32_t extent_flags                = 0;
+	uint32_t flags                       = 0;
+	int number_of_sub_file_entries       = 0;
+	int number_of_extents                = 0;
+	int number_of_attributes             = 0;
 	int number_of_access_control_entries = 0;
 
 	if( file_entry == NULL )

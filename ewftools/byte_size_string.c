@@ -463,7 +463,9 @@ int byte_size_string_convert_with_decimal_point(
 
 			byte_size += ( remainder * 10 );
 		}
-		for( ; factor > 0; factor-- )
+		for( ;
+		     factor > 0;
+		     factor-- )
 		{
 			byte_size *= units;
 		}

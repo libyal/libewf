@@ -26,8 +26,8 @@
 #include <types.h>
 
 #include "libewf_checksum.h"
-#include "libewf_debug.h"
 #include "libewf_data_stream.h"
+#include "libewf_debug.h"
 #include "libewf_definitions.h"
 #include "libewf_hash_sections.h"
 #include "libewf_io_handle.h"
@@ -248,6 +248,17 @@ ssize_t libewf_ltree_section_read_file_io_pool(
 
 		return( -1 );
 	}
+	if( *data_stream != NULL )
+	{
+		libcerror_error_set(
+		 error,
+		 LIBCERROR_ERROR_DOMAIN_RUNTIME,
+		 LIBCERROR_RUNTIME_ERROR_VALUE_ALREADY_SET,
+		 "%s: invalid data stream value already set.",
+		 function );
+
+		return( -1 );
+	}
 	if( libewf_section_descriptor_get_data_offset(
 	     section_descriptor,
 	     format_version,
@@ -351,7 +362,7 @@ ssize_t libewf_ltree_section_read_file_io_pool(
 	{
 		if( format_version == 1 )
 		{
-			if( single_files_data_size < ( data_size - sizeof( ewf_ltree_header_t ) ) )
+			if( single_files_data_size < ( section_descriptor->data_size - sizeof( ewf_ltree_header_t ) ) )
 			{
 #if defined( HAVE_DEBUG_OUTPUT )
 /* TODO read trailing data
@@ -373,7 +384,7 @@ ssize_t libewf_ltree_section_read_file_io_pool(
 				libcnotify_printf(
 				 "%s: section has trailing data.\n",
 				 function );
-#endif
+#endif /* defined( HAVE_DEBUG_OUTPUT ) */
 			}
 		}
 	}
@@ -530,11 +541,11 @@ ssize_t libewf_ltree_section_write_file_io_pool(
 	if( format_version == 1 )
 	{
 		write_count = libewf_section_descriptor_write_file_io_pool(
-			       section_descriptor,
-			       file_io_pool,
-			       file_io_pool_entry,
-			       format_version,
-			       error );
+		               section_descriptor,
+		               file_io_pool,
+		               file_io_pool_entry,
+		               format_version,
+		               error );
 
 		if( write_count != (ssize_t) section_descriptor_data_size )
 		{
@@ -691,7 +702,7 @@ ssize_t libewf_ltree_section_write_file_io_pool(
 			 20,
 			 0 );
 		}
-#endif
+#endif /* defined( HAVE_DEBUG_OUTPUT ) */
 	}
 	else if( format_version == 2 )
 	{
@@ -722,11 +733,11 @@ ssize_t libewf_ltree_section_write_file_io_pool(
 	if( format_version == 2 )
 	{
 		write_count = libewf_section_descriptor_write_file_io_pool(
-			       section_descriptor,
-			       file_io_pool,
-			       file_io_pool_entry,
-			       format_version,
-			       error );
+		               section_descriptor,
+		               file_io_pool,
+		               file_io_pool_entry,
+		               format_version,
+		               error );
 
 		if( write_count != (ssize_t) section_descriptor_data_size )
 		{

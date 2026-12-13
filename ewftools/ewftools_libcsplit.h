@@ -46,7 +46,7 @@
 
 #include <libcsplit.h>
 
-#endif
+#endif /* defined( HAVE_LOCAL_LIBCSPLIT ) */
 
-#endif
+#endif /* !defined( _EWFTOOLS_LIBCSPLIT_H ) */
 

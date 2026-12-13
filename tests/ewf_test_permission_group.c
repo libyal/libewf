@@ -33,6 +33,7 @@
 #include "ewf_test_memory.h"
 #include "ewf_test_unused.h"
 
+#include "../libewf/libewf_lef_permission.h"
 #include "../libewf/libewf_permission_group.h"
 
 #if defined( __GNUC__ ) && !defined( LIBEWF_DLL_IMPORT )
@@ -612,6 +613,228 @@ on_error:
 	return( 0 );
 }
 
+/* Tests the libewf_permission_group_append_permission and libewf_permission_group_get_entry_by_index functions
+ * Returns 1 if successful or 0 if not
+ */
+int ewf_test_permission_group_append_and_get_entry(
+     void )
+{
+	libcerror_error_t *error                     = NULL;
+	libewf_lef_permission_t *lef_permission      = NULL;
+	libewf_lef_permission_t *retrieved_entry     = NULL;
+	libewf_permission_group_t *permission_group  = NULL;
+	int number_of_entries                        = 0;
+	int result                                   = 0;
+
+	/* Initialize test
+	 */
+	result = libewf_permission_group_initialize(
+	          &permission_group,
+	          &error );
+
+	EWF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	EWF_TEST_ASSERT_IS_NOT_NULL(
+	 "permission_group",
+	 permission_group );
+
+	EWF_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libewf_lef_permission_initialize(
+	          &lef_permission,
+	          &error );
+
+	EWF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	EWF_TEST_ASSERT_IS_NOT_NULL(
+	 "lef_permission",
+	 lef_permission );
+
+	EWF_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	/* Test regular cases
+	 */
+	result = libewf_permission_group_append_permission(
+	          permission_group,
+	          lef_permission,
+	          &error );
+
+	EWF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	EWF_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	/* Ownership transferred to permission_group
+	 */
+	lef_permission = NULL;
+
+	result = libewf_permission_group_get_number_of_entries(
+	          permission_group,
+	          &number_of_entries,
+	          &error );
+
+	EWF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	EWF_TEST_ASSERT_EQUAL_INT(
+	 "number_of_entries",
+	 number_of_entries,
+	 1 );
+
+	EWF_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libewf_permission_group_get_entry_by_index(
+	          permission_group,
+	          0,
+	          &retrieved_entry,
+	          &error );
+
+	EWF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	EWF_TEST_ASSERT_IS_NOT_NULL(
+	 "retrieved_entry",
+	 retrieved_entry );
+
+	EWF_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	/* Test error cases
+	 */
+	result = libewf_permission_group_append_permission(
+	          NULL,
+	          NULL,
+	          &error );
+
+	EWF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	EWF_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libewf_permission_group_get_entry_by_index(
+	          NULL,
+	          0,
+	          &retrieved_entry,
+	          &error );
+
+	EWF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	EWF_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libewf_permission_group_get_entry_by_index(
+	          permission_group,
+	          -1,
+	          &retrieved_entry,
+	          &error );
+
+	EWF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	EWF_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libewf_permission_group_get_entry_by_index(
+	          permission_group,
+	          0,
+	          NULL,
+	          &error );
+
+	EWF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	EWF_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	/* Clean up
+	 */
+	result = libewf_permission_group_free(
+	          &permission_group,
+	          &error );
+
+	EWF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	EWF_TEST_ASSERT_IS_NULL(
+	 "permission_group",
+	 permission_group );
+
+	EWF_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	return( 1 );
+
+on_error:
+	if( error != NULL )
+	{
+		libcerror_error_free(
+		 &error );
+	}
+	if( lef_permission != NULL )
+	{
+		libewf_lef_permission_free(
+		 &lef_permission,
+		 NULL );
+	}
+	if( permission_group != NULL )
+	{
+		libewf_permission_group_free(
+		 &permission_group,
+		 NULL );
+	}
+	return( 0 );
+}
+
 #endif /* defined( __GNUC__ ) && !defined( LIBEWF_DLL_IMPORT ) */
 
 /* The main program
@@ -679,7 +902,9 @@ int main(
 	 ewf_test_permission_group_get_number_of_entries,
 	 permission_group );
 
-/* TODO add tests for libewf_permission_group_get_entry_by_index */
+	EWF_TEST_RUN(
+	 "libewf_permission_group_append_and_get_entry",
+	 ewf_test_permission_group_append_and_get_entry );
 
 	/* Clean up
 	 */

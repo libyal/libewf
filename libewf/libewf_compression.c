@@ -175,11 +175,11 @@ int libewf_compress_data(
 		zlib_compressed_data_size = (uLongf) *compressed_data_size;
 
 		result = compress2(
-			  (Bytef *) compressed_data,
-			  &zlib_compressed_data_size,
-			  (Bytef *) uncompressed_data,
-			  (uLong) uncompressed_data_size,
-			  zlib_compression_level );
+		          (Bytef *) compressed_data,
+		          &zlib_compressed_data_size,
+		          (Bytef *) uncompressed_data,
+		          (uLong) uncompressed_data_size,
+		          zlib_compression_level );
 
 		if( result == Z_OK )
 		{
@@ -191,8 +191,8 @@ int libewf_compress_data(
 			 * uninitialized when consumed by instrumented code.
 			 */
 			__msan_unpoison(
-			     compressed_data,
-			     (size_t) zlib_compressed_data_size );
+			 compressed_data,
+			 (size_t) zlib_compressed_data_size );
 #endif
 			result = 1;
 		}
@@ -304,13 +304,13 @@ int libewf_compress_data(
 		bzip2_compressed_data_size = (unsigned int) *compressed_data_size;
 
 		result = BZ2_bzBuffToBuffCompress(
-			  (char *) compressed_data,
-			  &bzip2_compressed_data_size,
-			  (char *) uncompressed_data,
-			  (unsigned int) uncompressed_data_size,
-			  bzip2_compression_level,
-			  0,
-			  30 );
+		          (char *) compressed_data,
+		          &bzip2_compressed_data_size,
+		          (char *) uncompressed_data,
+		          (unsigned int) uncompressed_data_size,
+		          bzip2_compression_level,
+		          0,
+		          30 );
 
 		if( result == BZ_OK )
 		{
@@ -322,8 +322,8 @@ int libewf_compress_data(
 			 * uninitialized when consumed by instrumented code.
 			 */
 			__msan_unpoison(
-			     compressed_data,
-			     (size_t) bzip2_compressed_data_size );
+			 compressed_data,
+			 (size_t) bzip2_compressed_data_size );
 #endif
 			result = 1;
 		}
@@ -333,7 +333,7 @@ int libewf_compress_data(
 			if( libcnotify_verbose != 0 )
 			{
 				libcnotify_printf(
-			 	"%s: unable to write compressed data: target buffer too small.\n",
+				 "%s: unable to write compressed data: target buffer too small.\n",
 				 function );
 			}
 #endif
@@ -496,10 +496,10 @@ int libewf_decompress_data(
 		zlib_uncompressed_data_size = (uLongf) *uncompressed_data_size;
 
 		result = uncompress(
-			  (Bytef *) uncompressed_data,
-			  &zlib_uncompressed_data_size,
-			  (Bytef *) compressed_data,
-			  (uLong) compressed_data_size );
+		          (Bytef *) uncompressed_data,
+		          &zlib_uncompressed_data_size,
+		          (Bytef *) compressed_data,
+		          (uLong) compressed_data_size );
 
 		if( result == Z_OK )
 		{
@@ -511,8 +511,8 @@ int libewf_decompress_data(
 			 * uninitialized when consumed by instrumented code.
 			 */
 			__msan_unpoison(
-			     uncompressed_data,
-			     (size_t) zlib_uncompressed_data_size );
+			 uncompressed_data,
+			 (size_t) zlib_uncompressed_data_size );
 #endif
 			result = 1;
 		}
@@ -536,7 +536,7 @@ int libewf_decompress_data(
 			if( libcnotify_verbose != 0 )
 			{
 				libcnotify_printf(
-				"%s: unable to read compressed data: target buffer too small.\n",
+				 "%s: unable to read compressed data: target buffer too small.\n",
 				 function );
 			}
 #endif
@@ -622,12 +622,12 @@ int libewf_decompress_data(
 		bzip2_uncompressed_data_size = (unsigned int) *uncompressed_data_size;
 
 		result = BZ2_bzBuffToBuffDecompress(
-			  (char *) uncompressed_data,
-			  &bzip2_uncompressed_data_size,
-			  (char *) compressed_data,
-			  (unsigned int) compressed_data_size,
-			  0,
-			  0 );
+		          (char *) uncompressed_data,
+		          &bzip2_uncompressed_data_size,
+		          (char *) compressed_data,
+		          (unsigned int) compressed_data_size,
+		          0,
+		          0 );
 
 		if( result == BZ_OK )
 		{
@@ -639,8 +639,8 @@ int libewf_decompress_data(
 			 * uninitialized when consumed by instrumented code.
 			 */
 			__msan_unpoison(
-			     uncompressed_data,
-			     (size_t) bzip2_uncompressed_data_size );
+			 uncompressed_data,
+			 (size_t) bzip2_uncompressed_data_size );
 #endif
 			result = 1;
 		}
@@ -665,7 +665,7 @@ int libewf_decompress_data(
 			if( libcnotify_verbose != 0 )
 			{
 				libcnotify_printf(
-				"%s: unable to read compressed data: target buffer too small.\n",
+				 "%s: unable to read compressed data: target buffer too small.\n",
 				 function );
 			}
 #endif

@@ -181,7 +181,7 @@ int libewf_error2_section_read_data(
 			 0 );
 		}
 		libcnotify_printf(
-	 	 "%s: checksum\t\t\t\t\t: 0x%08" PRIx32 "\n",
+		 "%s: checksum\t\t\t\t\t: 0x%08" PRIx32 "\n",
 		 function,
 		 stored_checksum );
 
@@ -380,7 +380,8 @@ int libewf_error2_section_read_data(
 #endif
 			}
 		}
-#endif
+#endif /* defined( HAVE_VERBOSE_OUTPUT ) || defined( HAVE_DEBUG_OUTPUT ) */
+
 		if( libcdata_range_list_empty(
 		     acquiry_errors,
 		     NULL,
@@ -447,7 +448,8 @@ int libewf_error2_section_read_data(
 					 0 );
 				}
 			}
-#endif
+#endif /* defined( HAVE_DEBUG_OUTPUT ) */
+
 			result = libcdata_range_list_insert_range(
 			          acquiry_errors,
 			          start_sector,
@@ -767,7 +769,7 @@ int libewf_error2_section_write_data(
 			 0 );
 		}
 		libcnotify_printf(
-	 	 "%s: checksum\t\t\t\t\t: 0x%08" PRIx32 "\n",
+		 "%s: checksum\t\t\t\t\t: 0x%08" PRIx32 "\n",
 		 function,
 		 calculated_checksum );
 
@@ -791,7 +793,8 @@ int libewf_error2_section_write_data(
 
 	error_data += error_header_data_size;
 
-/* TODO EnCase compatible way to handle > 32-bit sector values */
+/* TODO EnCase compatible way to handle > 32-bit sector values
+ */
 	error_entry_data = error_data;
 
 	for( entry_index = 0;
@@ -816,7 +819,8 @@ int libewf_error2_section_write_data(
 
 			return( -1 );
 		}
-/* TODO check bounds fo start_sector and number_of_sectors and print warning if truncation happens */
+/* TODO check bounds fo start_sector and number_of_sectors and print warning if truncation happens
+ */
 		if( format_version == 1 )
 		{
 			byte_stream_copy_from_uint32_little_endian(
@@ -1031,11 +1035,11 @@ ssize_t libewf_error2_section_write_file_io_pool(
 	if( format_version == 1 )
 	{
 		write_count = libewf_section_descriptor_write_file_io_pool(
-			       section_descriptor,
-			       file_io_pool,
-			       file_io_pool_entry,
-			       format_version,
-			       error );
+		               section_descriptor,
+		               file_io_pool,
+		               file_io_pool_entry,
+		               format_version,
+		               error );
 
 		if( write_count != (ssize_t) section_descriptor_data_size )
 		{
@@ -1122,11 +1126,11 @@ ssize_t libewf_error2_section_write_file_io_pool(
 	if( format_version == 2 )
 	{
 		write_count = libewf_section_descriptor_write_file_io_pool(
-			       section_descriptor,
-			       file_io_pool,
-			       file_io_pool_entry,
-			       format_version,
-			       error );
+		               section_descriptor,
+		               file_io_pool,
+		               file_io_pool_entry,
+		               format_version,
+		               error );
 
 		if( write_count != (ssize_t) section_descriptor_data_size )
 		{

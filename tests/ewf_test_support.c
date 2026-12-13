@@ -1463,9 +1463,9 @@ int ewf_test_glob(
 				if( filenames != NULL )
 				{
 					result = libewf_glob_free(
-						  filenames,
-						  number_of_filenames,
-						  &error );
+					          filenames,
+					          number_of_filenames,
+					          &error );
 
 					filenames           = NULL;
 					number_of_filenames = 0;
@@ -2256,9 +2256,9 @@ int ewf_test_glob_wide(
 				if( filenames != NULL )
 				{
 					result = libewf_glob_wide_free(
-						  filenames,
-						  number_of_filenames,
-						  &error );
+					          filenames,
+					          number_of_filenames,
+					          &error );
 
 					filenames           = NULL;
 					number_of_filenames = 0;
@@ -2367,6 +2367,153 @@ on_error:
 
 #endif /* defined( HAVE_WIDE_CHARACTER_TYPE ) */
 
+uint8_t ewf_test_support_evf1_data[ 16 ]    = { 'E', 'V', 'F', 0x09, 0x0d, 0x0a, 0xff, 0x00, 0, 0, 0, 0, 0, 0, 0, 0 };
+uint8_t ewf_test_support_evf2_data[ 16 ]    = { 'E', 'V', 'F', '2', 0x0d, 0x0a, 0x81, 0x00, 0, 0, 0, 0, 0, 0, 0, 0 };
+uint8_t ewf_test_support_lvf1_data[ 16 ]    = { 'L', 'V', 'F', 0x09, 0x0d, 0x0a, 0xff, 0x00, 0, 0, 0, 0, 0, 0, 0, 0 };
+uint8_t ewf_test_support_lef2_data[ 16 ]    = { 'L', 'E', 'F', '2', 0x0d, 0x0a, 0x81, 0x00, 0, 0, 0, 0, 0, 0, 0, 0 };
+uint8_t ewf_test_support_dvf1_data[ 16 ]    = { 'd', 'v', 'f', 0x09, 0x0d, 0x0a, 0xff, 0x00, 0, 0, 0, 0, 0, 0, 0, 0 };
+uint8_t ewf_test_support_invalid_data[ 16 ] = { 'X', 'Y', 'Z', '0', 0x00, 0x00, 0x00, 0x00, 0, 0, 0, 0, 0, 0, 0, 0 };
+uint8_t ewf_test_support_evf1_header[ 13 ]  = { 'E', 'V', 'F', 0x09, 0x0d, 0x0a, 0xff, 0x00, 0x01, 0x01, 0x00, 0x00, 0x00 };
+
+/* Tests libewf_check_file_signature_file_io_handle with in-memory signature buffers
+ * Returns 1 if successful or 0 if not
+ */
+int ewf_test_check_file_signature_memory_ranges(
+     void )
+{
+	uint8_t *buffers[ 6 ];
+	int expected[ 6 ];
+
+	libbfio_handle_t *file_io_handle = NULL;
+	libcerror_error_t *error         = NULL;
+	int index                        = 0;
+	int result                       = 0;
+
+	buffers[ 0 ]  = ewf_test_support_evf1_data;
+	buffers[ 1 ]  = ewf_test_support_evf2_data;
+	buffers[ 2 ]  = ewf_test_support_lvf1_data;
+	buffers[ 3 ]  = ewf_test_support_lef2_data;
+	buffers[ 4 ]  = ewf_test_support_dvf1_data;
+	buffers[ 5 ]  = ewf_test_support_invalid_data;
+	expected[ 0 ] = 1;
+	expected[ 1 ] = 1;
+	expected[ 2 ] = 1;
+	expected[ 3 ] = 1;
+	expected[ 4 ] = 1;
+	expected[ 5 ] = 0;
+
+	for( index = 0;
+	     index < 6;
+	     index++ )
+	{
+		result = libbfio_memory_range_initialize(
+		          &file_io_handle,
+		          &error );
+
+		EWF_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 1 );
+
+		result = libbfio_memory_range_set(
+		          file_io_handle,
+		          buffers[ index ],
+		          16,
+		          &error );
+
+		EWF_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 1 );
+
+		result = libewf_check_file_signature_file_io_handle(
+		          file_io_handle,
+		          &error );
+
+		EWF_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 expected[ index ] );
+
+		EWF_TEST_ASSERT_IS_NULL(
+		 "error",
+		 error );
+
+		result = libbfio_handle_free(
+		          &file_io_handle,
+		          &error );
+
+		EWF_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 1 );
+	}
+	return( 1 );
+
+on_error:
+	if( error != NULL )
+	{
+		libcerror_error_free(
+		 &error );
+	}
+	if( file_io_handle != NULL )
+	{
+		libbfio_handle_free(
+		 &file_io_handle,
+		 NULL );
+	}
+	return( 0 );
+}
+
+/* Creates a minimal temporary EWF1 segment file for support tests
+ * Returns 1 if successful or -1 on error
+ */
+int ewf_test_support_create_temp_file(
+     const char *filename,
+     libcerror_error_t **error )
+{
+	static char *function = "ewf_test_support_create_temp_file";
+	FILE *file_stream     = NULL;
+	size_t write_count    = 0;
+
+	file_stream = fopen(
+	               filename,
+	               "wb" );
+
+	if( file_stream == NULL )
+	{
+		libcerror_error_set(
+		 error,
+		 LIBCERROR_ERROR_DOMAIN_IO,
+		 LIBCERROR_IO_ERROR_OPEN_FAILED,
+		 "%s: unable to open file.",
+		 function );
+
+		return( -1 );
+	}
+	write_count = fwrite(
+	               ewf_test_support_evf1_header,
+	               1,
+	               13,
+	               file_stream );
+
+	fclose(
+	 file_stream );
+
+	if( write_count != 13 )
+	{
+		libcerror_error_set(
+		 error,
+		 LIBCERROR_ERROR_DOMAIN_IO,
+		 LIBCERROR_IO_ERROR_WRITE_FAILED,
+		 "%s: unable to write header.",
+		 function );
+
+		return( -1 );
+	}
+	return( 1 );
+}
+
 /* The main program
  */
 #if defined( HAVE_WIDE_SYSTEM_CHARACTER )
@@ -2379,8 +2526,11 @@ int main(
      char * const argv[] )
 #endif
 {
+	libcerror_error_t *error   = NULL;
 	system_character_t *source = NULL;
 	system_integer_t option    = 0;
+	int created_temp_source    = 0;
+	int result                 = 0;
 
 	while( ( option = ewf_test_getopt(
 	                   argc,
@@ -2402,6 +2552,20 @@ int main(
 	if( optind < argc )
 	{
 		source = argv[ optind ];
+	}
+	if( source == NULL )
+	{
+		result = ewf_test_support_create_temp_file(
+		          "ewf_test_support_tmp.E01",
+		          &error );
+
+		EWF_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 1 );
+
+		source              = _SYSTEM_STRING( "ewf_test_support_tmp.E01" );
+		created_temp_source = 1;
 	}
 	EWF_TEST_RUN(
 	 "libewf_get_version",
@@ -2452,6 +2616,10 @@ int main(
 	 ewf_test_check_file_signature_file_io_handle,
 	 source );
 
+	EWF_TEST_RUN(
+	 "libewf_check_file_signature_memory_ranges",
+	 ewf_test_check_file_signature_memory_ranges );
+
 #if defined( __GNUC__ ) && !defined( LIBEWF_DLL_IMPORT )
 
 	EWF_TEST_RUN(
@@ -2499,9 +2667,24 @@ int main(
 
 #endif /* !defined( __BORLANDC__ ) || ( __BORLANDC__ >= 0x0560 ) */
 
+	if( created_temp_source != 0 )
+	{
+		remove(
+		 "ewf_test_support_tmp.E01" );
+	}
 	return( EXIT_SUCCESS );
 
 on_error:
+	if( created_temp_source != 0 )
+	{
+		remove(
+		 "ewf_test_support_tmp.E01" );
+	}
+	if( error != NULL )
+	{
+		libcerror_error_free(
+		 &error );
+	}
 	return( EXIT_FAILURE );
 }
 

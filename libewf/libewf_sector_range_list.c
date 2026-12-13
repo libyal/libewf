@@ -26,6 +26,60 @@
 #include "libewf_libcerror.h"
 #include "libewf_sector_range.h"
 #include "libewf_sector_range_list.h"
+#include "libewf_unused.h"
+
+/* Frees an empty range list value
+ * Returns 1 if successful or -1 on error
+ */
+int libewf_sector_range_list_empty_value_free(
+     intptr_t **value,
+     libcerror_error_t **error )
+{
+	static char *function = "libewf_sector_range_list_empty_value_free";
+
+	if( value == NULL )
+	{
+		libcerror_error_set(
+		 error,
+		 LIBCERROR_ERROR_DOMAIN_ARGUMENTS,
+		 LIBCERROR_ARGUMENT_ERROR_INVALID_VALUE,
+		 "%s: invalid value.",
+		 function );
+
+		return( -1 );
+	}
+	*value = NULL;
+
+	return( 1 );
+}
+
+/* Clones an empty range list value
+ * Returns 1 if successful or -1 on error
+ */
+int libewf_sector_range_list_empty_value_clone(
+     intptr_t **destination_value,
+     intptr_t *source_value LIBEWF_ATTRIBUTE_UNUSED,
+     libcerror_error_t **error )
+{
+	static char *function = "libewf_sector_range_list_empty_value_clone";
+
+	LIBEWF_UNREFERENCED_PARAMETER( source_value )
+
+	if( destination_value == NULL )
+	{
+		libcerror_error_set(
+		 error,
+		 LIBCERROR_ERROR_DOMAIN_ARGUMENTS,
+		 LIBCERROR_ARGUMENT_ERROR_INVALID_VALUE,
+		 "%s: invalid destination value.",
+		 function );
+
+		return( -1 );
+	}
+	*destination_value = NULL;
+
+	return( 1 );
+}
 
 /* Retrieves a sector range from the list
  * Returns 1 if successful or -1 on error

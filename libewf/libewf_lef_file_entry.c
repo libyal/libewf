@@ -631,7 +631,7 @@ int libewf_lef_file_entry_read_binary_extents(
 		 error,
 		 LIBCERROR_ERROR_DOMAIN_RUNTIME,
 		 LIBCERROR_RUNTIME_ERROR_GET_FAILED,
-		 "%s: unable to retrieve number of values",
+		 "%s: unable to retrieve number of values.",
 		 function );
 
 		goto on_error;
@@ -957,7 +957,7 @@ int libewf_lef_file_entry_read_extended_attributes(
 	if( libcnotify_verbose != 0 )
 	{
 		libcnotify_printf(
-	 	 "%s: extended attributes data:\n",
+		 "%s: extended attributes data:\n",
 		 function );
 		libcnotify_print_data(
 		 data,
@@ -1113,7 +1113,7 @@ int libewf_lef_file_entry_read_short_name(
 		 error,
 		 LIBCERROR_ERROR_DOMAIN_RUNTIME,
 		 LIBCERROR_RUNTIME_ERROR_GET_FAILED,
-		 "%s: unable to retrieve number of values",
+		 "%s: unable to retrieve number of values.",
 		 function );
 
 		goto on_error;
@@ -1293,7 +1293,7 @@ int libewf_lef_file_entry_read_data(
 		 error,
 		 LIBCERROR_ERROR_DOMAIN_RUNTIME,
 		 LIBCERROR_RUNTIME_ERROR_GET_FAILED,
-		 "%s: unable to retrieve number of types",
+		 "%s: unable to retrieve number of types.",
 		 function );
 
 		goto on_error;
@@ -1693,7 +1693,8 @@ int libewf_lef_file_entry_read_data(
 				if( ( utf8_string != NULL )
 				 && ( utf8_string_size > 0 ) )
 				{
-/* Note that libfvalue_utf8_string_split expects the value string size including the end-of-string character */
+/* Note that libfvalue_utf8_string_split expects the value string size including the end-of-string character
+ */
 					if( libewf_lef_file_entry_read_short_name(
 					     lef_file_entry,
 					     utf8_string,
@@ -1759,7 +1760,8 @@ int libewf_lef_file_entry_read_data(
 			else if( ( type_string[ 0 ] == (uint8_t) 'a' )
 			      && ( type_string[ 1 ] == (uint8_t) 'q' ) )
 			{
-/* TODO implement */
+/* TODO implement
+ */
 			}
 			/* Data offset
 			 * consist of: unknown, offset and size
@@ -2066,7 +2068,8 @@ int libewf_lef_file_entry_read_data(
 			else if( ( type_string[ 0 ] == (uint8_t) 'j' )
 			      && ( type_string[ 1 ] == (uint8_t) 'q' ) )
 			{
-/* TODO implement */
+/* TODO implement
+ */
 			}
 			else if( ( type_string[ 0 ] == (uint8_t) 'l' )
 			      && ( type_string[ 1 ] == (uint8_t) 'o' ) )
@@ -3047,12 +3050,12 @@ int libewf_lef_file_entry_compare_name_with_utf8_string(
 		return( -1 );
 	}
 	result = libuna_utf8_string_compare_with_utf16_stream(
-		  utf8_string,
-		  utf8_string_length,
+	          utf8_string,
+	          utf8_string_length,
 	          lef_file_entry->name_data,
 	          lef_file_entry->name_data_size,
 	          LIBUNA_ENDIAN_LITTLE | LIBUNA_UTF16_STREAM_ALLOW_UNPAIRED_SURROGATE,
-		  error );
+	          error );
 
 	if( result == -1 )
 	{
@@ -3196,12 +3199,12 @@ int libewf_lef_file_entry_compare_name_with_utf16_string(
 		return( -1 );
 	}
 	result = libuna_utf16_string_compare_with_utf16_stream(
-		  utf16_string,
-		  utf16_string_length,
+	          utf16_string,
+	          utf16_string_length,
 	          lef_file_entry->name_data,
 	          lef_file_entry->name_data_size,
 	          LIBUNA_ENDIAN_LITTLE | LIBUNA_UTF16_STREAM_ALLOW_UNPAIRED_SURROGATE,
-		  error );
+	          error );
 
 	if( result == -1 )
 	{

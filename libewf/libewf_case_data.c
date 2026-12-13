@@ -260,10 +260,10 @@ int libewf_case_data_generate_utf8_string(
 	if( acquiry_date_string_length == 0 )
 	{
 		result = libewf_generate_date_header2_value(
-			  timestamp,
-			  &generated_acquiry_date,
-			  &generated_acquiry_date_size,
-			  error );
+		          timestamp,
+		          &generated_acquiry_date,
+		          &generated_acquiry_date_size,
+		          error );
 
 		if( result != 1 )
 		{
@@ -315,10 +315,10 @@ int libewf_case_data_generate_utf8_string(
 	if( system_date_string_length == 0 )
 	{
 		result = libewf_generate_date_header2_value(
-			  timestamp,
-			  &generated_system_date,
-			  &generated_system_date_size,
-			  error );
+		          timestamp,
+		          &generated_system_date,
+		          &generated_system_date_size,
+		          error );
 
 		if( result != 1 )
 		{
@@ -412,7 +412,8 @@ int libewf_case_data_generate_utf8_string(
 
 		safe_utf8_string_size += number_of_chunks_string_length;
 	}
-/* TODO: add support for the compression method: cp */
+/* TODO: add support for the compression method: cp
+ */
 
 	if( libfvalue_string_size_from_integer(
 	     &sectors_per_chunk_string_length,
@@ -458,7 +459,8 @@ int libewf_case_data_generate_utf8_string(
 
 		safe_utf8_string_size += error_granularity_string_length;
 	}
-/* TODO: add support for the write blocker type: wb */
+/* TODO: add support for the write blocker type: wb
+ */
 
 	/* Reserve space for the tabs and 2 newlines
 	 */
@@ -851,7 +853,8 @@ int libewf_case_data_generate_utf8_string(
 	}
 	safe_utf8_string[ utf8_string_index++ ] = (uint8_t) '\t';
 
-/* TODO: add support for the compression method: cp */
+/* TODO: add support for the compression method: cp
+ */
 
 	safe_utf8_string[ utf8_string_index++ ] = (uint8_t) '\t';
 
@@ -903,7 +906,8 @@ int libewf_case_data_generate_utf8_string(
 	}
 	safe_utf8_string[ utf8_string_index++ ] = (uint8_t) '\t';
 
-/* TODO: add support for the write blocker type: wb */
+/* TODO: add support for the write blocker type: wb
+ */
 
 	safe_utf8_string[ utf8_string_index++ ] = newline_string[ 0 ];
 
@@ -1017,7 +1021,7 @@ int libewf_case_data_generate(
 	if( libcnotify_verbose != 0 )
 	{
 		libcnotify_printf(
-	 	"%s: case data string:\n%s",
+		 "%s: case data string:\n%s",
 		 function,
 		 utf8_string );
 	}
@@ -1175,7 +1179,7 @@ int libewf_case_data_parse_utf8_string(
 		 error,
 		 LIBCERROR_ERROR_DOMAIN_RUNTIME,
 		 LIBCERROR_RUNTIME_ERROR_GET_FAILED,
-		 "%s: unable to retrieve number of lines",
+		 "%s: unable to retrieve number of lines.",
 		 function );
 
 		goto on_error;
@@ -1368,7 +1372,7 @@ int libewf_case_data_parse_utf8_string(
 			 error,
 			 LIBCERROR_ERROR_DOMAIN_RUNTIME,
 			 LIBCERROR_RUNTIME_ERROR_GET_FAILED,
-			 "%s: unable to retrieve number of types",
+			 "%s: unable to retrieve number of types.",
 			 function );
 
 			goto on_error;
@@ -1414,7 +1418,7 @@ int libewf_case_data_parse_utf8_string(
 			 error,
 			 LIBCERROR_ERROR_DOMAIN_RUNTIME,
 			 LIBCERROR_RUNTIME_ERROR_GET_FAILED,
-			 "%s: unable to retrieve number of values",
+			 "%s: unable to retrieve number of values.",
 			 function );
 
 			goto on_error;
@@ -1425,7 +1429,7 @@ int libewf_case_data_parse_utf8_string(
 			if( libcnotify_verbose != 0 )
 			{
 				libcnotify_printf(
-			 	"%s: mismatch in number of types and values.\n",
+				 "%s: mismatch in number of types and values.\n",
 				 function );
 			}
 		}
@@ -1538,7 +1542,7 @@ int libewf_case_data_parse_utf8_string(
 	if( libcnotify_verbose != 0 )
 	{
 		libcnotify_printf(
-	 	"\n" );
+		 "\n" );
 	}
 #endif
 	return( 1 );
@@ -1706,7 +1710,7 @@ int libewf_case_data_parse_utf8_string_value(
 			{
 				value_string      = date_time_values_string;
 				value_string_size = 1 + narrow_string_length(
-			                         (char *) date_time_values_string );
+				                         (char *) date_time_values_string );
 
 				identifier      = (uint8_t *) "acquiry_date";
 				identifier_size = 13;
@@ -1759,7 +1763,7 @@ int libewf_case_data_parse_utf8_string_value(
 				if( libcnotify_verbose != 0 )
 				{
 					libcnotify_printf(
-					"%s: unsupported compression method: %" PRIu64 ".\n",
+					 "%s: unsupported compression method: %" PRIu64 ".\n",
 					 function,
 					 value_64bit );
 				}
@@ -1941,7 +1945,7 @@ int libewf_case_data_parse_utf8_string_value(
 				if( libcnotify_verbose != 0 )
 				{
 					libcnotify_printf(
-					"%s: unsupported write blocker type.\n",
+					 "%s: unsupported write blocker type.\n",
 					 function );
 				}
 			}
@@ -2076,7 +2080,7 @@ int libewf_case_data_parse(
 	if( libcnotify_verbose != 0 )
 	{
 		libcnotify_printf(
-	 	"%s: case data string:\n%s",
+		 "%s: case data string:\n%s",
 		 function,
 		 utf8_string );
 	}

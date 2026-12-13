@@ -56,7 +56,8 @@ struct libewf_value_reader
 	 */
 	int value_index;
 
-/* TODO remove after refactor */
+/* TODO remove after refactor
+ */
 	/* The data type
 	 */
 	int data_type;

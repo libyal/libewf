@@ -1716,6 +1716,129 @@ on_error:
 	return( 0 );
 }
 
+/* Tests segment_table edge and error cases (basename unset/replace, segment file accessors)
+ * Returns 1 if successful or 0 if not
+ */
+int ewf_test_segment_table_edge_cases(
+     void )
+{
+	char basename[ 32 ];
+
+	libcerror_error_t *error              = NULL;
+	libewf_io_handle_t *io_handle         = NULL;
+	libewf_segment_file_t *segment_file   = NULL;
+	libewf_segment_table_t *segment_table = NULL;
+	off64_t segment_file_data_offset      = 0;
+	uint32_t segment_number               = 0;
+	int result                            = 0;
+
+	result = libewf_io_handle_initialize( &io_handle, &error );
+	EWF_TEST_ASSERT_EQUAL_INT( "result", result, 1 );
+
+	result = libewf_segment_table_initialize(
+	          &segment_table,
+	          io_handle,
+	          LIBEWF_DEFAULT_SEGMENT_FILE_SIZE,
+	          &error );
+	EWF_TEST_ASSERT_EQUAL_INT( "result", result, 1 );
+
+	/* Test get_basename when basename is not set (returns 0)
+	 */
+	result = libewf_segment_table_get_basename( segment_table, basename, 32, &error );
+	EWF_TEST_ASSERT_EQUAL_INT( "result", result, 0 );
+
+	/* Test set_basename twice (frees previous basename) and clear
+	 */
+	result = libewf_segment_table_set_basename( segment_table, "first", 5, &error );
+	EWF_TEST_ASSERT_EQUAL_INT( "result", result, 1 );
+
+	result = libewf_segment_table_set_basename( segment_table, "second", 6, &error );
+	EWF_TEST_ASSERT_EQUAL_INT( "result", result, 1 );
+
+	/* Test error cases for segment_file & storage_media_size functions
+	 */
+	result = libewf_segment_table_set_segment_storage_media_size_by_index( NULL, 1, 1024, &error );
+	EWF_TEST_ASSERT_EQUAL_INT( "result", result, -1 );
+	libcerror_error_free( &error );
+
+	result = libewf_segment_table_set_segment_storage_media_size_by_index( segment_table, 0, 1024, &error );
+	EWF_TEST_ASSERT_EQUAL_INT( "result", result, -1 );
+	libcerror_error_free( &error );
+
+	result = libewf_segment_table_set_segment_storage_media_size_by_index( segment_table, 99, 1024, &error );
+	EWF_TEST_ASSERT_EQUAL_INT( "result", result, -1 );
+	libcerror_error_free( &error );
+
+	result = libewf_segment_table_get_segment_file_by_index( NULL, 1, NULL, &segment_file, &error );
+	EWF_TEST_ASSERT_EQUAL_INT( "result", result, -1 );
+	libcerror_error_free( &error );
+
+	result = libewf_segment_table_get_segment_file_by_index( segment_table, 0, NULL, &segment_file, &error );
+	EWF_TEST_ASSERT_EQUAL_INT( "result", result, -1 );
+	libcerror_error_free( &error );
+
+	result = libewf_segment_table_get_segment_file_by_index( segment_table, 1, NULL, NULL, &error );
+	EWF_TEST_ASSERT_EQUAL_INT( "result", result, -1 );
+	libcerror_error_free( &error );
+
+	result = libewf_segment_table_get_segment_file_by_index( segment_table, 99, NULL, &segment_file, &error );
+	EWF_TEST_ASSERT_EQUAL_INT( "result", result, -1 );
+	libcerror_error_free( &error );
+
+	result = libewf_segment_table_get_segment_file_at_offset(
+	          NULL, 0, NULL, &segment_number, &segment_file_data_offset, &segment_file, &error );
+	EWF_TEST_ASSERT_EQUAL_INT( "result", result, -1 );
+	libcerror_error_free( &error );
+
+	result = libewf_segment_table_get_segment_file_at_offset(
+	          segment_table, -1, NULL, &segment_number, &segment_file_data_offset, &segment_file, &error );
+	EWF_TEST_ASSERT_EQUAL_INT( "result", result, -1 );
+	libcerror_error_free( &error );
+
+	result = libewf_segment_table_get_segment_file_at_offset(
+	          segment_table, 0, NULL, NULL, &segment_file_data_offset, &segment_file, &error );
+	EWF_TEST_ASSERT_EQUAL_INT( "result", result, -1 );
+	libcerror_error_free( &error );
+
+	result = libewf_segment_table_get_segment_file_at_offset(
+	          segment_table, 0, NULL, &segment_number, NULL, &segment_file, &error );
+	EWF_TEST_ASSERT_EQUAL_INT( "result", result, -1 );
+	libcerror_error_free( &error );
+
+	result = libewf_segment_table_get_segment_file_at_offset(
+	          segment_table, 0, NULL, &segment_number, &segment_file_data_offset, NULL, &error );
+	EWF_TEST_ASSERT_EQUAL_INT( "result", result, -1 );
+	libcerror_error_free( &error );
+
+	result = libewf_segment_table_append_segment_by_segment_file( NULL, NULL, 0, 1024, &error );
+	EWF_TEST_ASSERT_EQUAL_INT( "result", result, -1 );
+	libcerror_error_free( &error );
+
+	result = libewf_segment_table_append_segment_by_segment_file( segment_table, NULL, 0, 1024, &error );
+	EWF_TEST_ASSERT_EQUAL_INT( "result", result, -1 );
+	libcerror_error_free( &error );
+
+	libewf_segment_table_free( &segment_table, NULL );
+	libewf_io_handle_free( &io_handle, NULL );
+
+	return( 1 );
+
+on_error:
+	if( error != NULL )
+	{
+		libcerror_error_free( &error );
+	}
+	if( segment_table != NULL )
+	{
+		libewf_segment_table_free( &segment_table, NULL );
+	}
+	if( io_handle != NULL )
+	{
+		libewf_io_handle_free( &io_handle, NULL );
+	}
+	return( 0 );
+}
+
 #endif /* defined( __GNUC__ ) && !defined( LIBEWF_DLL_IMPORT ) */
 
 /* The main program
@@ -1875,15 +1998,24 @@ int main(
 	 ewf_test_segment_table_get_segment_storage_media_size_by_index,
 	 segment_table );
 
-	/* TODO: add tests for libewf_segment_table_set_segment_storage_media_size_by_index */
+	EWF_TEST_RUN(
+	 "libewf_segment_table_edge_cases",
+	 ewf_test_segment_table_edge_cases );
 
-	/* TODO: add tests for libewf_segment_table_get_segment_file_by_index */
+	/* TODO: add tests for libewf_segment_table_set_segment_storage_media_size_by_index
+	 */
 
-	/* TODO: add tests for libewf_segment_table_get_segment_file_at_offset */
+	/* TODO: add tests for libewf_segment_table_get_segment_file_by_index
+	 */
 
-	/* TODO: add tests for libewf_segment_table_set_segment_file_by_index */
+	/* TODO: add tests for libewf_segment_table_get_segment_file_at_offset
+	 */
 
-	/* TODO: add tests for libewf_segment_table_append_segment_by_segment_file */
+	/* TODO: add tests for libewf_segment_table_set_segment_file_by_index
+	 */
+
+	/* TODO: add tests for libewf_segment_table_append_segment_by_segment_file
+	 */
 
 	/* Clean up
 	 */

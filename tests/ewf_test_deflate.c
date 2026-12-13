@@ -20,8 +20,8 @@
  */
 
 #include <common.h>
-#include <memory.h>
 #include <file_stream.h>
+#include <memory.h>
 #include <types.h>
 
 #if defined( HAVE_STDLIB_H ) || defined( WINAPI )
@@ -700,13 +700,13 @@ int ewf_test_deflate_build_dynamic_huffman_trees(
 	libewf_bit_stream_t *bit_stream       = NULL;
 	libewf_huffman_tree_t *distances_tree = NULL;
 	libewf_huffman_tree_t *literals_tree  = NULL;
-	libcerror_error_t *error               = NULL;
-	uint32_t value_32bit                   = 0;
-	int result                             = 0;
+	libcerror_error_t *error              = NULL;
+	uint32_t value_32bit                  = 0;
+	int result                            = 0;
 
 #if defined( HAVE_EWF_TEST_MEMORY )
-	int number_of_memset_fail_tests        = 6;
-	int test_number                        = 0;
+	int number_of_memset_fail_tests       = 6;
+	int test_number                       = 0;
 #endif
 
 	/* Initialize test
@@ -1052,12 +1052,12 @@ int ewf_test_deflate_build_fixed_huffman_trees(
 {
 	libewf_huffman_tree_t *distances_tree = NULL;
 	libewf_huffman_tree_t *literals_tree  = NULL;
-	libcerror_error_t *error               = NULL;
-	int result                             = 0;
+	libcerror_error_t *error              = NULL;
+	int result                            = 0;
 
 #if defined( HAVE_EWF_TEST_MEMORY )
-	int number_of_memset_fail_tests        = 4;
-	int test_number                        = 0;
+	int number_of_memset_fail_tests       = 4;
+	int test_number                       = 0;
 #endif
 
 	/* Initialize test
@@ -1258,10 +1258,10 @@ int ewf_test_deflate_decode_huffman(
 	libewf_bit_stream_t *bit_stream       = NULL;
 	libewf_huffman_tree_t *distances_tree = NULL;
 	libewf_huffman_tree_t *literals_tree  = NULL;
-	libcerror_error_t *error               = NULL;
-	size_t uncompressed_data_offset        = 0;
-	uint32_t value_32bit                   = 0;
-	int result                             = 0;
+	libcerror_error_t *error              = NULL;
+	size_t uncompressed_data_offset       = 0;
+	uint32_t value_32bit                  = 0;
+	int result                            = 0;
 
 	/* Initialize test
 	 */
@@ -1672,6 +1672,8 @@ on_error:
 int ewf_test_deflate_calculate_adler32(
      void )
 {
+	uint8_t data_ff[ 7000 ];
+
 	libcerror_error_t *error = NULL;
 	uint32_t checksum        = 0;
 	int result               = 0;
@@ -1694,6 +1696,37 @@ int ewf_test_deflate_calculate_adler32(
 	 "checksum",
 	 checksum,
 	 (uint32_t) 0x304a56a4UL );
+
+	EWF_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	/* Test modulo overflow branches with 0xff-filled buffer > 5552 bytes
+	 */
+	if( memory_set(
+	     data_ff,
+	     0xff,
+	     7000 ) == NULL )
+	{
+		goto on_error;
+	}
+
+	result = libewf_deflate_calculate_adler32(
+	          &checksum,
+	          data_ff,
+	          7000,
+	          1,
+	          &error );
+
+	EWF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	EWF_TEST_ASSERT_EQUAL_UINT32(
+	 "checksum",
+	 checksum,
+	 (uint32_t) 0xd6483e3eUL );
 
 	EWF_TEST_ASSERT_IS_NULL(
 	 "error",
@@ -1775,6 +1808,10 @@ on_error:
 int ewf_test_deflate_read_data_header(
      void )
 {
+	uint8_t fdict_header[ 8 ]      = { 0x78, 0xbb, 0x01, 0x02, 0x03, 0x04, 0x00, 0x00 };
+	uint8_t bad_method_header[ 2 ] = { 0x77, 0x9c };
+	uint8_t bad_window_header[ 2 ] = { 0x88, 0x9c };
+
 	libcerror_error_t *error        = NULL;
 	size_t uncompressed_data_offset = 0;
 	int result                      = 0;
@@ -1798,6 +1835,30 @@ int ewf_test_deflate_read_data_header(
 	 "uncompressed_data_offset",
 	 uncompressed_data_offset,
 	 (size_t) 2 );
+
+	EWF_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	/* Test preset dictionary flag (FDICT = 0x20)
+	 */
+	uncompressed_data_offset = 0;
+
+	result = libewf_deflate_read_data_header(
+	          fdict_header,
+	          8,
+	          &uncompressed_data_offset,
+	          &error );
+
+	EWF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	EWF_TEST_ASSERT_EQUAL_SIZE(
+	 "uncompressed_data_offset",
+	 uncompressed_data_offset,
+	 (size_t) 6 );
 
 	EWF_TEST_ASSERT_IS_NULL(
 	 "error",
@@ -1879,8 +1940,71 @@ int ewf_test_deflate_read_data_header(
 	libcerror_error_free(
 	 &error );
 
-/* TODO test compression_method != 8 */
-/* TODO test compression_window_size > 32768 */
+	/* Test FDICT with insufficient bytes (< 6)
+	 */
+	uncompressed_data_offset = 0;
+
+	result = libewf_deflate_read_data_header(
+	          fdict_header,
+	          4,
+	          &uncompressed_data_offset,
+	          &error );
+
+	EWF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	EWF_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	/* Test unsupported compression method (!= 8)
+	 */
+	uncompressed_data_offset = 0;
+
+	result = libewf_deflate_read_data_header(
+	          bad_method_header,
+	          2,
+	          &uncompressed_data_offset,
+	          &error );
+
+	EWF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	EWF_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	/* Test unsupported compression window size (> 32768)
+	 */
+	uncompressed_data_offset = 0;
+
+	result = libewf_deflate_read_data_header(
+	          bad_window_header,
+	          2,
+	          &uncompressed_data_offset,
+	          &error );
+
+	EWF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	EWF_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
 
 	return( 1 );
 
@@ -1900,10 +2024,10 @@ int ewf_test_deflate_read_block_header(
      void )
 {
 	libewf_bit_stream_t *bit_stream = NULL;
-	libcerror_error_t *error         = NULL;
-	uint8_t block_type               = 0;
-	uint8_t last_block_flag          = 0;
-	int result                       = 0;
+	libcerror_error_t *error        = NULL;
+	uint8_t block_type              = 0;
+	uint8_t last_block_flag         = 0;
+	int result                      = 0;
 
 	/* Initialize test
 	 */
@@ -2085,17 +2209,24 @@ on_error:
 int ewf_test_deflate_read_block(
      void )
 {
+	uint8_t bad_uncomp_len[ 7 ]  = { 0x01, 0x0b, 0x00, 0x00, 0x00, 0x41, 0x42 };
+	uint8_t bad_uncomp_eof[ 7 ]  = { 0x01, 0x0b, 0x00, 0xf4, 0xff, 0x41, 0x42 };
+	uint8_t empty_uncomp[ 5 ]    = { 0x01, 0x00, 0x00, 0xff, 0xff };
+	uint8_t fixed_block[ 16 ]    = {
+		0xf3, 0x48, 0xcd, 0xc9, 0xc9, 0xd7, 0x51, 0x70, 0x0d, 0x77, 0x53, 0x54, 0xf0, 0x40, 0xb0, 0x01 };
+	uint8_t uncomp_block[ 16 ]   = {
+		0x01, 0x0b, 0x00, 0xf4, 0xff, 0x48, 0x65, 0x6c, 0x6c, 0x6f, 0x2c, 0x20, 0x45, 0x57, 0x46, 0x21 };
 	uint8_t uncompressed_data[ 8192 ];
 
 	libewf_bit_stream_t *bit_stream             = NULL;
 	libewf_huffman_tree_t *fixed_distances_tree = NULL;
 	libewf_huffman_tree_t *fixed_literals_tree  = NULL;
-	libcerror_error_t *error                     = NULL;
-	size_t uncompressed_data_offset              = 0;
-	size_t uncompressed_data_size                = 7640;
-	uint8_t block_type                           = 0;
-	uint8_t last_block_flag                      = 0;
-	int result                                   = 0;
+	libcerror_error_t *error                    = NULL;
+	size_t uncompressed_data_offset             = 0;
+	size_t uncompressed_data_size               = 7640;
+	uint8_t block_type                          = 0;
+	uint8_t last_block_flag                     = 0;
+	int result                                  = 0;
 
 	/* Initialize test
 	 */
@@ -2213,7 +2344,413 @@ int ewf_test_deflate_read_block(
 	 "error",
 	 error );
 
-/* TODO: test uncompressed data too small */
+	/* Test uncompressed block, empty uncompressed block, fixed Huffman block, reserved block, and error cases
+	 */
+	result = libewf_bit_stream_free(
+	          &bit_stream,
+	          &error );
+
+	EWF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	/* Valid uncompressed block
+	 */
+	result = libewf_bit_stream_initialize(
+	          &bit_stream,
+	          uncomp_block,
+	          16,
+	          0,
+	          LIBEWF_BIT_STREAM_STORAGE_TYPE_BYTE_BACK_TO_FRONT,
+	          &error );
+
+	EWF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = libewf_deflate_read_block_header(
+	          bit_stream,
+	          &block_type,
+	          &last_block_flag,
+	          &error );
+
+	EWF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	uncompressed_data_offset = 0;
+
+	result = libewf_deflate_read_block(
+	          bit_stream,
+	          block_type,
+	          fixed_literals_tree,
+	          fixed_distances_tree,
+	          uncompressed_data,
+	          64,
+	          &uncompressed_data_offset,
+	          &error );
+
+	EWF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	EWF_TEST_ASSERT_EQUAL_SIZE(
+	 "uncompressed_data_offset",
+	 uncompressed_data_offset,
+	 (size_t) 11 );
+
+	result = libewf_bit_stream_free(
+	          &bit_stream,
+	          &error );
+
+	EWF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	/* Empty uncompressed block (block_size == 0)
+	 */
+	result = libewf_bit_stream_initialize(
+	          &bit_stream,
+	          empty_uncomp,
+	          5,
+	          0,
+	          LIBEWF_BIT_STREAM_STORAGE_TYPE_BYTE_BACK_TO_FRONT,
+	          &error );
+
+	EWF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = libewf_deflate_read_block_header(
+	          bit_stream,
+	          &block_type,
+	          &last_block_flag,
+	          &error );
+
+	EWF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	uncompressed_data_offset = 0;
+
+	result = libewf_deflate_read_block(
+	          bit_stream,
+	          block_type,
+	          fixed_literals_tree,
+	          fixed_distances_tree,
+	          uncompressed_data,
+	          64,
+	          &uncompressed_data_offset,
+	          &error );
+
+	EWF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	EWF_TEST_ASSERT_EQUAL_SIZE(
+	 "uncompressed_data_offset",
+	 uncompressed_data_offset,
+	 (size_t) 0 );
+
+	result = libewf_bit_stream_free(
+	          &bit_stream,
+	          &error );
+
+	EWF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	/* Uncompressed block with mismatched NLEN
+	 */
+	result = libewf_bit_stream_initialize(
+	          &bit_stream,
+	          bad_uncomp_len,
+	          7,
+	          0,
+	          LIBEWF_BIT_STREAM_STORAGE_TYPE_BYTE_BACK_TO_FRONT,
+	          &error );
+
+	EWF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = libewf_deflate_read_block_header(
+	          bit_stream,
+	          &block_type,
+	          &last_block_flag,
+	          &error );
+
+	EWF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	uncompressed_data_offset = 0;
+
+	result = libewf_deflate_read_block(
+	          bit_stream,
+	          block_type,
+	          fixed_literals_tree,
+	          fixed_distances_tree,
+	          uncompressed_data,
+	          64,
+	          &uncompressed_data_offset,
+	          &error );
+
+	EWF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libewf_bit_stream_free(
+	          &bit_stream,
+	          &error );
+
+	EWF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	/* Uncompressed block with truncated input
+	 */
+	result = libewf_bit_stream_initialize(
+	          &bit_stream,
+	          bad_uncomp_eof,
+	          7,
+	          0,
+	          LIBEWF_BIT_STREAM_STORAGE_TYPE_BYTE_BACK_TO_FRONT,
+	          &error );
+
+	EWF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = libewf_deflate_read_block_header(
+	          bit_stream,
+	          &block_type,
+	          &last_block_flag,
+	          &error );
+
+	EWF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	uncompressed_data_offset = 0;
+
+	result = libewf_deflate_read_block(
+	          bit_stream,
+	          block_type,
+	          fixed_literals_tree,
+	          fixed_distances_tree,
+	          uncompressed_data,
+	          64,
+	          &uncompressed_data_offset,
+	          &error );
+
+	EWF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libewf_bit_stream_free(
+	          &bit_stream,
+	          &error );
+
+	EWF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	/* Uncompressed block with output buffer too small
+	 */
+	result = libewf_bit_stream_initialize(
+	          &bit_stream,
+	          uncomp_block,
+	          16,
+	          0,
+	          LIBEWF_BIT_STREAM_STORAGE_TYPE_BYTE_BACK_TO_FRONT,
+	          &error );
+
+	EWF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = libewf_deflate_read_block_header(
+	          bit_stream,
+	          &block_type,
+	          &last_block_flag,
+	          &error );
+
+	EWF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	uncompressed_data_offset = 0;
+
+	result = libewf_deflate_read_block(
+	          bit_stream,
+	          block_type,
+	          fixed_literals_tree,
+	          fixed_distances_tree,
+	          uncompressed_data,
+	          4,
+	          &uncompressed_data_offset,
+	          &error );
+
+	EWF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libewf_bit_stream_free(
+	          &bit_stream,
+	          &error );
+
+	EWF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	/* Fixed Huffman block (valid + output buffer too small)
+	 */
+	result = libewf_bit_stream_initialize(
+	          &bit_stream,
+	          fixed_block,
+	          16,
+	          0,
+	          LIBEWF_BIT_STREAM_STORAGE_TYPE_BYTE_BACK_TO_FRONT,
+	          &error );
+
+	EWF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = libewf_deflate_read_block_header(
+	          bit_stream,
+	          &block_type,
+	          &last_block_flag,
+	          &error );
+
+	EWF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	uncompressed_data_offset = 0;
+
+	result = libewf_deflate_read_block(
+	          bit_stream,
+	          block_type,
+	          fixed_literals_tree,
+	          fixed_distances_tree,
+	          uncompressed_data,
+	          64,
+	          &uncompressed_data_offset,
+	          &error );
+
+	EWF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	EWF_TEST_ASSERT_EQUAL_SIZE(
+	 "uncompressed_data_offset",
+	 uncompressed_data_offset,
+	 (size_t) 23 );
+
+	/* Reserved block type (3)
+	 */
+	result = libewf_deflate_read_block(
+	          bit_stream,
+	          LIBEWF_DEFLATE_BLOCK_TYPE_RESERVED,
+	          fixed_literals_tree,
+	          fixed_distances_tree,
+	          uncompressed_data,
+	          64,
+	          &uncompressed_data_offset,
+	          &error );
+
+	EWF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	/* Fixed Huffman with NULL fixed trees -> fails decode
+	 */
+	bit_stream->byte_stream_offset = 0;
+	bit_stream->bit_buffer         = 0;
+	bit_stream->bit_buffer_size    = 0;
+	uncompressed_data_offset       = 0;
+
+	result = libewf_deflate_read_block(
+	          bit_stream,
+	          LIBEWF_DEFLATE_BLOCK_TYPE_HUFFMAN_FIXED,
+	          NULL,
+	          fixed_distances_tree,
+	          uncompressed_data,
+	          64,
+	          &uncompressed_data_offset,
+	          &error );
+
+	EWF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	/* Dynamic Huffman with truncated/invalid input -> fails build_dynamic_huffman_trees + on_error cleanup
+	 */
+	bit_stream->byte_stream_offset = 16;
+	bit_stream->bit_buffer         = 0;
+	bit_stream->bit_buffer_size    = 0;
+	uncompressed_data_offset       = 0;
+
+	result = libewf_deflate_read_block(
+	          bit_stream,
+	          LIBEWF_DEFLATE_BLOCK_TYPE_HUFFMAN_DYNAMIC,
+	          fixed_literals_tree,
+	          fixed_distances_tree,
+	          uncompressed_data,
+	          64,
+	          &uncompressed_data_offset,
+	          &error );
+
+	EWF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	libcerror_error_free(
+	 &error );
 
 	/* Clean up
 	 */
@@ -2435,6 +2972,11 @@ on_error:
 int ewf_test_deflate_decompress(
      void )
 {
+	uint8_t fixed_deflate[ 16 ]    = {
+		0xf3, 0x48, 0xcd, 0xc9, 0xc9, 0xd7, 0x51, 0x70, 0x0d, 0x77, 0x53, 0x54, 0xf0, 0x40, 0xb0, 0x01 };
+	uint8_t reserved_deflate[ 2 ]  = { 0x07, 0x00 };
+	uint8_t uncomp_deflate[ 16 ]   = {
+		0x01, 0x0b, 0x00, 0xf4, 0xff, 0x48, 0x65, 0x6c, 0x6c, 0x6f, 0x2c, 0x20, 0x45, 0x57, 0x46, 0x21 };
 	uint8_t uncompressed_data[ 8192 ];
 
 	libcerror_error_t *error      = NULL;
@@ -2464,7 +3006,125 @@ int ewf_test_deflate_decompress(
 	 "error",
 	 error );
 
-/* TODO: test uncompressed data too small */
+	/* Test fixed Huffman block via libewf_deflate_decompress
+	 */
+	uncompressed_data_size = 64;
+
+	result = libewf_deflate_decompress(
+	          fixed_deflate,
+	          16,
+	          uncompressed_data,
+	          &uncompressed_data_size,
+	          &error );
+
+	EWF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	EWF_TEST_ASSERT_EQUAL_SIZE(
+	 "uncompressed_data_size",
+	 uncompressed_data_size,
+	 (size_t) 23 );
+
+	/* Test uncompressed block via libewf_deflate_decompress
+	 */
+	uncompressed_data_size = 64;
+
+	result = libewf_deflate_decompress(
+	          uncomp_deflate,
+	          16,
+	          uncompressed_data,
+	          &uncompressed_data_size,
+	          &error );
+
+	EWF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	EWF_TEST_ASSERT_EQUAL_SIZE(
+	 "uncompressed_data_size",
+	 uncompressed_data_size,
+	 (size_t) 11 );
+
+	/* Test uncompressed data too small (fixed Huffman triggers on_error cleanup of fixed trees)
+	 */
+	uncompressed_data_size = 4;
+
+	result = libewf_deflate_decompress(
+	          fixed_deflate,
+	          16,
+	          uncompressed_data,
+	          &uncompressed_data_size,
+	          &error );
+
+	EWF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	/* Test reserved block type
+	 */
+	uncompressed_data_size = 64;
+
+	result = libewf_deflate_decompress(
+	          reserved_deflate,
+	          2,
+	          uncompressed_data,
+	          &uncompressed_data_size,
+	          &error );
+
+	EWF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	/* Test compressed_data_size == 0
+	 */
+	uncompressed_data_size = 64;
+
+	result = libewf_deflate_decompress(
+	          fixed_deflate,
+	          0,
+	          uncompressed_data,
+	          &uncompressed_data_size,
+	          &error );
+
+	EWF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	/* Test uncompressed_data_size > SSIZE_MAX
+	 */
+	uncompressed_data_size = (size_t) SSIZE_MAX + 1;
+
+	result = libewf_deflate_decompress(
+	          fixed_deflate,
+	          16,
+	          uncompressed_data,
+	          &uncompressed_data_size,
+	          &error );
+
+	EWF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	uncompressed_data_size = 7640;
 
 	/* Test error cases
 	 */
@@ -2561,6 +3221,15 @@ on_error:
 int ewf_test_deflate_decompress_zlib(
      void )
 {
+	uint8_t bad_checksum_zlib[ 22 ] = {
+		0x78, 0x9c, 0xf3, 0x48, 0xcd, 0xc9, 0xc9, 0xd7, 0x51, 0x70, 0x0d, 0x77, 0x53, 0x54, 0xf0, 0x40,
+		0xb0, 0x01, 0x54, 0x15, 0x06, 0xa8 };
+	uint8_t fixed_zlib[ 22 ]        = {
+		0x78, 0x9c, 0xf3, 0x48, 0xcd, 0xc9, 0xc9, 0xd7, 0x51, 0x70, 0x0d, 0x77, 0x53, 0x54, 0xf0, 0x40,
+		0xb0, 0x01, 0x54, 0x15, 0x06, 0xa7 };
+	uint8_t uncomp_zlib[ 22 ]       = {
+		0x78, 0x01, 0x01, 0x0b, 0x00, 0xf4, 0xff, 0x48, 0x65, 0x6c, 0x6c, 0x6f, 0x2c, 0x20, 0x45, 0x57,
+		0x46, 0x21, 0x15, 0xb8, 0x03, 0x44 };
 	uint8_t uncompressed_data[ 8192 ];
 
 	libcerror_error_t *error      = NULL;
@@ -2590,7 +3259,144 @@ int ewf_test_deflate_decompress_zlib(
 	 "error",
 	 error );
 
-/* TODO: test uncompressed data too small */
+	/* Test fixed Huffman zlib stream
+	 */
+	uncompressed_data_size = 64;
+
+	result = libewf_deflate_decompress_zlib(
+	          fixed_zlib,
+	          22,
+	          uncompressed_data,
+	          &uncompressed_data_size,
+	          &error );
+
+	EWF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	EWF_TEST_ASSERT_EQUAL_SIZE(
+	 "uncompressed_data_size",
+	 uncompressed_data_size,
+	 (size_t) 23 );
+
+	/* Test uncompressed zlib stream
+	 */
+	uncompressed_data_size = 64;
+
+	result = libewf_deflate_decompress_zlib(
+	          uncomp_zlib,
+	          22,
+	          uncompressed_data,
+	          &uncompressed_data_size,
+	          &error );
+
+	EWF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	EWF_TEST_ASSERT_EQUAL_SIZE(
+	 "uncompressed_data_size",
+	 uncompressed_data_size,
+	 (size_t) 11 );
+
+	/* Test bad adler32 checksum
+	 */
+	uncompressed_data_size = 64;
+
+	result = libewf_deflate_decompress_zlib(
+	          bad_checksum_zlib,
+	          22,
+	          uncompressed_data,
+	          &uncompressed_data_size,
+	          &error );
+
+	EWF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	/* Test uncompressed data too small (triggers on_error cleanup of fixed trees)
+	 */
+	uncompressed_data_size = 4;
+
+	result = libewf_deflate_decompress_zlib(
+	          fixed_zlib,
+	          22,
+	          uncompressed_data,
+	          &uncompressed_data_size,
+	          &error );
+
+	EWF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	/* Test header only (compressed_data_offset >= compressed_data_size)
+	 */
+	uncompressed_data_size = 64;
+
+	result = libewf_deflate_decompress_zlib(
+	          fixed_zlib,
+	          2,
+	          uncompressed_data,
+	          &uncompressed_data_size,
+	          &error );
+
+	EWF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	/* Test truncated header (read_data_header failure)
+	 */
+	uncompressed_data_size = 64;
+
+	result = libewf_deflate_decompress_zlib(
+	          fixed_zlib,
+	          1,
+	          uncompressed_data,
+	          &uncompressed_data_size,
+	          &error );
+
+	EWF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	/* Test uncompressed_data_size > SSIZE_MAX
+	 */
+	uncompressed_data_size = (size_t) SSIZE_MAX + 1;
+
+	result = libewf_deflate_decompress_zlib(
+	          fixed_zlib,
+	          22,
+	          uncompressed_data,
+	          &uncompressed_data_size,
+	          &error );
+
+	EWF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	uncompressed_data_size = 7640;
 
 	/* Test error cases
 	 */
@@ -2729,6 +3535,10 @@ int main(
 	 ewf_test_deflate_read_data_header );
 
 	EWF_TEST_RUN(
+	 "libewf_deflate_read_block_header",
+	 ewf_test_deflate_read_block_header );
+
+	EWF_TEST_RUN(
 	 "libewf_deflate_read_block",
 	 ewf_test_deflate_read_block );
 
@@ -2749,6 +3559,6 @@ int main(
 on_error:
 	return( EXIT_FAILURE );
 
-#endif /* defined( __GNUC__ ) && !defined( LIBEWF_DLL_IMPORT ) */
+#endif
 }
 

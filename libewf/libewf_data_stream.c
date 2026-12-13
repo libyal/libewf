@@ -54,6 +54,17 @@ int libewf_data_stream_initialize_from_buffer(
 
 		return( -1 );
 	}
+	if( *data_stream != NULL )
+	{
+		libcerror_error_set(
+		 error,
+		 LIBCERROR_ERROR_DOMAIN_RUNTIME,
+		 LIBCERROR_RUNTIME_ERROR_VALUE_ALREADY_SET,
+		 "%s: invalid data stream value already set.",
+		 function );
+
+		return( -1 );
+	}
 	if( libewf_buffer_data_handle_initialize(
 	     &data_handle,
 	     buffer,
@@ -153,6 +164,17 @@ int libewf_data_stream_initialize_from_section(
 		 LIBCERROR_ERROR_DOMAIN_ARGUMENTS,
 		 LIBCERROR_ARGUMENT_ERROR_INVALID_VALUE,
 		 "%s: invalid data stream.",
+		 function );
+
+		return( -1 );
+	}
+	if( *data_stream != NULL )
+	{
+		libcerror_error_set(
+		 error,
+		 LIBCERROR_ERROR_DOMAIN_RUNTIME,
+		 LIBCERROR_RUNTIME_ERROR_VALUE_ALREADY_SET,
+		 "%s: invalid data stream value already set.",
 		 function );
 
 		return( -1 );

@@ -19,8 +19,8 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-#if !defined( _LIBEWF_DEFLATE_COMPRESSION_H )
-#define _LIBEWF_DEFLATE_COMPRESSION_H
+#if !defined( _LIBEWF_DEFLATE_H )
+#define _LIBEWF_DEFLATE_H
 
 #include <common.h>
 #include <types.h>
@@ -110,5 +110,5 @@ int libewf_deflate_decompress_zlib(
 }
 #endif
 
-#endif /* !defined( _LIBEWF_DEFLATE_COMPRESSION_H ) */
+#endif /* !defined( _LIBEWF_DEFLATE_H ) */
 
